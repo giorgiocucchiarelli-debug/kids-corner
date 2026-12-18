@@ -93,6 +93,21 @@ header h1{font-size:clamp(20px,5.4vw,44px);line-height:1.05;margin:0;font-weight
 .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .topic{min-height:180px}
 .small3 .topic{min-height:120px}
+/* watch-only letter cartoons for the little ones */
+.watch{display:grid;justify-items:center;gap:14px;text-align:center;padding:6px 0 10px}
+.watch svg{width:min(92vw,560px);height:auto;overflow:visible;display:block}
+.watch .name{font-size:clamp(64px,16vw,120px)}
+.watch .wl{font:800 150px "Baloo 2",system-ui,sans-serif;fill:transparent;stroke-width:5;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;animation:wdraw 2.4s ease-out forwards,wfill .7s 2.2s forwards}
+.watch .wl.lo{animation-delay:1.1s,3.2s}
+@keyframes wdraw{to{stroke-dashoffset:0}}@keyframes wfill{to{fill:var(--wc)}}
+.watch .em{font-size:clamp(80px,22vw,150px);line-height:1;opacity:0;animation:wpop .6s 3.4s forwards,wbob 1.6s 4s ease-in-out infinite}
+@keyframes wpop{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes wbob{50%{transform:translateY(-12px) rotate(-4deg)}}
+.watch .ww{font-size:clamp(36px,9vw,64px);font-weight:800;letter-spacing:.04em;opacity:0;animation:wpop .5s 3.9s forwards}
+.watch .ww b{color:var(--wc)}
+.watch .name span{display:inline-block;opacity:0;animation:wpop .5s forwards}
+.wctl{display:flex;gap:14px;justify-content:center}.wctl button{width:72px;height:72px;border-radius:50%;background:var(--gold);color:#1b1730;font-size:30px;font-weight:800;box-shadow:0 5px 0 #0003}
+@media (prefers-reduced-motion:reduce){.watch .wl,.watch .em,.watch .ww,.watch .name span{animation-duration:.01s!important;animation-delay:0s!important;opacity:1}}
 .sky{position:relative;flex:1;min-height:52vh;background:linear-gradient(#9fd3ff,#e8f5ff);border-radius:20px;overflow:hidden}
 .balloon{position:absolute;top:100%;width:clamp(64px,17vw,104px);background:none;padding:0;animation:float linear infinite}
 .balloon svg{width:100%;height:auto;display:block}
@@ -348,8 +363,8 @@ function checkTrace(){if(!TR)return;const {W,H,mask,wide,paths,sz,task}=TR;
   else{$("cheer").textContent=t("tracemore");TR.paths=[];paint()}}}
 
 /* ---------- games for the little ones ---------- */
-const ACT3=[["balloon","🎈","Balloons","Ballons"],["count","⭐","Counting","Zählen"],["memory","🃏","Memory","Memory"],["animals","🐶","Pictures","Bilder"],["mix","🎲","Mix","Mix"]];
-const ACT6=[["trace","✏️","Writing","Schreiben"],["spell","🔤","Build words","Wörter bauen"],["first","🔠","First letter","Anfangsbuchstabe"],["balloon","🎈","Balloons","Ballons"],["memory","🃏","Memory","Memory"],["mix","🎲","Mix","Mix"]];
+const ACT3=[["watch","📺","Watch letters","Buchstaben schauen"],["balloon","🎈","Balloons","Ballons"],["count","⭐","Counting","Zählen"],["memory","🃏","Memory","Memory"],["animals","🐶","Pictures","Bilder"],["mix","🎲","Mix","Mix"]];
+const ACT6=[["watch","📺","Watch letters","Buchstaben schauen"],["trace","✏️","Writing","Schreiben"],["spell","🔤","Build words","Wörter bauen"],["first","🔠","First letter","Anfangsbuchstabe"],["balloon","🎈","Balloons","Ballons"],["memory","🃏","Memory","Memory"],["mix","🎲","Mix","Mix"]];
 const ADJ={rot:"roten",blau:"blauen",gelb:"gelben",grün:"grünen",schwarz:"schwarzen",weiß:"weißen",orange:"orangen",rosa:"rosa",lila:"lila",braun:"braunen"};
 function balloonTask(mode){const xs=shuffle([3,22,41,60,79]);
  if(mode=="color"){const cs=sample(COLORS,5);const a=rnd(0,4);
@@ -443,6 +458,30 @@ function bar(){const sc=R.tasks.filter(x=>x.type!="read").length;let j=0;
  $("bar").innerHTML=R.tasks.filter(x=>x.type!="read").map(x=>`<i class="${x.res===1?"on":x.res===0?"x":""}"></i>`).join("")+`<b>✓ ${R.ok} · ✗ ${R.ko}</b>`}
 function nextStory(){const en=R0.lang=="en",L=((en?window.STORIES_EN:window.STORIES)||{})[R0.topic]||[],key=R0.topic+(en?"-en":"");kid.tc=kid.tc||{};const n=kid.tc[key]||0;kid.tc[key]=n+1;save();return L[n%L.length]}
 let R0={};
+const WLET=[["A","Apfel","🍎"],["B","Ball","⚽"],["C","Clown","🤡"],["D","Dino","🦕"],["E","Elefant","🐘"],["F","Fisch","🐟"],["G","Giraffe","🦒"],["H","Hund","🐶"],["I","Igel","🦔"],["J","Jacke","🧥"],["K","Katze","🐱"],["L","Löwe","🦁"],["M","Maus","🐭"],["N","Nase","👃"],["O","Oma","👵"],["P","Pferd","🐴"],["Q","Qualle","🪼"],["R","Rakete","🚀"],["S","Sonne","☀️"],["T","Tomate","🍅"],["U","Uhr","⏰"],["V","Vogel","🐦"],["W","Wal","🐳"],["X","Xylofon","🎶"],["Y","Yoga","🧘"],["Z","Zug","🚂"]];
+const WCOL=["#e0312b","#3b82f6","#2fae74","#f59e0b","#a855f7","#ec4899","#0ea5e9"];
+let W={i:0,ts:[],paused:false,list:[]};
+function wClear(){(W.ts||[]).forEach(clearTimeout);W.ts=[]}
+function wLater(f,ms){W.ts.push(setTimeout(()=>{if($("wcard")&&!W.paused)f()},ms))}
+/* a slow show: each letter draws itself, then its word and picture appear and Leo says it. Nothing to tap. */
+function watchShow(){show("s-play");$("bar").innerHTML="";
+ const nm=String(kid.name||"").trim();
+ wClear();W={i:0,ts:[],paused:false,list:(/^[A-Za-zÄÖÜäöüß]{2,9}$/.test(nm)?[{name:nm}]:[]).concat(WLET.map(l=>({l})))};
+ $("stage").innerHTML=`<div class="watch" id="watch"><div id="wcard"></div></div><div class="wctl"><button data-wctl="prev" aria-label="Back">⏮</button><button data-wctl="pause" id="wpause" aria-label="Pause">⏸</button><button data-wctl="next" aria-label="Next">⏭</button></div>`;
+ wStep()}
+function wCtl(){const b=$("wpause");if(b){b.textContent=W.paused?"▶":"⏸";b.setAttribute("aria-label",W.paused?"Play":"Pause")}}
+function wStep(){wClear();const box=$("wcard");if(!box)return;
+ if(W.i>=W.list.length)W.i=0;const it=W.list[W.i],c=WCOL[W.i%WCOL.length];box.style.setProperty("--wc",c);
+ if(it.name){const L=[...it.name];
+  box.innerHTML=`<div class="em" style="animation-delay:0s,.6s">⭐</div><div class="ww name" style="opacity:1;animation:none">${L.map((ch,j)=>`<span style="animation-delay:${.6+j*.9}s;color:${WCOL[j%WCOL.length]}">${esc(j?ch.toLowerCase():ch.toUpperCase())}</span>`).join("")}</div>`;
+  say(L.map(ch=>ch.toUpperCase()).join(", ")+". "+it.name+"!",.6);
+  wLater(()=>{W.i++;wStep()},2500+L.length*1200);return}
+ const [U,word,em]=it.l;
+ box.innerHTML=`<svg viewBox="0 0 420 190" role="img" aria-label="${U} ${U.toLowerCase()}"><text class="wl" x="120" y="160" text-anchor="middle" style="stroke:${c}">${U}</text><text class="wl lo" x="300" y="160" text-anchor="middle" style="stroke:${c}">${U.toLowerCase()}</text></svg>
+  <div class="em">${em}</div><div class="ww"><b>${esc(word[0])}</b>${esc(word.slice(1))}</div>`;
+ wLater(()=>say(U,.7),400);
+ wLater(()=>say(`${U}, wie ${word}.`,.7),3700);
+ wLater(()=>{W.i++;wStep()},7600)}
 function startRound(i){kid=S.kids[i];window.FAM?.track(i,"de");
  if(kid.age>=8&&window.STORIES){show("s-play");$("bar").innerHTML="";
   $("stage").innerHTML=`<div class="top">${star()}<div class="prompt">${t("topic")}</div></div><div class="slang" role="group" aria-label="Story language">${[["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-slang="${c}" aria-pressed="${(kid.slang||"de")==c}">${n}</button>`).join("")}</div><div class="topics">${TOPICS.filter(tp=>kid.age>=11?["mj","cook"].includes(tp.id):["dino","soccer"].includes(tp.id)).map(tp=>`<button class="topic" data-topic="${tp.id}"><span>${tp.icon}</span>${esc(tp[S.lang])}<small>${(STORIES[tp.id]||[]).length} ${t("stories")}</small></button>`).join("")}</div>`;return}
@@ -573,6 +612,9 @@ document.addEventListener("click",e=>{
  if(b.id=="back"){window.FAM?.track(null);try{speechSynthesis.cancel()}catch(x){}show("s-kids");renderKids();return}
  const gate=i=>window.FAM?FAM.kidGate(i):Promise.resolve(true);
  if(d.go!==undefined){const i=+d.go;if($("s-kids").classList.contains("hidden"))return startRound(i);return gate(i).then(ok=>ok&&startRound(i))}
+ if(d.topic=="watch")return watchShow();
+ if(d.wctl){if(d.wctl=="pause")W.paused=!W.paused;else{W.paused=false;W.i=d.wctl=="next"?W.i+1:Math.max(0,W.i-1)}
+  if(W.paused){wClear();window.stopTalk?.()}else wStep();wCtl();return}
  if(d.topic)return begin(d.topic);
  if(d.mv!==undefined){const i=+d.mv;return gate(i).then(ok=>ok&&movesScreen(i))}
  if(d.edit!==undefined){const i=+d.edit;return gate(i).then(ok=>ok&&renderKids(i))}
