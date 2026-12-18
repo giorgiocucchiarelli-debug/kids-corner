@@ -104,6 +104,7 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 .coll small{color:var(--soft);font-size:14px;line-height:1.25;display:block}
 .hop{animation:hop .6s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
 </head>
 <body>
@@ -135,8 +136,8 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=8"></script>
-<script src="family.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="family.js?v=9"></script>
 <script>
 {
 const T={
@@ -369,7 +370,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.age){b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
  if(b.dataset.done){const i=+b.dataset.done,k=S.kids[i];const nm=$("nm"+i).value.trim();if(nm)k.name=nm;const a=b.parentElement.querySelector(".agepick [aria-pressed=true]");if(a)k.age=+a.dataset.age;save();window.FAM?.setKid(i,k.name,k.age);return renderKids()}
  if(b.dataset.a!==undefined)return answer(b);
- if(b.id=="spk")return say(round.q.say);
+ if(b.id=="spk"){if(speechSynthesis?.speaking){speechSynthesis.cancel();return}return say(round.q.say)}
  if(b.id=="again")return startRound(S.kids.indexOf(kid));
  if(b.id=="mine")return collection();
 });
@@ -380,5 +381,6 @@ h?.snapshot?.(()=>S);
 (window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));
 }
 </script>
+<script>setInterval(()=>{try{document.body.classList.toggle("talking",!!speechSynthesis.speaking)}catch(e){}},250)</script>
 </body>
 </html>

@@ -151,6 +151,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 @keyframes glow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 18px #ffc94a)}}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
 </head>
 <body>
@@ -183,10 +184,10 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=8"></script>
-<script src="family.js?v=8"></script>
-<script src="stories.js?v=8"></script>
-<script src="stories-en.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="family.js?v=9"></script>
+<script src="stories.js?v=9"></script>
+<script src="stories-en.js?v=9"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -577,7 +578,7 @@ document.addEventListener("click",e=>{
  if(d.edit!==undefined){const i=+d.edit;return gate(i).then(ok=>ok&&renderKids(i))}
  if(d.age){b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
  if(d.done!==undefined){const k=S.kids[+d.done];const nm=$("nm"+d.done).value.trim();if(nm)k.name=nm;const a=b.parentElement.querySelector(".agepick [aria-pressed=true]");if(a)k.age=+a.dataset.age;save();window.FAM?.setKid(+d.done,k.name,k.age);return renderKids()}
- if(d.say!==undefined)return say(d.say,.85,d.lang);
+ if(d.say!==undefined){if(window.speechSynthesis?.speaking){speechSynthesis.cancel();return}return say(d.say,.85,d.lang)}
  if(d.slang){kid.slang=d.slang;save();return startRound(S.kids.indexOf(kid))}
  if(d.pick!==undefined)return onPick(b);
  if(d.sum!==undefined)return onSum(b);
@@ -604,5 +605,6 @@ const h=window.claude?.hot;h?.snapshot?.(()=>S);
 (window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));
 }
 </script>
+<script>setInterval(()=>{try{document.body.classList.toggle("talking",!!speechSynthesis.speaking)}catch(e){}},250)</script>
 </body>
 </html>
