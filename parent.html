@@ -81,6 +81,13 @@ td.num,th.num{text-align:right}
     <h2>Children</h2>
     <div class="set" id="kidset"></div>
     <div class="row"><button class="btn main" id="savekids">Save children</button><span id="kidmsg" class="note"></span></div>
+    <h2>Tutor access</h2>
+    <p class="note" style="margin-top:0">A tutor signs in with their own email at <b id="tlink"></b>. They can play the games together with the child you pick, and see that child's scores, time in the app and recent rounds. They can't see the other children or this page.</p>
+    <div class="scroll"><table class="stack" id="tutors"></table></div>
+    <div class="row" id="tadd"><input id="temail" type="email" placeholder="Tutor's email" autocomplete="off" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
+      <select id="tkid" aria-label="Child" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></select>
+      <button class="btn main" id="tsave">Give access</button></div>
+    <p class="note" id="tmsg"></p>
     <h2>PIN</h2>
     <div class="row"><button class="btn" id="newpin">Change PIN</button><button class="btn" id="signout">Sign this device out</button></div>
     <p class="note">Time in the app counts while a child has a game open and has touched the screen in the last 2 minutes. <span id="where"></span> The PIN keeps the children out of this page.</p>
@@ -142,20 +149,37 @@ function draw(){
  $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td></tr>`).join(""):`<tr><td colspan="7">No sessions yet.</td></tr>`}</tbody>`;
  $("where").textContent=FAM.sb?"Activity from every signed-in device is synced online.":"Activity is saved only in this browser on this device.";
  $("kidset").innerHTML=f.kids.map((k,i)=>`<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span></div>
-  <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}"></div>`).join("");
+  <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}">
+  <label for="kp${i}" style="margin-top:8px">Child's PIN (4 digits) · ${k.pin?"<b>PIN on</b>":"no PIN"}</label><input id="kp${i}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${k.pin?"New PIN to change it":"Empty = no PIN"}">
+  ${k.pin?`<button class="btn" data-nopin="${i}" style="margin-top:8px">Remove PIN</button>`:""}</div>`).join("");
+ tutors();
 }
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+async function tutors(){const f=FAM.get();$("tlink").textContent=location.host;
+ $("tkid").innerHTML=f.kids.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join("");
+ if(!FAM.sb){$("tutors").innerHTML="";$("tadd").classList.add("hidden");$("tmsg").textContent="Tutor access works on the online site (kids.cucchiarelli.com).";return}
+ const r=await FAM.sb.from("viewers").select("email,kid,kid_name").eq("owner",FAM.uid).order("created_at");
+ const L=r.data||[];
+ $("tutors").innerHTML=`<thead><tr><th>Tutor</th><th>Child</th><th></th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${esc(v.email)}</td><td>${esc(f.kids[v.kid]?.name||v.kid_name||"?")}</td><td class="num"><button class="btn" data-del="${esc(v.email)}" data-dk="${v.kid}">Remove</button></td></tr>`).join(""):`<tr><td colspan="3">No tutors yet.</td></tr>`}</tbody>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id=="tsave"){const em=$("temail").value.trim().toLowerCase(),k=+$("tkid").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$("tmsg").textContent="Type a valid email.";return}
+  const r=await FAM.sb.from("viewers").upsert({owner:FAM.uid,email:em,kid:k,kid_name:FAM.get().kids[k]?.name||null,kid_age:FAM.get().kids[k]?.age||null},{onConflict:"owner,email,kid"});
+  $("tmsg").textContent=r.error?"Couldn't save: "+r.error.message:`Done. Send the tutor this link: https://${location.host} — they create their own login there with this email.`;if(!r.error)$("temail").value="";return tutors()}
+ if(b.dataset.del){await FAM.sb.from("viewers").delete().eq("owner",FAM.uid).eq("email",b.dataset.del).eq("kid",+b.dataset.dk);$("tmsg").textContent="Access removed.";return tutors()}
  if(b.dataset.key)return key(b.dataset.key);
  if(b.dataset.range){range=+b.dataset.range;return draw()}
  if(b.id=="lock")return lock();
  if(b.id=="signout")return FAM.signOut();
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
- if(b.id=="savekids"){const f=FAM.get();f.kids.forEach((k,i)=>{const n=$("kn"+i).value.trim(),a=parseInt($("ka"+i).value,10);if(n)k.name=n;if(a>=2&&a<=16)k.age=a});FAM.set(f);
+ if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
+ if(b.id=="savekids"){for(const i of [0,1,2,3]){const v=$("kp"+i)?.value.trim();if(v&&!/^[0-9]{4}$/.test(v)){$("kidmsg").textContent="A child's PIN must be exactly 4 digits.";return}}
+  const f=FAM.get();for(const [i,k] of f.kids.entries()){const n=$("kn"+i).value.trim(),a=parseInt($("ka"+i).value,10),pv=$("kp"+i).value.trim();if(n)k.name=n;if(a>=2&&a<=16)k.age=a;if(pv)k.pin=await FAM.hashPin(i,pv);
+   if(FAM.sb)FAM.sb.from("viewers").update({kid_name:k.name,kid_age:k.age}).eq("owner",FAM.uid).eq("kid",i).then(()=>{})}FAM.set(f);
   ["dino-math-v1","pop-star-deutsch-v1"].forEach(key=>{const s=FAM.read(key);if(s?.kids){FAM.apply(s.kids);try{localStorage.setItem(key,JSON.stringify(s))}catch(x){}}});
   draw();$("kidmsg").textContent="Saved.";setTimeout(()=>$("kidmsg").textContent="",2500)}
 });
 document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key=="Backspace")key("⌫")});
-FAM.ready().then(()=>{mode=getPin()?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()}catch(e){}gateText();if(ok)unlock()});
+FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
 </body>

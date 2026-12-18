@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutor view</title>
+<meta name="claude:search" content="A read-only tutor page for family learning games: after signing in, a tutor sees one child's minutes in the app, math and German results, accuracy by activity and recent sessions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6470,#9aa4b0);--line:light-dark(#e3e6ea,#26303a);--card:light-dark(#f6f7f9,#171d23);--slab:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+header h1{flex:1;margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
+a.pill,button{font:inherit;color:inherit;border:0;cursor:pointer}
+a.pill,.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;display:inline-grid;place-items:center;text-decoration:none;font-weight:700}
+.btn.main{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{background:none;min-height:44px;padding:0 14px;font-weight:700}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gate{max-width:360px;margin:12vh auto;text-align:center}
+.gate h1{font-size:34px;margin:0 0 6px}
+.dots{display:flex;gap:12px;justify-content:center;margin:18px 0}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{min-height:64px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:26px;font-weight:800}
+.msg{min-height:24px;color:#c2361b;font-weight:700}
+h2{font-size:22px;margin:30px 0 10px;line-height:1.2}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.kc{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.kc .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;flex:none}
+.kc .big{font-size:34px;font-weight:800;line-height:1}
+.kc .big span{background:var(--slab);color:#101418;padding:0 6px;border-radius:6px}
+.kc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:15px}.kc dt{color:var(--soft)}.kc dd{margin:0;font-weight:700}
+.chart{display:grid;gap:6px}
+.r{display:grid;grid-template-columns:70px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.r .b{display:flex;height:18px;border-radius:5px;overflow:hidden;background:var(--card)}
+.r .b i{display:block;height:100%}
+.r .n{text-align:right;color:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:700}
+td.num,th.num{text-align:right}
+.scroll{overflow-x:auto}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.set label{display:block;font-size:14px;color:var(--soft)}
+.set input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.note{color:var(--soft);font-size:14px;margin-top:6px}
+.hidden{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.fig{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}.fig b{display:block;font-size:30px;line-height:1.1}.fig small{color:var(--soft)}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+  <section id="none" class="gate hidden"><h1>Tutor view</h1><p id="nonetext"></p><button class="btn" id="out1">Sign out</button></section>
+  <section id="dash" class="hidden">
+    <header><a class="pill" href="index.html" aria-label="Games">⌂</a><h1 id="title">Progress</h1>
+      <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
+      <button class="btn" id="out2">Sign out</button></header>
+    <div class="who" id="who"></div>
+    <div class="figs" id="figs"></div>
+    <h2>Time in the app per day</h2>
+    <div class="chart" id="chart"></div>
+    <h2>Results by activity</h2>
+    <div class="scroll"><table class="stack" id="acts"></table></div>
+    <h2>Recent sessions</h2>
+    <div class="scroll"><table class="stack" id="recent"></table></div>
+    <p class="note">Shared by the family. Tap ⌂ to play the games together with the child. Time in the app counts while the child has a game open and has touched the screen in the last 2 minutes.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="family.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACT={math:"Dino Math",mj:"Michael Jackson stories",cook:"Cooking stories",dino:"Dinosaur stories",soccer:"Football stories",balloon:"Balloons",count:"Counting",memory:"Memory",animals:"Pictures",trace:"Writing letters",spell:"Build words",first:"First letter",mix:"Mix"};
+const GAME={math:"Math",de:"German"};
+const mins=s=>Math.round(s/60);
+const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+const fmtTime=t=>new Date(t).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"Today":d==1?"Yesterday":d+" days ago"}
+let sb,grants=[],sel=0,range=7,data=null;
+async function load(){const g=grants[sel],since=new Date(Date.now()-180*864e5).toISOString();
+ const [l,u,k]=await Promise.all([
+  sb.from("activity_log").select("t,kid,game,act,lang,ok,ko,n,sec,stars").eq("user_id",g.owner).eq("kid",g.kid).gte("t",since).order("t").limit(5000),
+  sb.from("usage").select("day,game,sec").eq("user_id",g.owner).eq("kid",g.kid).gte("day",since.slice(0,10)),
+  sb.from("kv").select("key,data").eq("user_id",g.owner).in("key",["math:"+g.kid,"de:"+g.kid])]);
+ const kv=Object.fromEntries((k.data||[]).map(r=>[r.key.split(":")[0],r.data]));
+ data={logs:(l.data||[]).map(x=>({...x,t:new Date(x.t).getTime()})),use:(u.data||[]).map(r=>{const [y,m,d]=r.day.split("-").map(Number);return {d:`${y}-${m}-${d}`,game:r.game,sec:r.sec}}),math:kv.math||{},de:kv.de||{}};
+ draw()}
+function draw(){const g=grants[sel],name=g.kid_name||"Child";
+ $("title").textContent=name+"'s progress";document.title=name+" · Tutor view";
+ $("who").innerHTML=grants.length>1?grants.map((x,i)=>`<button class="btn${i==sel?" main":""}" data-g="${i}">${esc(x.kid_name||"Child")}</button>`).join(""):"";
+ document.querySelectorAll("[data-range]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.range===range));
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)).getTime();
+ const days=[...Array(range)].map((_,j)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)+j)).reverse();
+ const inR=new Set(days.map(dk));
+ const sec=(game,day)=>data.use.reduce((a,r)=>a+((!game||r.game===game)&&(day?r.d===day:inR.has(r.d))?r.sec:0),0);
+ const L=data.logs.filter(l=>l.t>=start),acc=m=>{const ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);return ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"};
+ const last=data.logs[data.logs.length-1];
+ const fig=(v,l)=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`;
+ $("figs").innerHTML=fig(mins(sec())+" min","in the app (Math "+mins(sec("math"))+" · German "+mins(sec("de"))+")")
+  +fig(L.length,"rounds played")+fig(acc(L.filter(l=>l.game=="math")),"right in Math")+fig(acc(L.filter(l=>l.game=="de")),"right in German")
+  +fig((data.math.dinos||[]).length+"/12","dinosaurs hatched")+fig((data.de.moves||["moonwalk"]).length+"/7","dance moves won")+fig(last?ago(last.t):"Never","last played");
+ const per=days.map(d=>[sec("math",dk(d)),sec("de",dk(d))]),max=Math.max(60,...per.map(r=>r[0]+r[1]));
+ $("chart").innerHTML=`<div class="legend"><span><i style="background:#2fae74"></i>Math</span><span><i style="background:#3b82f6"></i>German</span></div>`+days.map((d,j)=>{const [m,de]=per[j];return `<div class="r"><span>${esc(fmtDay(d))}</span><div class="b">${m?`<i style="width:${m/max*100}%;background:#2fae74"></i>`:""}${de?`<i style="width:${de/max*100}%;background:#3b82f6"></i>`:""}</div><span class="n">${m+de?mins(m+de)+" min":""}</span></div>`}).join("");
+ const groups={};L.forEach(l=>{const k=l.game+"|"+l.act+"|"+(l.lang||"");(groups[k]=groups[k]||[]).push(l)});
+ const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
+ $("acts").innerHTML=`<thead><tr><th>Subject</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([k,m])=>{const [game,act,lg]=k.split("|");
+  return `<tr><td>${GAME[game]||esc(game)}</td><td>${esc(ACT[act]||act)}${lg=="en"&&game=="de"?" (in English)":""}</td><td class="num">${m.length}</td><td class="num">${acc(m)}</td><td class="num">${mins(m.reduce((a,l)=>a+(l.sec||0),0))}</td></tr>`}).join(""):`<tr><td colspan="5">No rounds in this period yet.</td></tr>`}</tbody>`;
+ const rec=data.logs.slice(-40).reverse();
+ $("recent").innerHTML=`<thead><tr><th>When</th><th>Subject</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"&&l.game=="de"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td></tr>`).join(""):`<tr><td colspan="6">No sessions yet.</td></tr>`}</tbody>`;
+}
+async function out(){try{await sb.auth.signOut()}catch(e){}location.reload()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id=="out1"||b.id=="out2")return out();
+ if(b.dataset.range){range=+b.dataset.range;return draw()}
+ if(b.dataset.g){sel=+b.dataset.g;return load()}});
+(async()=>{const c=window.KC_CONFIG;
+ if(!c||!c.url||!window.supabase){$("none").classList.remove("hidden");$("nonetext").textContent="The tutor view only works on the online site.";$("out1").classList.add("hidden");return}
+ sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});FAM.sb=sb;
+ let s=(await sb.auth.getSession()).data.session;
+ if(!s)s=await FAM.loginUI({title:"Tutor view",sub:"Sign in with your own email. The family gives you access to one child's results.",mode:"First time? Create your tutor login"});
+ const email=(s.user.email||"").toLowerCase();
+ grants=((await sb.from("viewers").select("owner,kid,kid_name").eq("email",email)).data||[]).filter(g=>g.owner!==s.user.id);
+ if(!grants.length){$("none").classList.remove("hidden");$("nonetext").textContent=`You're signed in as ${email}, but no family has shared a child with this email yet. Ask the parent to add it on their Parents page.`;return}
+ $("dash").classList.remove("hidden");load();
+})();
+}
+</script>
+</body>
+</html>
