@@ -7,7 +7,13 @@ window.FAM={
  defaults:[{name:"G",age:12},{name:"P",age:9},{name:"A",age:6},{name:"D",age:3}],
  sb:null,uid:null,owner:null,guest:null,_seed:{},
  /* tutor mode: a tutor's own login plays as one child only, saving to that family */
- allowed(i){return !this.guest||i===this.guest.kid},
+ allowed(i){if(this.guest)return i===this.guest.kid;const m=this.me();return m===null||i===m},
+ /* the child who signed in on the home page (name + PIN); forgotten after 30 minutes without use */
+ meKey:"kc-me",
+ me(){const v=this.read(this.meKey);if(!v||typeof v.kid!=="number"||Date.now()-v.t>30*60000)return this.guest?this.guest.kid:null;return v.kid},
+ setMe(i){this.write(this.meKey,{kid:i,t:Date.now()})},
+ touchMe(){const v=this.read(this.meKey);if(v&&Date.now()-v.t<=30*60000){v.t=Date.now();this.write(this.meKey,v)}},
+ clearMe(){try{localStorage.removeItem(this.meKey)}catch(e){}},
 
  /* ---------- local storage ---------- */
  read(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
@@ -38,7 +44,7 @@ window.FAM={
  cur:null,lastAct:Date.now(),timer:null,
  track(kid,game){this.cur=(kid===null||kid===undefined||kid<0)?null:{kid,game};this.lastAct=Date.now();
   if(!this.timer){this.timer=setInterval(()=>this.tick(10),10000);
-   ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,()=>{this.lastAct=Date.now()},{passive:true,capture:true}))}},
+   ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,()=>{this.lastAct=Date.now();this.touchMe()},{passive:true,capture:true}))}},
  tick(sec){if(!this.cur||document.hidden||Date.now()-this.lastAct>120000)return;
   const k=`${this.dayKey()}|${this.cur.kid}|${this.cur.game}`;const u=this.usage();u[k]=(u[k]||0)+sec;this.write(this.usageKey,u);
   if(this.sb&&this.guest)this.sb.rpc("add_usage_for",{p_owner:this.owner,p_day:this.isoDay(),p_kid:this.cur.kid,p_game:this.cur.game,p_sec:sec}).then(()=>{});
@@ -47,7 +53,7 @@ window.FAM={
  /* ---------- optional PIN per child ---------- */
  async hashPin(i,p){const s="kids-corner:kid"+i+":"+p;try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return "x"+h}},
  async setKidPin(i,pin){const f=this.get();if(!f.kids[i])return;if(pin)f.kids[i].pin=await this.hashPin(i,pin);else delete f.kids[i].pin;this.set(f)},
- kidGate(i){const k=this.get().kids[i];if(!k||!k.pin)return Promise.resolve(true);
+ kidGate(i){const k=this.get().kids[i];if(!k||!k.pin||(this.me()===i&&!this.guest))return Promise.resolve(true);
   return new Promise(done=>{
    if(!document.getElementById("kc-pin-st")){const st=document.createElement("style");st.id="kc-pin-st";st.textContent=`.kc-pin{position:fixed;inset:0;z-index:9998;background:#000a;display:grid;place-items:center;padding:16px;font:18px/1.4 "Baloo 2",system-ui,sans-serif}
    .kc-pin>div{background:#fff6e6;color:#1b1730;border-radius:26px;padding:20px;width:min(100%,330px);text-align:center;box-shadow:0 8px 0 #0005}
@@ -111,7 +117,7 @@ window.FAM={
   if(use){const u={};use.forEach(r=>{const [y,m,d]=r.day.split("-").map(Number);u[`${y}-${m}-${d}|${r.kid}|${r.game}`]=r.sec});this.write(this.usageKey,u)}
  },
  async signOut(){try{await this.sb?.auth.signOut()}catch(e){}
-  [this.key,this.logKey,this.usageKey,this.pinKey,"dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  [this.key,this.logKey,this.usageKey,this.pinKey,this.meKey,"dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   try{sessionStorage.clear()}catch(e){}location.href="index.html"},
  loginUI(o={}){const tx={title:"Kids' Corner",sub:"Sign in with the family account. You only need to do this once on each device.",mode:"First time? Create the family account",...o};return new Promise(done=>{
   const st=document.createElement("style");st.textContent=`.kc-login{position:fixed;inset:0;z-index:9999;background:#16204a;display:grid;place-items:center;padding:20px;font:17px/1.45 "Baloo 2",system-ui,sans-serif}
