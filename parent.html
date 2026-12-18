@@ -51,6 +51,11 @@ td.num,th.num{text-align:right}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .note{color:var(--soft);font-size:14px;margin-top:6px}
 .hidden{display:none!important}
+.det td{background:var(--card);padding:0}.det .in{padding:10px 12px}
+.ex{display:grid;gap:8px}.ex>div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.ex .h{display:flex;gap:8px;align-items:baseline}.ex .h b{flex:none}.ex .h span{flex:1}
+.ex .ok{color:#1f7d52}.ex .ko{color:#c2361b}.ex small{display:block;color:var(--soft);font-size:14px;white-space:pre-wrap}.ex small i{font-style:normal;color:var(--ink);font-weight:700}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -77,6 +82,8 @@ td.num,th.num{text-align:right}
     <h2>Results by activity</h2>
     <div class="scroll"><table class="stack" id="acts"></table></div>
     <h2>Recent sessions</h2>
+    <p class="note" style="margin-top:0">Tap "Exercises" to see every question, the right answer and what the child answered.</p>
+    <div class="seg" role="group" aria-label="Child" id="kidf" style="width:max-content;max-width:100%;overflow-x:auto;margin-bottom:10px"></div>
     <div class="scroll"><table class="stack" id="recent"></table></div>
     <h2>Children</h2>
     <div class="set" id="kidset"></div>
@@ -94,8 +101,8 @@ td.num,th.num{text-align:right}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=6"></script>
-<script src="family.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="family.js?v=7"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -119,7 +126,14 @@ async function key(k){$("gmsg").textContent="";
 function unlock(){try{sessionStorage.setItem("parent-ok","1")}catch(e){}entry="";$("gate").classList.add("hidden");$("dash").classList.remove("hidden");draw()}
 function lock(){try{sessionStorage.removeItem("parent-ok")}catch(e){}mode="enter";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden")}
 
-let range=7;
+let range=7,kf=-1,rec=[];
+async function showDet(b){const j=+b.dataset.det,tr=b.closest("tr"),nx=tr.nextElementSibling;
+ if(nx&&nx.classList.contains("det")){nx.remove();b.setAttribute("aria-expanded","false");return}
+ b.setAttribute("aria-expanded","true");const row=document.createElement("tr");row.className="det";row.innerHTML=`<td colspan="8"><div class="in">Loading…</div></td>`;tr.after(row);
+ let items=null;try{items=await FAM.details(rec[j])}catch(e){}
+ row.querySelector(".in").innerHTML=!items||!items.length?"No details for this round. Details are saved for rounds played from today on.":
+  `<div class="ex">${items.map((x,n)=>`<div><div class="h"><b class="${x.ok?"ok":"ko"}">${x.ok?"✓":"✗"}</b><span>${n+1}. ${esc(x.q)}</span></div>
+   ${x.g!==undefined&&!x.ok&&x.t!="write"?`<small>Answered: <i>${esc(x.g)}</i></small>`:""}${x.t=="write"&&x.g!==undefined?`<small>Wrote: <i>${esc(x.g)}</i></small>`:""}${x.a?`<small>${x.ok?"Answer":"Right answer"}: <i>${esc(x.a)}</i></small>`:""}</div>`).join("")}</div>`}
 const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
 const fmtTime=t=>new Date(t).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
@@ -136,6 +150,7 @@ function draw(){
   const lastAll=all.filter(l=>l.kid===i).pop();const acc=ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–";
   return `<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span><div><b>${esc(k.name)}</b><div class="note" style="margin:0">Age ${k.age}</div></div></div>
    <div class="big"><span>${mins(sec)}</span> min</div><div class="note" style="margin:2px 0 0">in the app · Math ${mins(sm)} · German ${mins(sd)}</div>
+   <button class="btn sm" data-play="${i}" style="margin-top:10px">▶ Play as ${esc(k.name)}</button>
    <dl><dt>Rounds</dt><dd>${m.length} (${m.filter(l=>l.game=="math").length} math, ${m.filter(l=>l.game=="de").length} German)</dd><dt>Right</dt><dd>${acc} (✓ ${ok} · ✗ ${ko})</dd><dt>Last played</dt><dd>${lastAll?ago(lastAll.t):"Never"}</dd></dl></div>`}).join("");
  $("legend").innerHTML=f.kids.map((k,i)=>`<span><i style="background:${FAM.colors[i%4]}"></i>${esc(k.name)}</span>`).join("");
  const per=days.map(d=>f.kids.map((_,i)=>useSec(i,null,dk(d))));
@@ -145,8 +160,9 @@ function draw(){
  const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
  $("acts").innerHTML=`<thead><tr><th>Child</th><th>Game</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([g,m])=>{const [kid,game,act,lg]=g.split("|"),ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);
   return `<tr><td>${esc(f.kids[kid]?.name||"?")}</td><td>${GAME[game]||esc(game)}</td><td>${esc(ACT[act]||act)}${lg=="en"?" (English)":lg=="de"&&game=="de"&&["mj","cook","dino","soccer"].includes(act)?" (German)":""}</td><td class="num">${m.length}</td><td class="num">${ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"}</td><td class="num">${mins(m.reduce((a,l)=>a+(l.sec||0),0))}</td></tr>`}).join(""):`<tr><td colspan="6">No rounds in this period yet.</td></tr>`}</tbody>`;
- const rec=all.slice(-40).reverse();
- $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td></tr>`).join(""):`<tr><td colspan="7">No sessions yet.</td></tr>`}</tbody>`;
+ $("kidf").innerHTML=`<button data-kf="-1" aria-pressed="${kf<0}">All</button>`+f.kids.map((k,i)=>`<button data-kf="${i}" aria-pressed="${kf===i}">${esc(k.name)}</button>`).join("");
+ rec=all.filter(l=>kf<0||l.kid===kf).slice(-60).reverse();
+ $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th><th></th></tr></thead><tbody>${rec.length?rec.map((l,j)=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td><td class="num"><button class="btn sm" data-det="${j}" aria-expanded="false">Exercises</button></td></tr>`).join(""):`<tr><td colspan="8">No sessions yet.</td></tr>`}</tbody>`;
  $("where").textContent=FAM.sb?"Activity from every signed-in device is synced online.":"Activity is saved only in this browser on this device.";
  $("kidset").innerHTML=f.kids.map((k,i)=>`<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span></div>
   <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}">
@@ -167,6 +183,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   $("tmsg").textContent=r.error?"Couldn't save: "+r.error.message:`Done. Send the tutor this link: https://${location.host} — they create their own login there with this email.`;if(!r.error)$("temail").value="";return tutors()}
  if(b.dataset.del){await FAM.sb.from("viewers").delete().eq("owner",FAM.uid).eq("email",b.dataset.del).eq("kid",+b.dataset.dk);$("tmsg").textContent="Access removed.";return tutors()}
  if(b.dataset.key)return key(b.dataset.key);
+ if(b.dataset.det!==undefined)return showDet(b);
+ if(b.dataset.kf!==undefined){kf=+b.dataset.kf;return draw()}
+ if(b.dataset.play!==undefined){FAM.setMe(+b.dataset.play);location.href="index.html";return}
  if(b.dataset.range){range=+b.dataset.range;return draw()}
  if(b.id=="lock")return lock();
  if(b.id=="signout")return FAM.signOut();

@@ -183,10 +183,10 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=6"></script>
-<script src="family.js?v=6"></script>
-<script src="stories.js?v=6"></script>
-<script src="stories-en.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="family.js?v=7"></script>
+<script src="stories.js?v=7"></script>
+<script src="stories-en.js?v=7"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -506,22 +506,22 @@ function wrongOnce(task,msg){task.tries++;beep(false);const c=$("cheer");c.class
  if(task.tries>=2){mark(task,false);return true}
  mark(task,false);c.textContent=msg||t("again");return false}
 
-function onPick(b){const task=R.tasks[R.i],j=+b.dataset.pick;
+function onPick(b){const task=R.tasks[R.i],j=+b.dataset.pick;if(j!==task.ans&&task.given===undefined)task.given=task.opts[j]?.label;
  if(j===task.ans){b.classList.add("right");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);mark(task,true);const g=praise();$("cheer").className="cheer";$("cheer").textContent=g;say(task.after||task.reveal||g);nextTask(1500)}
  else{b.classList.add("wrong");b.disabled=true;if(wrongOnce(task)){$("cheer").textContent=`${t("answer")}: ${task.reveal}`;say(task.reveal);document.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===task.ans)x.classList.add("right")});nextTask(2400)}}}
-function onSum(b){const task=R.tasks[R.i],o=task.opts[+b.dataset.sum];
+function onSum(b){const task=R.tasks[R.i],o=task.opts[+b.dataset.sum];if(o[1]!="ok"&&task.given===undefined)task.given=o[0];
  if(o[1]=="ok"){b.classList.add("right");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);mark(task,true);$("cheer").className="cheer";$("cheer").textContent=praise();say(o[0],.9,task.lang);nextTask(3500)}
  else{b.classList.add("wrong");b.disabled=true;const msg=o[1]=="detail"?t("detail"):t("wrongsum");
   if(wrongOnce(task,msg)){$("cheer").textContent=msg;document.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(task.opts[k][1]=="ok")x.classList.add("right")});nextTask(3500)}}}
-function onCheckOrder(){const task=R.tasks[R.i];const ok=task.order.map(j=>task.parts[j]).join("|")===task.parts.join("|");
+function onCheckOrder(){const task=R.tasks[R.i];const ok=task.order.map(j=>task.parts[j]).join("|")===task.parts.join("|");if(!ok&&task.given===undefined)task.given=task.order.map(j=>task.parts[j]).join(task.spell?"":task.long?" | ":" ");
  if(ok){mark(task,true);$("cheer").className="cheer";$("cheer").textContent=praise();$("chk").disabled=true;document.querySelectorAll("#slot .tile,#pool .tile").forEach(x=>x.disabled=true);say(task.spell?task.after:task.parts.join(" "),.9,task.lang);nextTask(task.long?2500:2200)}
  else{if(wrongOnce(task)){task.order=task.parts.map((_,j)=>j);drawOrder(task);$("chk").disabled=true;$("cheer").textContent=t("answer")+":";say(task.parts.join(" "),.9,task.lang);document.querySelectorAll("#slot .tile,#pool .tile").forEach(x=>x.disabled=true);nextTask(4000)}
   else{task.order=[];drawOrder(task)}}}
-function onCheckKeys(){const task=R.tasks[R.i];const ok=[...task.sel].every(j=>task.story.k.includes(task.list[j]));
+function onCheckKeys(){const task=R.tasks[R.i];const ok=[...task.sel].every(j=>task.story.k.includes(task.list[j]));task.given=[...task.sel].map(j=>task.list[j]).join(", ");
  document.querySelectorAll("#keys .tile").forEach((x,j)=>{x.disabled=true;if(task.story.k.includes(task.list[j]))x.classList.add("on")});
  if(ok){mark(task,true);$("cheer").className="cheer";$("cheer").textContent=praise()}else{beep(false);mark(task,false);$("cheer").className="cheer no";$("cheer").textContent=t("answer")+": "+task.story.k.join(", ")}
  $("chkk").outerHTML=`<button class="act" id="nx">${t("next")}</button>`}
-function onCheckWrite(){const task=R.tasks[R.i];const txt=$("sumtext").value;const low=txt.toLowerCase();
+function onCheckWrite(){const task=R.tasks[R.i];const txt=$("sumtext").value;task.given=txt.slice(0,1500);const low=txt.toLowerCase();
  const words=(txt.trim().match(/\S+/g)||[]).length;
  const hits=task.story.w.map(k=>({k:k.split("|")[0],ok:k.split("|").some(a=>low.includes(a.toLowerCase()))}));
  const n=hits.filter(h=>h.ok).length,need=Math.ceil(task.story.w.length*.6);
@@ -534,9 +534,19 @@ function onCheckWrite(){const task=R.tasks[R.i];const txt=$("sumtext").value;con
  else if(task.tries>=1){mark(task,false);beep(false);$("chkw").outerHTML=`<button class="act" id="nx">${t("next")}</button>`}
  else{task.tries++;beep(false)}}
 
+/* what the parent sees for each exercise: question, right answer, the child's first wrong answer */
+function itemOf(x){const st=x.story,best=st?.s?.find(s=>s[1]=="ok")?.[0];
+ const strip=h=>String(h||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+ const P=UI.en,q=
+  x.type=="sum"?`Best summary – ${st.t}`:x.type=="keys"?`Key words – ${st.t}`:x.type=="write"?`Write a summary – ${st.t}`:
+  x.type=="order"?(x.pk=="buildev"?`Put the events in order – ${st.t}`:x.spell?`Build the word: ${x.after}`:`Build the sentence${x.hint?" ("+x.hint+")":""}`):
+  x.type=="trace"?`Trace: ${x.text}`:x.type=="memory"?"Memory pairs":x.type=="count"?`Tap ${x.n} stars`:
+  x.type=="pick"?(x.pk=="gap"||x.pk=="article"||x.pk=="first"?strip(x.show):(P[x.pk]||x.pk)+(x.say?` – “${x.say}”`:"")):(P[x.pk]||x.type)+(x.say?` – “${x.say}”`:"");
+ const a=x.type=="sum"?best:x.type=="keys"?st.k.join(", "):x.type=="write"?best:x.type=="order"?(x.spell?x.after:x.parts.join(x.long?" | ":" ")):x.reveal||x.after||"";
+ const it={t:x.type,q:String(q).slice(0,300),a:String(a||"").slice(0,600),ok:x.res===1?1:0};if(x.given!==undefined&&x.given!==null)it.g=String(x.given).slice(0,1500);return it}
 function finish(){
  const total=R.ok+R.ko,p=total?R.ok/total:0;kid.rounds=(kid.rounds||0)+1;
- window.FAM?.addLog({t:Date.now(),kid:S.kids.indexOf(kid),game:"de",act:R0.topic||"mix",lang:R0.lang,ok:R.ok,ko:R.ko,n:total,sec:Math.round((Date.now()-R.t0)/1000)});
+ window.FAM?.addLog({t:Date.now(),kid:S.kids.indexOf(kid),game:"de",act:R0.topic||"mix",lang:R0.lang,ok:R.ok,ko:R.ko,n:total,sec:Math.round((Date.now()-R.t0)/1000),items:R.tasks.filter(x=>x.type!="read"&&x.res!==undefined).map(itemOf)});
  const nb=R.ok>(kid.best||0);kid.best=Math.max(kid.best||0,R.ok);
  let nm=null;if(p>=.5){nm=MOVES.find(m=>!kid.moves.includes(m.id));if(nm)kid.moves.push(nm.id)}
  save();

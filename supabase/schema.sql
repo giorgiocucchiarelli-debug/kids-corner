@@ -29,3 +29,6 @@ returns void language sql security invoker set search_path='' as $$
 $$;
 revoke execute on function public.add_usage(date,int,text,int) from anon, public;
 grant execute on function public.add_usage(date,int,text,int) to authenticated;
+
+-- Exercise details for the Parents page (questions, right answers, the child's answers).
+alter table public.activity_log add column if not exists items jsonb;

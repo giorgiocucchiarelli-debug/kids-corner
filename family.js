@@ -31,8 +31,14 @@ window.FAM={
  dayKey(d=new Date()){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`},
  isoDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`},
 
- addLog(e){const L=this.logs();L.push(e);if(L.length>5000)L.splice(0,L.length-5000);this.write(this.logKey,L);
-  if(this.sb&&this.allowed(e.kid))this.sb.from("activity_log").insert({user_id:this.owner||this.uid,t:new Date(e.t).toISOString(),kid:e.kid,game:e.game,act:e.act,lang:e.lang||null,ok:e.ok,ko:e.ko,n:e.n,sec:e.sec,stars:e.stars??null}).then(()=>{})},
+ addLog(e){const L=this.logs();L.push(e);if(L.length>5000)L.splice(0,L.length-5000);
+  /* keep the exercise details only for the latest 150 rounds on the device; all of them online */
+  let c=0;for(let j=L.length-1;j>=0;j--)if(L[j].items&&++c>150)delete L[j].items;
+  this.write(this.logKey,L);
+  if(this.sb&&this.allowed(e.kid)){const row={user_id:this.owner||this.uid,t:new Date(e.t).toISOString(),kid:e.kid,game:e.game,act:e.act,lang:e.lang||null,ok:e.ok,ko:e.ko,n:e.n,sec:e.sec,stars:e.stars??null,items:e.items||null};
+   this.sb.from("activity_log").insert(row).then(r=>{if(r.error&&/items/.test(r.error.message||"")){delete row.items;this.sb.from("activity_log").insert(row).then(()=>{})}})}},
+ async details(l){if(l.items)return l.items;if(!this.sb||!l.id)return null;
+  const r=await this.sb.from("activity_log").select("items").eq("id",l.id).maybeSingle();return r.data?.items||null},
 
  /* game state: pushed per child so two devices don't overwrite each other */
  _t:{},
@@ -113,8 +119,9 @@ window.FAM={
    if(S.kids.length>=4&&S.kids.every(Boolean))this.write(key,S);
   }}
   const since=new Date(Date.now()-180*864e5).toISOString();
-  const logs=(await sb.from("activity_log").select("t,kid,game,act,lang,ok,ko,n,sec,stars").eq("user_id",this.owner).gte("t",since).order("t").limit(5000)).data;
-  if(logs)this.write(this.logKey,logs.map(l=>({...l,t:new Date(l.t).getTime()})));
+  const logs=(await sb.from("activity_log").select("id,t,kid,game,act,lang,ok,ko,n,sec,stars").eq("user_id",this.owner).gte("t",since).order("t").limit(5000)).data;
+  if(logs){const mine={};this.logs().forEach(l=>{if(l.items)mine[l.t+"|"+l.kid]=l.items});
+   this.write(this.logKey,logs.map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}))}
   const use=(await sb.from("usage").select("day,kid,game,sec").eq("user_id",this.owner).gte("day",since.slice(0,10))).data;
   if(use){const u={};use.forEach(r=>{const [y,m,d]=r.day.split("-").map(Number);u[`${y}-${m}-${d}|${r.kid}|${r.game}`]=r.sec});this.write(this.usageKey,u)}
  },

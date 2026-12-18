@@ -135,8 +135,8 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=6"></script>
-<script src="family.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="family.js?v=7"></script>
 <script>
 {
 const T={
@@ -296,7 +296,7 @@ function renderKids(editing=-1){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const roundLen=a=>a>=11?35:a>=8?25:10;
-function startRound(i){kid=S.kids[i];window.FAM?.track(i,"math");round={t0:Date.now(),n:0,len:roundLen(kid.age),score:0,wrong:0,res:[],q:null,tries:0};show("s-play");nextQ()}
+function startRound(i){kid=S.kids[i];window.FAM?.track(i,"math");round={t0:Date.now(),n:0,len:roundLen(kid.age),score:0,wrong:0,res:[],items:[],q:null,tries:0};show("s-play");nextQ()}
 function bar(){$("bar").classList.toggle("many",round.len>10);$("bar").innerHTML=Array.from({length:round.len},(_,i)=>`<i class="${round.res[i]===1?"on":round.res[i]===0?"x":""}"></i>`).join("")+`<b>✓ ${round.score} · ✗ ${round.wrong}</b>`}
 function nextQ(){
  if(round.n>=round.len)return hatch();
@@ -309,16 +309,17 @@ function nextQ(){
   <div class="answers ${q.opts==3?"three":""}">${q.list.map(v=>`<button data-a="${v}">${v}</button>`).join("")}</div>`;
  say(q.say);
 }
+const qText=q=>q.expr?(q.expr.includes("=")?q.expr+"  →  x = ?":q.expr+" = ?"):q.count?`${q.prompt} (${q.ans})`:q.prompt;
 function answer(btn){
  const q=round.q,v=+btn.dataset.a;
  if(v===q.ans){
   btn.classList.add("right");document.querySelectorAll(".answers button").forEach(b=>b.disabled=true);
-  if(round.tries==0){round.score++;round.res[round.n]=1}
+  if(round.tries==0){round.score++;round.res[round.n]=1;round.items.push({q:qText(q),a:String(q.ans),ok:1})}
   const g=pick(t("great"));$("cheer").className="cheer";$("cheer").textContent=g;beep(true);say(g);
   document.querySelector(".mascot")?.classList.add("hop");bar();
   round.n++;setTimeout(nextQ,1100);
  } else {
-  if(round.tries==0){round.wrong++;round.res[round.n]=0;bar()}
+  if(round.tries==0){round.wrong++;round.res[round.n]=0;round.items.push({q:qText(q),a:String(q.ans),g:String(v),ok:0});bar()}
   round.tries++;btn.classList.add("wrong");btn.disabled=true;beep(false);
   $("cheer").className="cheer no";
   if(round.tries>=2){$("cheer").textContent=`${t("answer")} ${q.ans}`;say(`${t("answer")} ${q.ans}`);document.querySelectorAll(".answers button").forEach(b=>{b.disabled=true;if(+b.dataset.a===q.ans)b.classList.add("right")});round.n++;setTimeout(nextQ,2000)}
@@ -334,7 +335,7 @@ function hatch(){
  const stars=p>=.9?3:p>=.7?2:p>=.5?1:0;
  const nb=round.score>(kid.best||0);
  kid.best=Math.max(kid.best||0,round.score);kid.stars=(kid.stars||0)+stars;save();
- window.FAM?.addLog({t:Date.now(),kid:S.kids.indexOf(kid),game:"math",act:"math",ok:round.score,ko:round.wrong,n:round.len,stars,sec:Math.round((Date.now()-round.t0)/1000)});
+ window.FAM?.addLog({t:Date.now(),kid:S.kids.indexOf(kid),game:"math",act:"math",ok:round.score,ko:round.wrong,n:round.len,stars,sec:Math.round((Date.now()-round.t0)/1000),items:round.items});
  $("stage").innerHTML=`<div class="hatch">${bigEgg}<div id="reveal"></div></div>`;
  setTimeout(()=>{
   const shown=d||DINOS.find(x=>x.id==kid.avatar);
