@@ -182,6 +182,8 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="family.js"></script>
 <script src="stories.js"></script>
 <script src="stories-en.js"></script>
@@ -253,7 +255,7 @@ const fresh=()=>{let base=null;try{base=JSON.parse(localStorage.getItem("dino-ma
  const kids=(base&&base.kids||[12,9,6,3].map((age,i)=>({name:"Player "+(i+1),age}))).map(k=>({name:k.name,age:k.age,moves:["moonwalk"],best:0,rounds:0}));
  return {lang:base&&base.lang||"en",kids}};
 const load=d=>{try{S=d&&d.kids?d:JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kids)S=fresh();window.FAM?.apply(S.kids)};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.FAM?.pushState("de",S)};
 const AVC=window.FAM?.colors||["#e0312b","#3b82f6","#2fae74","#f59e0b"];
 
 /* ---------- speech + sound ---------- */
@@ -581,7 +583,7 @@ document.addEventListener("click",e=>{
 
 const boot=dd=>{load(dd);texts();renderKids()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
-h?.ready?h.ready(boot):boot(h?.data);
+(window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));
 }
 </script>
 </body>

@@ -134,6 +134,8 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="family.js"></script>
 <script>
 {
@@ -173,7 +175,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[
 let S;
 const fresh=()=>({lang:"en",kids:[12,9,6,3].map((age,i)=>({name:["G","P","A","D"][i],age,dinos:[],avatar:AVATAR[i]}))});
 const load=d=>{try{S=d&&d.kids?d:JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kids)S=fresh();window.FAM?.apply(S.kids)};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.FAM?.pushState("math",S)};
 const t=k=>T[S.lang][k];
 
 /* drawing */
@@ -374,7 +376,7 @@ document.addEventListener("click",e=>{
 const boot=d=>{load(d);texts();renderKids()};
 const h=window.claude?.hot;
 h?.snapshot?.(()=>S);
-h?.ready?h.ready(boot):boot(h?.data);
+(window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));
 }
 </script>
 </body>

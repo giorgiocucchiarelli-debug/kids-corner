@@ -58,6 +58,8 @@ h2{font-size:24px;margin:24px 0 8px}
   <div class="who" id="who"></div>
   <div class="genres" id="genres"></div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="family.js"></script>
 <script>
 {
@@ -91,7 +93,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.k){sel=+b.dataset.k;try{sessionStorage.setItem("scores-kid",sel)}catch(x){}draw()}
  if(b.id=="l-en"||b.id=="l-de"){lang=b.id.slice(2);try{localStorage.setItem("scores-lang",lang)}catch(x){}draw()}});
-draw();
+FAM.ready().then(draw);
 }
 </script>
 </body>

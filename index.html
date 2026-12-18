@@ -45,10 +45,12 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
     <a class="tile parents small" href="parent.html"><b>Parents 🔒</b><small>PIN required</small></a>
   </div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="family.js"></script>
 <script>
-{const f=window.FAM?FAM.get():{kids:[]};
-document.getElementById("kids").innerHTML=f.kids.map((k,i)=>{const s=document.createElement("span");s.textContent=(k.name||"?")[0].toUpperCase();s.style.background=FAM.colors[i%4];return s.outerHTML}).join("");}
+FAM.ready().then(()=>{const f=FAM.get();
+document.getElementById("kids").innerHTML=f.kids.map((k,i)=>{const s=document.createElement("span");s.textContent=(k.name||"?")[0].toUpperCase();s.style.background=FAM.colors[i%4];return s.outerHTML}).join("");});
 </script>
 </body>
 </html>
