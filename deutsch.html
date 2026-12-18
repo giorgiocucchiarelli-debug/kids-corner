@@ -183,10 +183,10 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=4"></script>
-<script src="family.js?v=4"></script>
-<script src="stories.js?v=4"></script>
-<script src="stories-en.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="family.js?v=5"></script>
+<script src="stories.js?v=5"></script>
+<script src="stories-en.js?v=5"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -299,7 +299,11 @@ function traceTasks(n){const r=kid.rounds||0;
   const mode=r<2?"up":r<4?(i%2?"low":"up"):(i<3?(i%2?"low":"up"):"word");
   if(mode=="word"){const w=pick(TWORD);return {type:"trace",text:w[0],word:1,label:w[0],emoji:w[1],sayText:w[0]}}
   const ch=mode=="low"?l[0].toLowerCase():l[0];
-  return {type:"trace",text:ch,label:`${ch} – ${l[1]}`,emoji:l[2],sayText:`${ch==ch.toLowerCase()?"klein":"groß"} ${l[0]}, wie ${l[1]}`}})}
+  return {type:"trace",text:ch,label:`${ch} – ${l[1]}`,emoji:l[2],sayText:`${ch==ch.toLowerCase()?"klein":"groß"} ${l[0]}, wie ${l[1]}`}}).map((x,i,all)=>{
+  /* the first task is always the child's own name: first its first letter, later the whole name */
+  if(i)return x;const nm=String(kid.name||"").trim();if(!/^[A-Za-zÄÖÜäöüß]{2,9}$/.test(nm))return x;
+  const whole=r>=2,txt=whole?nm[0].toUpperCase()+nm.slice(1):nm[0].toUpperCase();
+  return {type:"trace",text:txt,word:whole?1:0,label:whole?txt:`${txt} – ${nm}`,emoji:"⭐",sayText:whole?nm:`${txt}, wie ${nm}`}})}
 let TR=null;
 function setupTrace(task){
  const box=$("trace"),g=$("tg"),ink=$("ti"),dpr=Math.min(devicePixelRatio||1,2);
