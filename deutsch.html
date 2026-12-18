@@ -66,7 +66,7 @@ header h1{font-size:clamp(20px,5.4vw,44px);line-height:1.05;margin:0;font-weight
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:auto}
 .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opts.one{grid-template-columns:1fr}
-.opt{background:var(--red);color:#fff;border-radius:18px;min-height:80px;font-size:clamp(22px,5vw,32px);font-weight:800;box-shadow:0 6px 0 var(--red2);padding:8px 12px;line-height:1.2}
+.opt{background:#3550c8;color:#fff;border-radius:18px;min-height:80px;font-size:clamp(22px,5vw,32px);font-weight:800;box-shadow:0 6px 0 #22357f;padding:8px 12px;line-height:1.2}
 .opt.txt{font-size:clamp(17px,3.6vw,21px);font-weight:600;text-align:left;min-height:64px}
 .opt.pic{background:#fff;box-shadow:0 6px 0 #0002;font-size:clamp(44px,12vw,72px);color:#000}
 .opt.sw{box-shadow:0 6px 0 #0003;border:3px solid #0002}
@@ -183,10 +183,10 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=7"></script>
-<script src="family.js?v=7"></script>
-<script src="stories.js?v=7"></script>
-<script src="stories-en.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="family.js?v=8"></script>
+<script src="stories.js?v=8"></script>
+<script src="stories-en.js?v=8"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -460,6 +460,9 @@ function render(){
  const task=R.tasks[R.i];task.tries=0;TR=null;
  const st=$("stage");
  if(renderLittle(task,st))return;
+ /* read every instruction aloud, in the language of the buttons (like Dino Math) */
+ const ui=S.lang=="de"?"de-DE":"en-US",pk={sum:"bestsum",read:"read",keys:"keys",write:"write",order:task.pk}[task.type];
+ if(pk&&!task.spell)setTimeout(()=>say(t(pk),.9,ui),150);
  if(task.type=="pick"){
   const n=task.opts.length;
   st.innerHTML=head(task,task.say,!task.show)+(task.show||`<div class="mid">${star()}</div>`)+`<div class="cheer" id="cheer"></div>
@@ -467,7 +470,7 @@ function render(){
   if(task.auto&&task.say)say(task.say);
  }
  else if(task.type=="sum"){
-  st.innerHTML=head({pk:"bestsum"})+`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details><div class="cheer" id="cheer"></div>
+  st.innerHTML=head({pk:"bestsum"},task.opts.map((o,j)=>`${j+1}. ${o[0]}`).join("  "),false,task.lang)+`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details><div class="cheer" id="cheer"></div>
    <div class="opts one">${task.opts.map((o,j)=>`<button class="opt txt" data-sum="${j}">${esc(o[0])}</button>`).join("")}</div>`;
  }
  else if(task.type=="read"){
@@ -475,12 +478,12 @@ function render(){
  }
  else if(task.type=="order"){
   task.order=[];let sh;do{sh=shuffle(task.parts.map((p,j)=>j))}while(sh.every((v,j)=>v===j)&&task.parts.length>1);task.sh=sh;
-  st.innerHTML=head(task,task.spell?task.after:"")+(task.show||"")+(task.story?`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details>`:"")+`<div class="slot" id="slot"></div><div class="tiles" id="pool"></div><div class="cheer" id="cheer"></div><button class="act" id="chk" disabled>${t("check")}</button>`;
+  st.innerHTML=head(task,task.spell?task.after:task.story?task.story.x:"",false,task.story?task.lang:undefined)+(task.show||"")+(task.story?`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details>`:"")+`<div class="slot" id="slot"></div><div class="tiles" id="pool"></div><div class="cheer" id="cheer"></div><button class="act" id="chk" disabled>${t("check")}</button>`;
   drawOrder(task);
  }
  else if(task.type=="keys"){
   task.sel=new Set();task.list=shuffle([...task.story.k,...task.story.d]);
-  st.innerHTML=head({pk:"keys"})+`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details>
+  st.innerHTML=head({pk:"keys"},task.story.x,false,task.lang)+`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details>
    <div class="tiles" id="keys">${task.list.map((w,j)=>`<button class="tile" data-key="${j}" aria-pressed="false">${esc(w)}</button>`).join("")}</div><div class="cheer" id="cheer"></div><button class="act" id="chkk" disabled>${t("check")}</button>`;
  }
  else if(task.type=="trace"){
@@ -490,7 +493,7 @@ function render(){
   say(task.sayText);setupTrace(task);
  }
  else if(task.type=="write"){
-  st.innerHTML=head({pk:"write"})+`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details>
+  st.innerHTML=head({pk:"write"},task.story.x,false,task.lang)+`<details class="story" open><summary><b>${esc(task.story.t)}</b></summary><p>${esc(task.story.x)}</p></details>
    <ul class="tips">${t("tips").map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    <textarea id="sumtext" lang="${task.lang.slice(0,2)}" spellcheck="true" placeholder="${esc(task.story.t)}: …"></textarea>
    <div id="wres"></div><button class="act" id="chkw">${t("check")}</button>`;
