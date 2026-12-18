@@ -73,8 +73,8 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=5"></script>
-<script src="family.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="family.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -90,7 +90,7 @@ function draw(){const f=FAM.get(),me=FAM.me();
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id=="switch"){FAM.clearMe();draw()}});
 const norm=s=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-$("login").addEventListener("submit",async e=>{e.preventDefault();const f=FAM.get(),n=norm($("nm").value),pin=$("pn").value.trim();
+$("login").addEventListener("submit",async e=>{e.preventDefault();await FAM.refreshFamily();const f=FAM.get(),n=norm($("nm").value),pin=$("pn").value.trim();
  /* full name, or the first letter when that letter belongs to only one child */
  let c=f.kids.map((k,i)=>i).filter(i=>norm(f.kids[i].name)===n&&FAM.allowed(i));
  if(!c.length&&n.length==1)c=f.kids.map((k,i)=>i).filter(i=>norm(f.kids[i].name)[0]===n&&FAM.allowed(i));

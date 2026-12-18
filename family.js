@@ -11,6 +11,8 @@ window.FAM={
  /* the child who signed in on the home page (name + PIN); forgotten after 30 minutes without use */
  meKey:"kc-me",
  me(){const v=this.read(this.meKey);if(!v||typeof v.kid!=="number"||Date.now()-v.t>30*60000)return this.guest?this.guest.kid:null;return v.kid},
+ /* fetch the latest names and PINs (a parent may have just changed them on another device) */
+ async refreshFamily(){if(!this.sb||this.guest)return;try{const r=await this.sb.from("kv").select("data").eq("user_id",this.owner||this.uid).eq("key","family").maybeSingle();if(r.data?.data)this.write(this.key,r.data.data)}catch(e){}},
  setMe(i){this.write(this.meKey,{kid:i,t:Date.now()})},
  touchMe(){const v=this.read(this.meKey);if(v&&Date.now()-v.t<=30*60000){v.t=Date.now();this.write(this.meKey,v)}},
  clearMe(){try{localStorage.removeItem(this.meKey)}catch(e){}},
