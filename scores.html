@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My scores</title>
+<meta name="claude:search" content="A children's score page for family learning games: each child taps their initial to see right and wrong answers this week, stars, dinosaurs collected, dance moves unlocked, a seven-day bar chart and their latest rounds. Colourful, touch-friendly progress board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3dc,#1b1a24);--card:light-dark(#ffffff,#2a2836);--ink:light-dark(#1d1a14,#f4ead2);--soft:light-dark(#6b5a3c,#b9ab8c);--good:#2fae74;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:900px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header h1{flex:1;margin:0;font-size:clamp(28px,6vw,44px);line-height:1.05}
+a.pill,button{font:inherit;color:inherit;border:0;cursor:pointer}
+a.pill{background:#0001;border-radius:999px;min-height:44px;min-width:44px;display:grid;place-items:center;text-decoration:none;font-size:22px;padding:0 12px}
+.lang{display:flex;background:#0001;border-radius:999px;padding:4px}.lang button{background:none;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:800}
+.lang button[aria-pressed=true]{background:#ffc94a;color:#1d1a14}
+button:focus-visible,a:focus-visible{outline:4px solid #ffc94a;outline-offset:3px}
+.who{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.who button{width:84px;height:84px;border-radius:50%;color:#fff;font-size:42px;font-weight:800;box-shadow:0 5px 0 #0003;opacity:.55}
+.who button[aria-pressed=true]{opacity:1;transform:scale(1.08)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fig{background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 #0002}
+.fig b{display:block;font-size:clamp(30px,7vw,46px);line-height:1}
+.fig small{color:var(--soft);font-size:15px}
+h2{font-size:24px;margin:24px 0 8px}
+.week{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:230px;box-shadow:0 5px 0 #0002}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.col{width:70%;max-width:42px;display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;background:#0000}
+.col i{display:block}.col .g{background:var(--good)}.col .r{background:var(--bad)}
+.day small{font-size:14px;color:var(--soft)}.day b{font-size:15px}
+.list{display:grid;gap:8px}
+.list div{background:var(--card);border-radius:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 0 #0002}
+.list span{flex:1}.ok{color:var(--good);font-weight:800}.ko{color:var(--bad);font-weight:800}
+.empty{color:var(--soft)}
+.genres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.genre{border-radius:24px;padding:16px;color:#fff;box-shadow:0 6px 0 #0003}
+.genre.math{background:#14503f}.genre.de{background:#16204a}
+.genre h2{margin:0 0 10px;font-size:clamp(24px,5vw,32px);color:#fff}
+.genre .figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.genre .fig{background:#ffffff1f;box-shadow:none;color:#fff}.genre .fig small{color:#ffffffcc}
+.genre .week{background:#ffffff14;box-shadow:none;height:180px;margin-top:12px;padding:12px}
+.genre .day small,.genre .day b{color:#fff}
+.genre h3{margin:14px 0 6px;font-size:18px}
+.genre .list div{background:#ffffff1f;box-shadow:none;color:#fff}
+.genre .ok{color:#7ee2ad}.genre .ko{color:#ff9a9d}.genre .empty{color:#ffffffcc}
+@media(max-width:720px){.genres{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header><a class="pill" href="index.html" aria-label="Home">⌂</a><h1 id="title">My scores</h1>
+    <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">EN</button><button id="l-de" aria-pressed="false">DE</button></div></header>
+  <div class="who" id="who"></div>
+  <div class="genres" id="genres"></div>
+</main>
+<script src="family.js"></script>
+<script>
+{
+const T={en:{title:"My scores",week:"This week",last:"Latest rounds",right:"right this week",wrong:"wrong this week",acc:"right overall",best:"best round",math:"Math",de:"German",stars:"stars",dinos:"dinosaurs",moves:"dance moves",none:"No rounds yet. Go and play!",days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],streak:"days in a row"},
+ de:{title:"Meine Punkte",week:"Diese Woche",last:"Letzte Runden",right:"richtig diese Woche",wrong:"falsch diese Woche",acc:"richtig insgesamt",best:"beste Runde",math:"Mathe",de:"Deutsch",stars:"Sterne",dinos:"Dinos",moves:"Tanzschritte",none:"Noch keine Runden. Los, spiel!",days:["So","Mo","Di","Mi","Do","Fr","Sa"],streak:"Tage in Folge"}};
+const ACT={math:"Dino Math",mj:"Michael Jackson",cook:"Cooking / Kochen",dino:"Dinosaurs / Dinosaurier",soccer:"Football / Fußball",balloon:"Balloons / Ballons",count:"Counting / Zählen",memory:"Memory",animals:"Pictures / Bilder",trace:"Writing / Schreiben",spell:"Build words / Wörter",first:"First letter",mix:"Mix"};
+const $=i=>document.getElementById(i);
+let lang="en",sel=0;try{lang=localStorage.getItem("scores-lang")||"en";sel=+(sessionStorage.getItem("scores-kid")||0)}catch(e){}
+const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function draw(){
+ const t=T[lang],f=FAM.get(),logs=FAM.logs(),dm=FAM.read("dino-math-v1"),ps=FAM.read("pop-star-deutsch-v1");
+ document.documentElement.lang=lang;$("title").textContent=t.title;
+ $("l-en").setAttribute("aria-pressed",lang=="en");$("l-de").setAttribute("aria-pressed",lang=="de");
+ $("who").innerHTML=f.kids.map((k,i)=>`<button data-k="${i}" aria-pressed="${i==sel}" style="background:${FAM.colors[i%4]}" aria-label="${esc(k.name)}">${esc((k.name||"?")[0].toUpperCase())}</button>`).join("");
+ const now=new Date();const days=[...Array(7)].map((_,j)=>{const d=new Date(now);d.setDate(now.getDate()-6+j);return d});
+ const dmk=dm?.kids?.[sel]||{},psk=ps?.kids?.[sel]||{};
+ const block=(g,reward)=>{const mine=logs.filter(l=>l.kid===sel&&l.game===g);
+  const byDay=days.map(d=>{const L=mine.filter(l=>dk(new Date(l.t))==dk(d));return {d,ok:L.reduce((a,l)=>a+l.ok,0),ko:L.reduce((a,l)=>a+l.ko,0)}});
+  const wOk=byDay.reduce((a,x)=>a+x.ok,0),wKo=byDay.reduce((a,x)=>a+x.ko,0);
+  const tOk=mine.reduce((a,l)=>a+l.ok,0),tKo=mine.reduce((a,l)=>a+l.ko,0);
+  const best=mine.reduce((m,l)=>Math.max(m,l.ok),0);
+  const max=Math.max(1,...byDay.map(x=>x.ok+x.ko));
+  const last=mine.slice(-4).reverse();
+  return `<section class="genre ${g}"><h2>${g=="math"?t.math:t.de}</h2>
+   <div class="figs">${[["✓ "+wOk,t.right],["✗ "+wKo,t.wrong],[tOk+tKo?Math.round(tOk/(tOk+tKo)*100)+"%":"–",t.acc],reward].map(([v,l])=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>
+   <div class="week">${byDay.map(x=>`<div class="day"><b>${x.ok||""}</b><div class="col" style="height:${(x.ok+x.ko)/max*100}%"><i class="g" style="flex:${x.ok}"></i><i class="r" style="flex:${x.ko}"></i></div><small>${t.days[x.d.getDay()]}</small></div>`).join("")}</div>
+   <h3>${t.last}</h3><div class="list">${last.length?last.map(l=>`<div><span>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</span><b class="ok">✓ ${l.ok}</b><b class="ko">✗ ${l.ko}</b></div>`).join(""):`<p class="empty">${t.none}</p>`}</div></section>`};
+ $("genres").innerHTML=block("math",[(dmk.dinos||[]).length+"/12","🦖 "+t.dinos])+block("de",[(psk.moves||["moonwalk"]).length+"/7","💃 "+t.moves]);
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.k){sel=+b.dataset.k;try{sessionStorage.setItem("scores-kid",sel)}catch(x){}draw()}
+ if(b.id=="l-en"||b.id=="l-de"){lang=b.id.slice(2);try{localStorage.setItem("scores-lang",lang)}catch(x){}draw()}});
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parents</title>
+<meta name="claude:search" content="A PIN-protected parents' dashboard for family learning games. After entering a PIN, a parent sees each child's rounds, minutes played, accuracy and last activity, a daily activity chart, accuracy by game, a list of recent sessions, and settings for the children's initials, ages and the PIN.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6470,#9aa4b0);--line:light-dark(#e3e6ea,#26303a);--card:light-dark(#f6f7f9,#171d23);--slab:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+header h1{flex:1;margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
+a.pill,button{font:inherit;color:inherit;border:0;cursor:pointer}
+a.pill,.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;display:inline-grid;place-items:center;text-decoration:none;font-weight:700}
+.btn.main{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{background:none;min-height:44px;padding:0 14px;font-weight:700}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gate{max-width:360px;margin:12vh auto;text-align:center}
+.gate h1{font-size:34px;margin:0 0 6px}
+.dots{display:flex;gap:12px;justify-content:center;margin:18px 0}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{min-height:64px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:26px;font-weight:800}
+.msg{min-height:24px;color:#c2361b;font-weight:700}
+h2{font-size:22px;margin:30px 0 10px;line-height:1.2}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.kc{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.kc .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;flex:none}
+.kc .big{font-size:34px;font-weight:800;line-height:1}
+.kc .big span{background:var(--slab);color:#101418;padding:0 6px;border-radius:6px}
+.kc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:15px}.kc dt{color:var(--soft)}.kc dd{margin:0;font-weight:700}
+.chart{display:grid;gap:6px}
+.r{display:grid;grid-template-columns:70px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
+.r .b{display:flex;height:18px;border-radius:5px;overflow:hidden;background:var(--card)}
+.r .b i{display:block;height:100%}
+.r .n{text-align:right;color:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:700}
+td.num,th.num{text-align:right}
+.scroll{overflow-x:auto}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.set label{display:block;font-size:14px;color:var(--soft)}
+.set input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.note{color:var(--soft);font-size:14px;margin-top:6px}
+.hidden{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+  <section id="gate" class="gate">
+    <h1 id="gtitle">Parents</h1>
+    <p id="gtext">Enter your PIN</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="msg" id="gmsg"></div>
+    <div class="pad" id="pad"></div>
+    <p class="note"><a href="index.html">Back to the games</a></p>
+  </section>
+
+  <section id="dash" class="hidden">
+    <header><a class="pill" href="index.html" aria-label="Home">⌂</a><h1>Parents' dashboard</h1>
+      <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
+      <button class="btn" id="lock">Lock</button></header>
+    <div class="kids" id="kids"></div>
+    <h2>Time in the app per day</h2>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"></div>
+    <h2>Results by activity</h2>
+    <div class="scroll"><table class="stack" id="acts"></table></div>
+    <h2>Recent sessions</h2>
+    <div class="scroll"><table class="stack" id="recent"></table></div>
+    <h2>Children</h2>
+    <div class="set" id="kidset"></div>
+    <div class="row"><button class="btn main" id="savekids">Save children</button><span id="kidmsg" class="note"></span></div>
+    <h2>PIN</h2>
+    <div class="row"><button class="btn" id="newpin">Change PIN</button></div>
+    <p class="note">Time in the app counts while a child has a game open and has touched the screen in the last 2 minutes. Activity is saved only in this browser on this device. Rounds played on another iPad or phone show up on that device's dashboard. The PIN keeps the little ones out, but it is not strong security.</p>
+  </section>
+</main>
+<script src="family.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACT={math:"Dino Math",mj:"Michael Jackson",cook:"Cooking",dino:"Dinosaurs",soccer:"Football stars",balloon:"Balloons",count:"Counting",memory:"Memory",animals:"Pictures",trace:"Writing",spell:"Build words",first:"First letter",mix:"Mix"};
+const GAME={math:"Dino Math",de:"Pop Star Deutsch"};
+const PK="parent-pin-v1";
+async function hash(p){const s="kids-corner:"+p;try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return "x"+h}}
+const getPin=()=>{try{return localStorage.getItem(PK)}catch(e){return null}};
+let entry="",mode=getPin()?"enter":"create",first="";
+function gateText(){$("gtext").textContent=mode=="enter"?"Enter your PIN":mode=="create"?"Create a 4-digit PIN":"Type the new PIN again";
+ $("dots").innerHTML=[0,1,2,3].map(i=>`<i class="${i<entry.length?"f":""}"></i>`).join("")}
+$("pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?`<button data-key="${k}" aria-label="${k=="⌫"?"Delete":k}">${k}</button>`:"<span></span>").join("");
+async function key(k){$("gmsg").textContent="";
+ if(k=="⌫"){entry=entry.slice(0,-1);return gateText()}
+ if(entry.length<4)entry+=k;gateText();if(entry.length<4)return;
+ const h=await hash(entry);
+ if(mode=="enter"){if(h===getPin())unlock();else{$("gmsg").textContent="Wrong PIN";entry="";setTimeout(gateText,300)}}
+ else if(mode=="create"){first=h;mode="confirm";entry="";setTimeout(gateText,200)}
+ else{if(h===first){try{localStorage.setItem(PK,h)}catch(e){}unlock()}else{$("gmsg").textContent="The PINs didn't match. Try again.";mode="create";entry="";setTimeout(gateText,300)}}}
+function unlock(){try{sessionStorage.setItem("parent-ok","1")}catch(e){}entry="";$("gate").classList.add("hidden");$("dash").classList.remove("hidden");draw()}
+function lock(){try{sessionStorage.removeItem("parent-ok")}catch(e){}mode="enter";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden")}
+
+let range=7;
+const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+const fmtTime=t=>new Date(t).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const mins=s=>Math.round(s/60);
+function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"Today":d==1?"Yesterday":d+" days ago"}
+function draw(){
+ const f=FAM.get(),all=FAM.logs(),now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)).getTime();
+ const L=all.filter(l=>l.t>=start);
+ const U=FAM.usage(),days=[...Array(range)].map((_,j)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)+j)).reverse();
+ const inRange=new Set(days.map(dk));
+ const useSec=(kid,game,day)=>Object.entries(U).reduce((a,[k,v])=>{const [d,ki,g]=k.split("|");return a+((+ki===kid)&&(!game||g===game)&&(day?d===day:inRange.has(d))?v:0)},0);
+ document.querySelectorAll("[data-range]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.range===range));
+ $("kids").innerHTML=f.kids.map((k,i)=>{const m=L.filter(l=>l.kid===i),ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0),sec=useSec(i),sm=useSec(i,"math"),sd=useSec(i,"de");
+  const lastAll=all.filter(l=>l.kid===i).pop();const acc=ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–";
+  return `<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span><div><b>${esc(k.name)}</b><div class="note" style="margin:0">Age ${k.age}</div></div></div>
+   <div class="big"><span>${mins(sec)}</span> min</div><div class="note" style="margin:2px 0 0">in the app · Math ${mins(sm)} · German ${mins(sd)}</div>
+   <dl><dt>Rounds</dt><dd>${m.length} (${m.filter(l=>l.game=="math").length} math, ${m.filter(l=>l.game=="de").length} German)</dd><dt>Right</dt><dd>${acc} (✓ ${ok} · ✗ ${ko})</dd><dt>Last played</dt><dd>${lastAll?ago(lastAll.t):"Never"}</dd></dl></div>`}).join("");
+ $("legend").innerHTML=f.kids.map((k,i)=>`<span><i style="background:${FAM.colors[i%4]}"></i>${esc(k.name)}</span>`).join("");
+ const per=days.map(d=>f.kids.map((_,i)=>useSec(i,null,dk(d))));
+ const max=Math.max(60,...per.map(r=>r.reduce((a,b)=>a+b,0)));
+ $("chart").innerHTML=days.map((d,j)=>{const tot=per[j].reduce((a,b)=>a+b,0);return `<div class="r"><span>${esc(fmtDay(d))}</span><div class="b">${per[j].map((s,i)=>s?`<i style="width:${s/max*100}%;background:${FAM.colors[i%4]}" title="${esc(f.kids[i].name)}: ${mins(s)} min"></i>`:"").join("")}</div><span class="n">${tot?mins(tot)+" min":""}</span></div>`}).join("");
+ const groups={};L.forEach(l=>{const g=l.kid+"|"+l.game+"|"+l.act+"|"+(l.lang||"");(groups[g]=groups[g]||[]).push(l)});
+ const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
+ $("acts").innerHTML=`<thead><tr><th>Child</th><th>Game</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([g,m])=>{const [kid,game,act,lg]=g.split("|"),ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);
+  return `<tr><td>${esc(f.kids[kid]?.name||"?")}</td><td>${GAME[game]||esc(game)}</td><td>${esc(ACT[act]||act)}${lg=="en"?" (English)":lg=="de"&&game=="de"&&["mj","cook","dino","soccer"].includes(act)?" (German)":""}</td><td class="num">${m.length}</td><td class="num">${ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"}</td><td class="num">${mins(m.reduce((a,l)=>a+(l.sec||0),0))}</td></tr>`}).join(""):`<tr><td colspan="6">No rounds in this period yet.</td></tr>`}</tbody>`;
+ const rec=all.slice(-40).reverse();
+ $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td></tr>`).join(""):`<tr><td colspan="7">No sessions yet.</td></tr>`}</tbody>`;
+ $("kidset").innerHTML=f.kids.map((k,i)=>`<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span></div>
+  <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}"></div>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.key)return key(b.dataset.key);
+ if(b.dataset.range){range=+b.dataset.range;return draw()}
+ if(b.id=="lock")return lock();
+ if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
+ if(b.id=="savekids"){const f=FAM.get();f.kids.forEach((k,i)=>{const n=$("kn"+i).value.trim(),a=parseInt($("ka"+i).value,10);if(n)k.name=n;if(a>=2&&a<=16)k.age=a});FAM.set(f);
+  ["dino-math-v1","pop-star-deutsch-v1"].forEach(key=>{const s=FAM.read(key);if(s?.kids){FAM.apply(s.kids);try{localStorage.setItem(key,JSON.stringify(s))}catch(x){}}});
+  draw();$("kidmsg").textContent="Saved.";setTimeout(()=>$("kidmsg").textContent="",2500)}
+});
+document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key=="Backspace")key("⌫")});
+let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()}catch(e){}
+gateText();if(ok)unlock();
+}
+</script>
+</body>
+</html>
