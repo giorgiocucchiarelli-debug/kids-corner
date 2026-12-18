@@ -242,8 +242,8 @@ function say(text){
    if(!voices.length)loadVoices();
    const vs=voices.filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(lc));
    const v=vs.find(v=>v.localService&&/(de|us)$/i.test(v.lang))||vs[0];if(v)u.voice=v;
-   sy.resume();sy.speak(u)};
-  if(sy.speaking||sy.pending){sy.cancel();setTimeout(go,120)}else go();
+   u.onend=u.onerror=()=>{window.__tk=0};window.__tk=1;sy.resume();sy.speak(u)};
+  if(sy.speaking||sy.pending){sy.cancel();window.__tg=setTimeout(go,120)}else go();
  }catch(e){}
 }
 const spoken=s=>s.replace(/[+−×÷]/g,m=>" "+T[S.lang].ops[m]+" ").replace(/(\d+)\/(\d+)/g,(m,a,b)=>S.lang=="de"?`${a} ${b=="2"?"Halbe":b=="3"?"Drittel":b=="4"?"Viertel":b+"tel"}`:`${a} ${b=="2"?"half":b=="3"?"third":b=="4"?"quarter":b+"th"}${a>1?"s":""}`).replace(/x/g,S.lang=="de"?" ix ":" ex ").replace(/=/g,S.lang=="de"?" gleich ":" equals ").replace(/%/g,S.lang=="de"?" Prozent":" percent").replace(/-(\d)/g,"minus $1");
@@ -370,7 +370,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.age){b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
  if(b.dataset.done){const i=+b.dataset.done,k=S.kids[i];const nm=$("nm"+i).value.trim();if(nm)k.name=nm;const a=b.parentElement.querySelector(".agepick [aria-pressed=true]");if(a)k.age=+a.dataset.age;save();window.FAM?.setKid(i,k.name,k.age);return renderKids()}
  if(b.dataset.a!==undefined)return answer(b);
- if(b.id=="spk"){if(speechSynthesis?.speaking){speechSynthesis.cancel();return}return say(round.q.say)}
+ if(b.id=="spk"){if(isTalking()){stopTalk();return}return say(round.q.say)}
  if(b.id=="again")return startRound(S.kids.indexOf(kid));
  if(b.id=="mine")return collection();
 });
@@ -381,6 +381,11 @@ h?.snapshot?.(()=>S);
 (window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));
 }
 </script>
-<script>setInterval(()=>{try{document.body.classList.toggle("talking",!!speechSynthesis.speaking)}catch(e){}},250)</script>
+<script>
+/* reading aloud: tap the speaker again to stop (Safari needs pause + cancel) */
+window.isTalking=()=>{try{return !!(window.__tk||speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}};
+window.stopTalk=()=>{clearTimeout(window.__tg);window.__tk=0;try{speechSynthesis.pause();speechSynthesis.cancel();setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}},60)}catch(e){}document.body.classList.remove("talking")};
+setInterval(()=>{document.body.classList.toggle("talking",isTalking())},250);
+</script>
 </body>
 </html>
