@@ -13,7 +13,8 @@ window.FAM={
  me(){const v=this.read(this.meKey);if(!v||typeof v.kid!=="number"||Date.now()-v.t>30*60000)return this.guest?this.guest.kid:null;return v.kid},
  /* fetch the latest names and PINs (a parent may have just changed them on another device) */
  async refreshFamily(){if(!this.sb||this.guest)return;try{const r=await this.sb.from("kv").select("data").eq("user_id",this.owner||this.uid).eq("key","family").maybeSingle();if(r.data?.data)this.write(this.key,r.data.data)}catch(e){}},
- setMe(i){this.write(this.meKey,{kid:i,t:Date.now()})},
+ setMe(i,local){this.write(this.meKey,{kid:i,t:Date.now(),local:local?1:0})},
+ meLocal(){return !!this.read(this.meKey)?.local},
  touchMe(){const v=this.read(this.meKey);if(v&&Date.now()-v.t<=30*60000){v.t=Date.now();this.write(this.meKey,v)}},
  clearMe(){try{localStorage.removeItem(this.meKey)}catch(e){}},
 
@@ -146,9 +147,19 @@ window.FAM={
    w.addEventListener("click",ev=>{ev.stopPropagation();const b=ev.target.closest("button");if(!b)return;if(b.classList.contains("x"))return close(false);press(b.dataset.p)});
   })},
 
+ /* ---------- always run the newest version: check every 2 minutes, reload when nobody is mid-round ---------- */
+ ver:null,
+ watchVersion(){const chk=async()=>{try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const v=(await r.text()).trim();
+   if(!this.ver)this.ver=v;else if(v&&v!==this.ver){this._newVer=true;this.maybeReload()}}catch(e){}};
+  chk();setInterval(chk,120000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});
+  document.addEventListener("click",()=>setTimeout(()=>this.maybeReload(),50),true)},
+ maybeReload(){if(!this._newVer)return;const play=document.getElementById("s-play");
+  if(play&&!play.classList.contains("hidden"))return; /* never interrupt a round */
+  location.reload()},
+
  /* ---------- online ---------- */
  _ready:null,
- ready(){if(this._ready)return this._ready;return this._ready=(async()=>{
+ ready(){if(this._ready)return this._ready;this.watchVersion();return this._ready=(async()=>{
   const c=window.KC_CONFIG;if(!c||!c.url||!c.key||!window.supabase)return;
   this.client=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});
   /* the kids never see a sign-in: without the family account the site simply works on this device.
@@ -156,7 +167,10 @@ window.FAM={
   let s=null;try{s=(await this.client.auth.getSession()).data.session}catch(e){}
   if(!s){const m=this.me();const ks=Object.keys(this.toks()).map(Number);
    /* a child who got in before the server check existed signs in once more, so the rounds can be sent */
-   if(m!==null&&!ks.includes(m))this.clearMe();
+   const onHome=/(^|\/)(index\.html)?$/.test(location.pathname);
+   if(m!==null&&!ks.includes(m)&&!this.meLocal())this.clearMe();
+   /* games are played only after the child signed in on the home page (so the scores reach the parents) */
+   if(this.me()===null&&!onHome&&/(math|deutsch|scores)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;

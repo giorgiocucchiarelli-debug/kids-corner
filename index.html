@@ -73,8 +73,8 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=13"></script>
-<script src="family.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="family.js?v=14"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -104,7 +104,7 @@ $("login").addEventListener("submit",async e=>{e.preventDefault();await FAM.refr
  /* a PIN is only checked when that child has one; a child without a PIN gets in whatever was typed */
  let hit=null;for(const i of c){const k=f.kids[i];if(!k.pin||(pin&&await FAM.hashPin(i,pin)===k.pin)){hit=i;break}}
  if(hit===null){$("lmsg").textContent="Name or PIN not right. Try again! / Name oder PIN falsch.";$("pn").value="";const l=$("login");l.classList.remove("shake");void l.offsetWidth;l.classList.add("shake");return}
- $("lmsg").textContent="";$("nm").value="";$("pn").value="";FAM.setMe(hit);draw()});
+ $("lmsg").textContent="";$("nm").value="";$("pn").value="";FAM.setMe(hit,true);draw()});
 addEventListener("pageshow",()=>{if(FAM._ready)FAM._ready.then(draw)});
 FAM.ready().then(draw);
 }
