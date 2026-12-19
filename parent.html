@@ -75,6 +75,9 @@ td.num,th.num{text-align:right}
     <header><a class="pill" href="index.html" aria-label="Home">⌂</a><h1>Parents' dashboard</h1>
       <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
       <button class="btn" id="lock">Lock</button></header>
+    <div id="syncbanner" class="hidden" style="border:2px solid #f59e0b;background:#fff4d6;color:#4a3200;border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <span style="flex:1;min-width:220px"><b>This device is not connected.</b> You only see the rounds played on this device, and its rounds don't reach your other devices.</span>
+      <button class="btn main" data-connect="1">Connect it (once)</button></div>
     <div class="kids" id="kids"></div>
     <h2>Time in the app per day</h2>
     <div class="legend" id="legend"></div>
@@ -172,7 +175,7 @@ function draw(){
   <label for="kp${i}" style="margin-top:8px">Child's PIN (4 digits) · ${k.pin?"<b>PIN on</b>":"no PIN"}</label><input id="kp${i}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${k.pin?"New PIN to change it":"Empty = no PIN"}">
   ${k.pin?`<button class="btn" data-nopin="${i}" style="margin-top:8px">Remove PIN</button>`:""}</div>`).join("");
  tutors();
- const on=!!FAM.sb;$("connect").classList.toggle("hidden",on||!FAM.client);$("signout").classList.toggle("hidden",!on);
+ const on=!!FAM.sb;$("syncbanner").classList.toggle("hidden",on||!FAM.client);$("connect").classList.toggle("hidden",on||!FAM.client);$("signout").classList.toggle("hidden",!on);
  $("syncstate").textContent=on?"On. Scores, names and PINs are shared by every device connected to the family account. The children never need to sign in.":FAM.client?"Off on this device: scores are saved only here. Connect it once with the family account to share everything between iPad, PC and phone. The children never need to sign in.":"Scores are saved only on this device.";
 }
 async function tutors(){const f=FAM.get();$("tlink").textContent=location.host;
@@ -194,7 +197,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.range){range=+b.dataset.range;return draw()}
  if(b.id=="lock")return lock();
  if(b.id=="signout")return FAM.signOut();
- if(b.id=="connect")return FAM.connect();
+ if(b.id=="connect"||b.dataset.connect)return FAM.connect();
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
  if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
  if(b.id=="savekids"){for(const i of [0,1,2,3]){const v=$("kp"+i)?.value.trim();if(v&&!/^[0-9]{4}$/.test(v)){$("kidmsg").textContent="A child's PIN must be exactly 4 digits.";return}}
