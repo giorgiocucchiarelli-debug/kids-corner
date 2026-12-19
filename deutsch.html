@@ -199,11 +199,12 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=16"></script>
-<script src="family.js?v=16"></script>
-<script src="stories.js?v=16"></script>
-<script src="stories-en.js?v=16"></script>
-<script src="stories2.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="family.js?v=17"></script>
+<script src="stories.js?v=17"></script>
+<script src="stories-en.js?v=17"></script>
+<script src="stories2.js?v=17"></script>
+<script src="stories3.js?v=17"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -257,6 +258,68 @@ const GAP12=[["Ich ___ nach Hause gegangen.",["bin","habe","ist"],0],["Wir ___ g
  ["Ich lerne Deutsch, ___ ich Leos Lieder verstehen will.",["weil","aber","oder"],0],["Es regnet, ___ wir gehen trotzdem raus.",["aber","weil","dass"],0],
  ["Er hofft, ___ die Fans kommen.",["dass","denn","wenn"],0],["Gestern ___ ich keine Zeit.",["hatte","habe","hat"],0],["Ich freue mich ___ die Ferien.",["auf","an","über"],0],
  ["Kannst du mir ___?",["helfen","hilfst","geholfen"],0]];
+/* more for the 12-year-old (December 2026): word order, cases, tenses, connectors */
+SENT12.push(
+ ["Gestern habe ich mit meinem Bruder Fußball gespielt.","Yesterday I played football with my brother."],
+ ["Wenn es morgen regnet, bleiben wir zu Hause.","If it rains tomorrow, we will stay at home."],
+ ["Michael Jackson hat schon als Kind auf der Bühne gesungen.","Michael Jackson already sang on stage as a child."],
+ ["Ich weiß, dass Nudeln in viel Wasser kochen müssen.","I know that pasta has to cook in a lot of water."],
+ ["Bevor wir essen, waschen wir uns die Hände.","Before we eat, we wash our hands."],
+ ["Der Teig muss eine Stunde an einem warmen Ort ruhen.","The dough has to rest for an hour in a warm place."],
+ ["Meine Schwester interessiert sich sehr für Musik.","My sister is very interested in music."],
+ ["Am Wochenende möchte ich ein Konzert besuchen.","At the weekend I would like to go to a concert."],
+ ["Er hat das Lied geschrieben, als er zwanzig war.","He wrote the song when he was twenty."],
+ ["Kannst du mir bitte das Salz geben?","Can you please pass me the salt?"],
+ ["Wir haben den Kuchen zusammen gebacken.","We baked the cake together."],
+ ["Obwohl das Wasser kocht, sind die Nudeln noch hart.","Although the water is boiling, the pasta is still hard."],
+ ["Ich habe keine Lust, heute früh aufzustehen.","I don't feel like getting up early today."],
+ ["Damit das Fleisch braun wird, muss die Pfanne heiß sein.","So that the meat turns brown, the pan has to be hot."],
+ ["Mein Vater kocht jeden Sonntag für die ganze Familie.","My father cooks for the whole family every Sunday."],
+ ["Nachdem das Konzert zu Ende war, sind wir nach Hause gefahren.","After the concert was over, we drove home."],
+ ["Ich freue mich schon auf die Sommerferien.","I am already looking forward to the summer holidays."],
+ ["Du sollst das Gemüse nicht zu lange kochen.","You shouldn't cook the vegetables for too long."],
+ ["Weißt du, wann der Film anfängt?","Do you know when the film starts?"],
+ ["Er tanzt besser als alle anderen in der Klasse.","He dances better than everyone else in the class."],
+ ["Ich lerne Deutsch, um in Berlin Freunde zu finden.","I am learning German in order to make friends in Berlin."],
+ ["Das Album wurde auf der ganzen Welt verkauft.","The album was sold all over the world."],
+ ["Zuerst schlägt man das Eiweiß, dann gibt man Zucker dazu.","First you beat the egg white, then you add sugar."],
+ ["Ich hätte gern ein Stück Apfelstrudel mit Sahne.","I would like a piece of apple strudel with cream."]
+);
+GAP12.push(
+ ["Gestern ___ wir ins Kino gegangen.",["sind","haben","waren"],0],
+ ["Ich habe meinen Freund ___ Geburtstag eingeladen.",["zum","zur","zu den"],0],
+ ["Er gibt ___ Schwester ein Geschenk.",["seiner","seine","seinen"],0],
+ ["Wir fahren mit ___ Bus in die Stadt.",["dem","den","der"],0],
+ ["Das ist der Mann, ___ ich gestern gesehen habe.",["den","der","dem"],0],
+ ["Ich weiß nicht, ___ er heute kommt.",["ob","denn","deshalb"],0],
+ ["Als Kind ___ Michael sehr viel üben.",["musste","muss","müssen"],0],
+ ["Die Nudeln ___ schon fertig.",["sind","ist","seid"],0],
+ ["Kannst du ___ bitte helfen?",["mir","mich","ich"],0],
+ ["Ich freue mich ___ das Wochenende.",["auf","an","für"],0],
+ ["Wir warten ___ den Bus.",["auf","für","an"],0],
+ ["Er interessiert sich ___ Fußball.",["für","auf","an"],0],
+ ["Der Kuchen ist ___ als das Brot.",["süßer","süß","am süßesten"],0],
+ ["Das ist das ___ Lied von Michael.",["schönste","schöner","schön"],0],
+ ["Wenn ich Zeit ___, würde ich mehr tanzen.",["hätte","habe","hatte"],0],
+ ["Das Brot wird im Ofen ___.",["gebacken","backen","gebackt"],0],
+ ["Michael ___ 1958 geboren.",["wurde","hat","hatte"],0],
+ ["Sie hat den ganzen Tag ___.",["gearbeitet","arbeiten","arbeitet"],0],
+ ["Wir sind gestern sehr spät ___.",["angekommen","ankommen","angekommt"],0],
+ ["Ich lege das Buch auf ___ Tisch.",["den","dem","der"],0],
+ ["Das Buch liegt auf ___ Tisch.",["dem","den","der"],0],
+ ["Ich gehe heute nicht in die Schule, ___ ich krank bin.",["weil","deshalb","aber"],0],
+ ["Ich bin krank, ___ bleibe ich zu Hause.",["deshalb","weil","obwohl"],0],
+ ["___ es regnet, spielen die Kinder draußen Fußball.",["Obwohl","Deshalb","Trotzdem"],0],
+ ["Mein Bruder ist zwei Jahre ___ als ich.",["älter","alt","am ältesten"],0],
+ ["Die Mannschaft ___ das Spiel gewonnen.",["hat","ist","wird"],0],
+ ["Ich ___ gern Pizza, aber mein Bruder mag lieber Nudeln.",["esse","isst","essen"],0],
+ ["Du ___ sehr gut Klavier.",["spielst","spielt","spiele"],0],
+ ["Nimm ___ Pfanne vom Herd!",["die","der","den"],0],
+ ["Mit ___ Schneebesen schlägt man das Eiweiß.",["dem","den","der"],0],
+ ["Am Ende ___ Liedes tanzt er den Moonwalk.",["des","dem","der"],0],
+ ["Die Fans warten seit zwei Stunden ___ dem Stadion.",["vor","nach","aus"],0],
+ ["Ich rufe dich an, ___ ich zu Hause bin.",["sobald","deshalb","trotzdem"],0]
+);
 const TOPICS=[{id:"mj",icon:"🎤",en:"Michael Jackson",de:"Michael Jackson"},{id:"cook",icon:"🍳",en:"Cooking",de:"Kochen"},{id:"dino",icon:"🦖",en:"Dinosaurs",de:"Dinosaurier"},{id:"soccer",icon:"⚽",en:"Football stars",de:"Fußballstars"}];
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i);

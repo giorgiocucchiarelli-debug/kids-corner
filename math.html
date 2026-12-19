@@ -136,8 +136,8 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=16"></script>
-<script src="family.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="family.js?v=17"></script>
 <script>
 {
 const T={
@@ -246,10 +246,54 @@ function say(text){
   if(sy.speaking||sy.pending){sy.cancel();window.__tg=setTimeout(go,120)}else go();
  }catch(e){}
 }
-const spoken=s=>s.replace(/[+−×÷]/g,m=>" "+T[S.lang].ops[m]+" ").replace(/(\d+)\/(\d+)/g,(m,a,b)=>S.lang=="de"?`${a} ${b=="2"?"Halbe":b=="3"?"Drittel":b=="4"?"Viertel":b+"tel"}`:`${a} ${b=="2"?"half":b=="3"?"third":b=="4"?"quarter":b+"th"}${a>1?"s":""}`).replace(/x/g,S.lang=="de"?" ix ":" ex ").replace(/=/g,S.lang=="de"?" gleich ":" equals ").replace(/%/g,S.lang=="de"?" Prozent":" percent").replace(/-(\d)/g,"minus $1");
+const spoken=s=>s.replace(/(\d+)²/g,(m,a)=>S.lang=="de"?`${a} hoch zwei`:`${a} squared`).replace(/√(\d+)/g,(m,a)=>S.lang=="de"?`die Wurzel aus ${a}`:`the square root of ${a}`).replace(/[+−×÷]/g,m=>" "+T[S.lang].ops[m]+" ").replace(/(\d+)\/(\d+)/g,(m,a,b)=>S.lang=="de"?`${a} ${b=="2"?"Halbe":b=="3"?"Drittel":b=="4"?"Viertel":b+"tel"}`:`${a} ${b=="2"?"half":b=="3"?"third":b=="4"?"quarter":b+"th"}${a>1?"s":""}`).replace(/x/g,S.lang=="de"?" ix ":" ex ").replace(/=/g,S.lang=="de"?" gleich ":" equals ").replace(/%/g,S.lang=="de"?" Prozent":" percent").replace(/-(\d)/g,"minus $1");
 
 /* questions by age */
+const W=(en,de)=>S.lang=="de"?de:en;
+const dec=x=>S.lang=="de"?String(x).replace(".",","):String(x);
+const NAMES=["Tilda","Ben","Pia","Leo","Mia","Max"];
+/* more kinds of questions: a word problem or a new kind of sum about half of the time */
+function extraQ(age){const nm=pick(NAMES);
+ if(age<=7){const t=pick(["next","before","missing","double","tens","bigger","story","story"]);
+  if(t=="next"){const a=rnd(1,age<=5?9:19);return {prompt:W(`What comes after ${a}?`,`Was kommt nach ${a}?`),ans:a+1,opts:3}}
+  if(t=="before"){const a=rnd(2,age<=5?10:20);return {prompt:W(`What comes before ${a}?`,`Was kommt vor ${a}?`),ans:a-1,opts:3}}
+  if(t=="missing"){const a=rnd(1,6),b=rnd(1,age<=5?4:9);return {prompt:W("Which number is missing?","Welche Zahl fehlt?"),expr:`${a} + ? = ${a+b}`,raw:1,ans:b,opts:3}}
+  if(t=="double"){const a=rnd(1,age<=5?5:10);return {prompt:W("What is","Was ist")+" …",expr:`${a} + ${a}`,ans:2*a,opts:3}}
+  if(t=="tens"){const a=rnd(1,9);return {prompt:W("What is","Was ist")+" …",expr:`10 + ${a}`,ans:10+a,opts:3}}
+  if(t=="bigger"){const a=rnd(1,age<=5?10:20);let b=rnd(1,age<=5?10:20);if(b==a)b=a+rnd(1,3);return {prompt:W("Which number is bigger?","Welche Zahl ist größer?"),ans:Math.max(a,b),list:shuffle([a,b]),opts:2}}
+  const a=rnd(1,5),b=rnd(1,age<=5?3:5);
+  return pick([{prompt:W(`${nm} has ${a} dino eggs and finds ${b} more. How many eggs now?`,`${nm} hat ${a} Dino-Eier und findet noch ${b}. Wie viele Eier sind es jetzt?`),ans:a+b,opts:3},
+   {prompt:W(`There are ${a+b} dinosaurs. ${b} ${b>1?"go":"goes"} home. How many are left?`,`Da sind ${a+b} Dinosaurier. ${b} ${b>1?"gehen":"geht"} nach Hause. Wie viele bleiben?`),ans:a,opts:3}])}
+ if(age<=10){const t=pick(["missmul","half","round","digit","perim","rem","story","story","story"]);
+  if(t=="missmul"){const a=rnd(2,9),b=rnd(2,10);return {prompt:W("Which number is missing?","Welche Zahl fehlt?"),expr:`? × ${a} = ${a*b}`,raw:1,ans:b,opts:4}}
+  if(t=="half"){const a=rnd(6,50)*2;return {prompt:W(`What is half of ${a}?`,`Was ist die Hälfte von ${a}?`),ans:a/2,opts:4}}
+  if(t=="round"){let a=rnd(11,98);if(a%10==5)a++;return {prompt:W(`Round ${a} to the nearest ten.`,`Runde ${a} auf Zehner.`),ans:Math.round(a/10)*10,opts:4}}
+  if(t=="digit"){const a=rnd(102,987);return {prompt:W(`What is the hundreds digit of ${a}?`,`Welche Ziffer steht bei ${a} an der Hunderterstelle?`),ans:Math.floor(a/100),opts:4}}
+  if(t=="perim"){const a=rnd(3,12);return {prompt:W(`A square has sides of ${a} cm. How long is the way all around it (in cm)?`,`Ein Quadrat hat Seiten von ${a} cm. Wie lang ist der Weg rundherum (in cm)?`),ans:4*a,opts:4}}
+  if(t=="rem"){const b=rnd(3,9),q=rnd(2,9),r=rnd(1,b-1);return {prompt:W(`${b*q+r} sweets are shared by ${b} friends. How many are left over?`,`${b*q+r} Bonbons werden an ${b} Freunde verteilt. Wie viele bleiben übrig?`),ans:r,opts:4}}
+  const k=rnd(0,4);
+  if(k==0){const a=rnd(3,9),b=rnd(3,9);return {prompt:W(`${a} boxes have ${b} dino eggs each. How many eggs altogether?`,`In ${a} Kisten sind je ${b} Dino-Eier. Wie viele Eier sind es zusammen?`),ans:a*b,opts:4}}
+  if(k==1){const a=rnd(30,90),b=rnd(11,a-5);return {prompt:W(`${nm} has ${a} football cards and gives ${b} to a friend. How many are left?`,`${nm} hat ${a} Fußballkarten und schenkt ${b} einem Freund. Wie viele bleiben?`),ans:a-b,opts:4}}
+  if(k==2){const p=rnd(2,9),n=rnd(3,8);return {prompt:W(`A sticker costs ${p} €. How much do ${n} stickers cost (in €)?`,`Ein Sticker kostet ${p} €. Wie viel kosten ${n} Sticker (in €)?`),ans:p*n,opts:4}}
+  if(k==3){const m=rnd(20,55);return {prompt:W(`A match half lasts 45 minutes. ${m} minutes have been played. How many minutes are left?`,`Eine Halbzeit dauert 45 Minuten. ${m} Minuten sind gespielt. Wie viele Minuten fehlen noch?`),ans:45-m>0?45-m:5,opts:4}}
+  const g=rnd(2,6),t2=rnd(2,6);return {prompt:W(`A team scores ${g} goals in the first half and ${t2} in the second. How many goals in total?`,`Eine Mannschaft schießt ${g} Tore in der ersten und ${t2} in der zweiten Halbzeit. Wie viele Tore sind es insgesamt?`),ans:g+t2,opts:4}}
+ const t=pick(["sq","root","order","order","area","tri","avg","ratio","speed","angle","negmul","decimal","eq2","discount","story"]);const what=W("What is","Was ist")+" …";
+ if(t=="sq"){const a=rnd(4,15);return {prompt:what,expr:`${a}²`,ans:a*a,opts:4}}
+ if(t=="root"){const a=rnd(4,15);return {prompt:what,expr:`√${a*a}`,ans:a,opts:4}}
+ if(t=="order"){const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return pick([{prompt:what,expr:`${a} + ${b} × ${c}`,ans:a+b*c,opts:4},{prompt:what,expr:`(${a+b} − ${b}) × ${c}`,ans:a*c,opts:4},{prompt:what,expr:`${a*c} ÷ ${c} + ${b}`,ans:a+b,opts:4}])}
+ if(t=="area"){const a=rnd(4,15),b=rnd(3,12);return {prompt:W(`A rectangle is ${a} cm long and ${b} cm wide. What is its area in cm²?`,`Ein Rechteck ist ${a} cm lang und ${b} cm breit. Wie groß ist die Fläche in cm²?`),ans:a*b,opts:4}}
+ if(t=="tri"){const b=rnd(2,10)*2,h=rnd(3,12);return {prompt:W(`A triangle has a base of ${b} cm and a height of ${h} cm. What is its area in cm²?`,`Ein Dreieck hat eine Grundseite von ${b} cm und eine Höhe von ${h} cm. Wie groß ist die Fläche in cm²?`),ans:b*h/2,opts:4}}
+ if(t=="avg"){const m=rnd(5,20),d=rnd(1,4);return {prompt:W(`What is the average of ${m-d}, ${m} and ${m+d}?`,`Was ist der Durchschnitt von ${m-d}, ${m} und ${m+d}?`),ans:m,opts:4}}
+ if(t=="ratio"){const e=rnd(2,4),p=pick([2,4]),k=rnd(2,4);return {prompt:W(`A recipe needs ${e} eggs for ${p} people. How many eggs for ${p*k} people?`,`Ein Rezept braucht ${e} Eier für ${p} Personen. Wie viele Eier braucht man für ${p*k} Personen?`),ans:e*k,opts:4}}
+ if(t=="speed"){const v=pick([40,60,80,100,120]),h=pick([1.5,2,2.5,3]);return {prompt:W(`A car drives at ${v} km/h. How many km does it drive in ${dec(h)} hours?`,`Ein Auto fährt ${v} km/h. Wie viele km fährt es in ${dec(h)} Stunden?`),ans:v*h,opts:4}}
+ if(t=="angle"){const a=rnd(30,80),b=rnd(30,80);return {prompt:W(`Two angles of a triangle are ${a}° and ${b}°. How big is the third angle (in °)?`,`Zwei Winkel eines Dreiecks sind ${a}° und ${b}°. Wie groß ist der dritte Winkel (in °)?`),ans:180-a-b,opts:4}}
+ if(t=="negmul"){const a=rnd(2,9),b=rnd(2,9);return pick([{prompt:what,expr:`-${a} × ${b}`,ans:-a*b,opts:4},{prompt:what,expr:`-${a} × -${b}`,ans:a*b,opts:4},{prompt:what,expr:`${b} − ${a+b+rnd(1,9)}`,ans:null,opts:4}].map(q=>{if(q.ans===null){const m=q.expr.split(" − ").map(Number);q.ans=m[0]-m[1]}return q}))}
+ if(t=="decimal"){const a=rnd(2,20)*2;return pick([{prompt:what,expr:`${dec(0.5)} × ${a}`,ans:a/2,opts:4},{prompt:what,expr:`${dec(rnd(1,9)+0.5)} + ${dec(rnd(1,9)+0.5)}`,ans:null,opts:4}].map(q=>{if(q.ans===null){const m=q.expr.split(" + ").map(x=>parseFloat(x.replace(",",".")));q.ans=m[0]+m[1]}return q}))}
+ if(t=="eq2"){const x=rnd(3,12),a=rnd(2,6),b=rnd(1,x-1);return {prompt:W("Find x","Finde x")+" …",expr:`${a}(x − ${b}) = ${a*(x-b)}`,ans:x,opts:4}}
+ if(t=="discount"){const pr=pick([40,60,80,120,200]),pc=pick([10,25,50]);return {prompt:W(`A football costs ${pr} €. In the sale it is ${pc}% cheaper. What does it cost now (in €)?`,`Ein Fußball kostet ${pr} €. Im Angebot ist er ${pc}% billiger. Was kostet er jetzt (in €)?`),ans:pr-pr*pc/100,opts:4}}
+ const m=rnd(3,8)*100,g=rnd(2,5)*50;return {prompt:W(`For a cake you need ${m} g of flour. You already have ${g} g. How many grams are missing?`,`Für einen Kuchen braucht man ${m} g Mehl. Du hast schon ${g} g. Wie viele Gramm fehlen?`),ans:m-g,opts:4}}
 function makeQ(age){
+ if(age>4&&Math.random()<.5){const q=extraQ(age);q.say=q.expr?`${q.prompt.replace(" …","")}: ${spoken(q.raw?q.expr.replace("?","…"):q.expr)}`:q.prompt;return q}
  const L=S.lang, tr=T[L];
  if(age<=4){const n=rnd(1,age<=3?5:7);return {prompt:tr.count,pics:Array(n).fill(egg()).join(""),ans:n,count:1,opts:3,say:tr.count}}
  if(age<=7){
@@ -276,6 +320,7 @@ function makeQ(age){
  return {prompt,expr:e,ans,opts:4,say:`${prompt.replace(" …","")}: ${spoken(e)}`}
 }
 function options(q){
+ if(q.list)return q.list;
  const set=new Set([q.ans]);let tries=0;
  while(set.size<q.opts&&tries++<200){const d=q.ans<=10?rnd(-3,3):pick([-10,-2,-1,1,2,10,rnd(-6,6)]);const v=q.ans+d;if(v>=(q.ans<0?-50:q.count?1:0)&&v!==q.ans)set.add(v)}
  return shuffle([...set])
@@ -306,13 +351,13 @@ function nextQ(){
  const q=makeQ(kid.age);q.list=options(q);round.q=q;round.tries=0;bar();
  const d=DINOS.find(x=>x.id==kid.avatar);
  $("stage").innerHTML=`<div class="qtop"><div class="prompt">${esc(q.prompt)}</div><button class="speak" id="spk" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d1a14"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#1d1a14" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
-  ${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr">${esc(q.expr)}${q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
+  ${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr">${esc(q.expr)}${q.raw?"":q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
   ${dino(d,{cls:"mascot"})}
   <div class="cheer" id="cheer"></div>
   <div class="answers ${q.opts==3?"three":""}">${q.list.map(v=>`<button data-a="${v}">${v}</button>`).join("")}</div>`;
  say(q.say);
 }
-const qText=q=>q.expr?(q.expr.includes("=")?q.expr+"  →  x = ?":q.expr+" = ?"):q.count?`${q.prompt} (${q.ans})`:q.prompt;
+const qText=q=>q.expr?(q.raw?q.expr:q.expr.includes("=")?q.expr+"  →  x = ?":q.expr+" = ?"):q.count?`${q.prompt} (${q.ans})`:q.prompt;
 function answer(btn){
  const q=round.q,v=+btn.dataset.a;
  if(v===q.ans){
