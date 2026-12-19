@@ -101,8 +101,8 @@ td.num,th.num{text-align:right}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=14"></script>
-<script src="family.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="family.js?v=15"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -120,8 +120,11 @@ async function key(k){$("gmsg").textContent="";
  if(k=="⌫"){entry=entry.slice(0,-1);return gateText()}
  if(entry.length<4)entry+=k;gateText();if(entry.length<4)return;
  const h=await hash(entry);
- if(mode=="enter"){if(h===getPin()){if(FAM.ptok()&&!FAM.sb)await FAM.parentPull();unlock()}
-  else if(FAM.client&&!FAM.sb&&await FAM.parentLogin(entry)===true)unlock();
+ if(mode=="enter"){
+  /* without the family account, the PIN is always checked on the server so this page gets every device's rounds */
+  if(FAM.client&&!FAM.sb&&(!FAM.ptok()||h!==getPin())){const r=await FAM.parentLogin(entry);if(r===true)return unlock();if(r===null&&h===getPin())return unlock();
+   $("gmsg").textContent=r==="wait"?"Too many tries. Wait 15 minutes.":"Wrong PIN";entry="";setTimeout(gateText,300);return}
+  if(h===getPin()){if(FAM.ptok()&&!FAM.sb)await FAM.parentPull();unlock()}
   else{$("gmsg").textContent="Wrong PIN";entry="";setTimeout(gateText,300)}}
  else if(mode=="create"){first=h;mode="confirm";entry="";setTimeout(gateText,200)}
  else{if(h===first){FAM.setPin(h);unlock()}else{$("gmsg").textContent="The PINs didn't match. Try again.";mode="create";entry="";setTimeout(gateText,300)}}}
@@ -200,7 +203,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   draw();$("kidmsg").textContent="Saved.";setTimeout(()=>$("kidmsg").textContent="",2500)}
 });
 document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key=="Backspace")key("⌫")});
-FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()}catch(e){}gateText();if(ok)unlock()});
+FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()&&(FAM.sb||!FAM.client||!!FAM.ptok())}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
 </body>

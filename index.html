@@ -28,7 +28,7 @@ p.sub{margin:0 0 18px;font-size:19px;opacity:.8}
 .login{background:light-dark(#fff,#2a2836);border-radius:28px;padding:22px;box-shadow:0 8px 0 #0002;display:grid;gap:8px;max-width:440px;margin:0 0 20px}
 .login label{font-weight:800;font-size:19px}
 .login input{font:inherit;font-size:26px;padding:10px 14px;border-radius:16px;border:3px solid #cfc6b5;background:light-dark(#fff,#1b1a24);color:inherit;letter-spacing:.04em}
-.login #pn{letter-spacing:.5em;max-width:200px}
+.login #pn{letter-spacing:.5em;max-width:200px;-webkit-text-security:disc;text-security:disc}
 .login .go{font:inherit;font-weight:800;font-size:24px;min-height:60px;border:0;border-radius:18px;background:#e0312b;color:#fff;cursor:pointer;box-shadow:0 5px 0 #0003;margin-top:6px}
 .login .msg{min-height:24px;font-weight:800;color:#c2361b}
 .login.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
@@ -51,8 +51,8 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
   <section id="pick" class="hidden">
     <p class="sub">Who's playing? / Wer spielt?</p>
     <form class="login" id="login" autocomplete="off">
-      <label for="nm">Your name / Dein Name</label><input id="nm" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="14" required>
-      <label for="pn">PIN</label><input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">
+      <label for="nm">Your name / Dein Name</label><input id="nm" name="kc-child" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="14" data-1p-ignore data-lpignore="true" required>
+      <label for="pn">PIN</label><input id="pn" name="kc-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">
       <div class="msg" id="lmsg" role="alert"></div>
       <button type="submit" class="go">Let's go! / Los!</button>
     </form>
@@ -73,8 +73,8 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=14"></script>
-<script src="family.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="family.js?v=15"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -90,7 +90,11 @@ function draw(){const f=FAM.get(),me=FAM.me();
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id=="switch"){FAM.clearMe();draw()}});
 const norm=s=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-$("login").addEventListener("submit",async e=>{e.preventDefault();await FAM.refreshFamily();const f=FAM.get(),n=norm($("nm").value),pin=$("pn").value.trim();
+$("pn").addEventListener("input",()=>{const v=$("pn").value.replace(/\D/g,"").slice(0,4);if(v!==$("pn").value)$("pn").value=v});
+$("login").addEventListener("submit",async e=>{e.preventDefault();
+ /* an e-mail address put in by the browser's password filler is not a child's name */
+ if($("nm").value.includes("@")){$("nm").value="";$("pn").value="";$("lmsg").textContent="Type your name. / Schreib deinen Namen.";$("nm").focus();return}
+ $("pn").value=$("pn").value.replace(/\D/g,"").slice(0,4);await FAM.refreshFamily();const f=FAM.get(),n=norm($("nm").value),pin=$("pn").value.trim();
  /* full name, or the first letter when that letter belongs to only one child */
  /* checked on the server first, so the scores reach the Parents page from any device */
  const srv=await FAM.kidLogin($("nm").value.trim(),pin);
