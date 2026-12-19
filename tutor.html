@@ -76,8 +76,8 @@ td.num,th.num{text-align:right}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=9"></script>
-<script src="family.js?v=9"></script>
+<script src="config.js?v=11"></script>
+<script src="family.js?v=11"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -128,7 +128,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.dataset.g){sel=+b.dataset.g;return load()}});
 (async()=>{const c=window.KC_CONFIG;
  if(!c||!c.url||!window.supabase){$("none").classList.remove("hidden");$("nonetext").textContent="The tutor view only works on the online site.";$("out1").classList.add("hidden");return}
- sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});FAM.sb=sb;
+ sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});FAM.sb=sb;FAM.client=sb;
  let s=(await sb.auth.getSession()).data.session;
  if(!s)s=await FAM.loginUI({title:"Tutor view",sub:"Sign in with your own email. The family gives you access to one child's results.",mode:"First time? Create your tutor login"});
  const email=(s.user.email||"").toLowerCase();
