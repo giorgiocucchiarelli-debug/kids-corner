@@ -74,7 +74,8 @@ td.num,th.num{text-align:right}
   <section id="dash" class="hidden">
     <header><a class="pill" href="index.html" aria-label="Home">⌂</a><h1>Parents' dashboard</h1>
       <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
-      <button class="btn" id="lock">Lock</button></header>
+      <button class="btn" id="refresh" aria-label="Refresh">⟳</button><button class="btn" id="lock">Lock</button></header>
+    <p class="note" id="live" style="margin:-8px 0 12px"></p>
     <div class="kids" id="kids"></div>
     <h2>Time in the app per day</h2>
     <div class="legend" id="legend"></div>
@@ -128,10 +129,20 @@ async function key(k){$("gmsg").textContent="";
   else{$("gmsg").textContent="Wrong PIN";entry="";setTimeout(gateText,300)}}
  else if(mode=="create"){first=h;mode="confirm";entry="";setTimeout(gateText,200)}
  else{if(h===first){FAM.setPin(h);unlock()}else{$("gmsg").textContent="The PINs didn't match. Try again.";mode="create";entry="";setTimeout(gateText,300)}}}
-function unlock(){try{sessionStorage.setItem("parent-ok","1")}catch(e){}entry="";$("gate").classList.add("hidden");$("dash").classList.remove("hidden");draw()}
+function unlock(){try{sessionStorage.setItem("parent-ok","1")}catch(e){}entry="";$("gate").classList.add("hidden");$("dash").classList.remove("hidden");liveSig=sig();draw();liveUpdate()}
 function lock(){try{sessionStorage.removeItem("parent-ok")}catch(e){}mode="enter";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden")}
 
 let range=7,kf=-1,rec=[];
+/* live: fetch new rounds every 15 seconds while this page is open, and redraw only when something changed */
+let liveSig="",liveBusy=false;
+const sig=()=>{const L=FAM.logs(),U=FAM.usage();return L.length+"|"+(L[L.length-1]?.t||0)+"|"+Object.values(U).reduce((a,b)=>a+b,0)};
+async function liveUpdate(force){if(liveBusy||$("dash").classList.contains("hidden")||document.hidden)return;liveBusy=true;
+ try{if(FAM.sb)await FAM.pull();else if(FAM.ptok())await FAM.parentPull();
+  const s2=sig(),busy=document.activeElement&&document.activeElement.matches("input,select,textarea"),open=document.querySelector(".det");
+  if(force||(s2!==liveSig&&!busy&&!open)){liveSig=s2;draw()}
+  $("live").textContent="● Live · updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+ catch(e){$("live").textContent="Couldn't update, trying again…"}finally{liveBusy=false}}
+setInterval(liveUpdate,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveUpdate()});
 async function showDet(b){const j=+b.dataset.det,tr=b.closest("tr"),nx=tr.nextElementSibling;
  if(nx&&nx.classList.contains("det")){nx.remove();b.setAttribute("aria-expanded","false");return}
  b.setAttribute("aria-expanded","true");const row=document.createElement("tr");row.className="det";row.innerHTML=`<td colspan="8"><div class="in">Loading…</div></td>`;tr.after(row);
@@ -193,6 +204,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.play!==undefined){FAM.setMe(+b.dataset.play);location.href="index.html";return}
  if(b.dataset.range){range=+b.dataset.range;return draw()}
  if(b.id=="lock")return lock();
+ if(b.id=="refresh")return liveUpdate(true);
  if(b.id=="signout")return FAM.signOut();
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
  if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
