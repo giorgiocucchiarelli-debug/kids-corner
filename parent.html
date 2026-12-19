@@ -75,9 +75,6 @@ td.num,th.num{text-align:right}
     <header><a class="pill" href="index.html" aria-label="Home">⌂</a><h1>Parents' dashboard</h1>
       <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
       <button class="btn" id="lock">Lock</button></header>
-    <div id="syncbanner" class="hidden" style="border:2px solid #f59e0b;background:#fff4d6;color:#4a3200;border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <span style="flex:1;min-width:220px"><b>This device is not connected.</b> You only see the rounds played on this device, and its rounds don't reach your other devices.</span>
-      <button class="btn main" data-connect="1">Connect it (once)</button></div>
     <div class="kids" id="kids"></div>
     <h2>Time in the app per day</h2>
     <div class="legend" id="legend"></div>
@@ -91,24 +88,21 @@ td.num,th.num{text-align:right}
     <h2>Children</h2>
     <div class="set" id="kidset"></div>
     <div class="row"><button class="btn main" id="savekids">Save children</button><span id="kidmsg" class="note"></span></div>
-    <h2>Tutor access</h2>
+    <div id="tutorsec"><h2>Tutor access</h2>
     <p class="note" style="margin-top:0">A tutor signs in with their own email at <b id="tlink"></b>. They can play the games together with the child you pick, and see that child's scores, time in the app and recent rounds. They can't see the other children or this page.</p>
     <div class="scroll"><table class="stack" id="tutors"></table></div>
     <div class="row" id="tadd"><input id="temail" type="email" placeholder="Tutor's email" autocomplete="off" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
       <select id="tkid" aria-label="Child" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></select>
       <button class="btn main" id="tsave">Give access</button></div>
-    <p class="note" id="tmsg"></p>
-    <h2>Online sync</h2>
-    <p class="note" style="margin-top:0" id="syncstate"></p>
-    <div class="row"><button class="btn main hidden" id="connect">Connect this device to the family account</button><button class="btn hidden" id="signout">Disconnect this device</button></div>
+    <p class="note" id="tmsg"></p></div>
     <h2>PIN</h2>
     <div class="row"><button class="btn" id="newpin">Change PIN</button></div>
     <p class="note">Time in the app counts while a child has a game open and has touched the screen in the last 2 minutes. <span id="where"></span> The PIN keeps the children out of this page.</p>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=11"></script>
-<script src="family.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="family.js?v=12"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -126,7 +120,9 @@ async function key(k){$("gmsg").textContent="";
  if(k=="⌫"){entry=entry.slice(0,-1);return gateText()}
  if(entry.length<4)entry+=k;gateText();if(entry.length<4)return;
  const h=await hash(entry);
- if(mode=="enter"){if(h===getPin())unlock();else{$("gmsg").textContent="Wrong PIN";entry="";setTimeout(gateText,300)}}
+ if(mode=="enter"){if(h===getPin()){if(FAM.ptok()&&!FAM.sb)await FAM.parentPull();unlock()}
+  else if(FAM.client&&!FAM.sb&&await FAM.parentLogin(entry)===true)unlock();
+  else{$("gmsg").textContent="Wrong PIN";entry="";setTimeout(gateText,300)}}
  else if(mode=="create"){first=h;mode="confirm";entry="";setTimeout(gateText,200)}
  else{if(h===first){FAM.setPin(h);unlock()}else{$("gmsg").textContent="The PINs didn't match. Try again.";mode="create";entry="";setTimeout(gateText,300)}}}
 function unlock(){try{sessionStorage.setItem("parent-ok","1")}catch(e){}entry="";$("gate").classList.add("hidden");$("dash").classList.remove("hidden");draw()}
@@ -169,18 +165,16 @@ function draw(){
  $("kidf").innerHTML=`<button data-kf="-1" aria-pressed="${kf<0}">All</button>`+f.kids.map((k,i)=>`<button data-kf="${i}" aria-pressed="${kf===i}">${esc(k.name)}</button>`).join("");
  rec=all.filter(l=>kf<0||l.kid===kf).slice(-60).reverse();
  $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th><th></th></tr></thead><tbody>${rec.length?rec.map((l,j)=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td><td class="num"><button class="btn sm" data-det="${j}" aria-expanded="false">Exercises</button></td></tr>`).join(""):`<tr><td colspan="8">No sessions yet.</td></tr>`}</tbody>`;
- $("where").textContent=FAM.sb?"Activity from every signed-in device is synced online.":"Activity is saved only in this browser on this device.";
+ $("where").textContent=FAM.client?"Rounds from every device reach this page by themselves.":"Activity is saved only in this browser on this device.";
  $("kidset").innerHTML=f.kids.map((k,i)=>`<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span></div>
   <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}">
   <label for="kp${i}" style="margin-top:8px">Child's PIN (4 digits) · ${k.pin?"<b>PIN on</b>":"no PIN"}</label><input id="kp${i}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${k.pin?"New PIN to change it":"Empty = no PIN"}">
   ${k.pin?`<button class="btn" data-nopin="${i}" style="margin-top:8px">Remove PIN</button>`:""}</div>`).join("");
  tutors();
- const on=!!FAM.sb;$("syncbanner").classList.toggle("hidden",on||!FAM.client);$("connect").classList.toggle("hidden",on||!FAM.client);$("signout").classList.toggle("hidden",!on);
- $("syncstate").textContent=on?"On. Scores, names and PINs are shared by every device connected to the family account. The children never need to sign in.":FAM.client?"Off on this device: scores are saved only here. Connect it once with the family account to share everything between iPad, PC and phone. The children never need to sign in.":"Scores are saved only on this device.";
 }
 async function tutors(){const f=FAM.get();$("tlink").textContent=location.host;
  $("tkid").innerHTML=f.kids.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join("");
- if(!FAM.sb){$("tutors").innerHTML="";$("tadd").classList.add("hidden");$("tmsg").textContent="To give a tutor access, first connect this device to the family account (Online sync, below).";return}
+ if(!FAM.sb){$("tutorsec").classList.add("hidden");return}
  const r=await FAM.sb.from("viewers").select("email,kid,kid_name").eq("owner",FAM.uid).order("created_at");
  const L=r.data||[];
  $("tutors").innerHTML=`<thead><tr><th>Tutor</th><th>Child</th><th></th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${esc(v.email)}</td><td>${esc(f.kids[v.kid]?.name||v.kid_name||"?")}</td><td class="num"><button class="btn" data-del="${esc(v.email)}" data-dk="${v.kid}">Remove</button></td></tr>`).join(""):`<tr><td colspan="3">No tutors yet.</td></tr>`}</tbody>`}
@@ -197,7 +191,6 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.range){range=+b.dataset.range;return draw()}
  if(b.id=="lock")return lock();
  if(b.id=="signout")return FAM.signOut();
- if(b.id=="connect"||b.dataset.connect)return FAM.connect();
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
  if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
  if(b.id=="savekids"){for(const i of [0,1,2,3]){const v=$("kp"+i)?.value.trim();if(v&&!/^[0-9]{4}$/.test(v)){$("kidmsg").textContent="A child's PIN must be exactly 4 digits.";return}}
@@ -207,7 +200,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   draw();$("kidmsg").textContent="Saved.";setTimeout(()=>$("kidmsg").textContent="",2500)}
 });
 document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key=="Backspace")key("⌫")});
-FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()}catch(e){}gateText();if(ok)unlock()});
+FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
 </body>

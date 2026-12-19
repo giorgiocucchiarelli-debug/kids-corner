@@ -73,8 +73,8 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=11"></script>
-<script src="family.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="family.js?v=12"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -92,6 +92,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 const norm=s=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 $("login").addEventListener("submit",async e=>{e.preventDefault();await FAM.refreshFamily();const f=FAM.get(),n=norm($("nm").value),pin=$("pn").value.trim();
  /* full name, or the first letter when that letter belongs to only one child */
+ /* checked on the server first, so the scores reach the Parents page from any device */
+ const srv=await FAM.kidLogin($("nm").value.trim(),pin);
+ if(typeof srv==="number"){$("lmsg").textContent="";$("nm").value="";$("pn").value="";FAM.setMe(srv);draw();return}
+ if(srv==="no"||srv==="wait"){$("lmsg").textContent=srv==="wait"?"Too many tries. Wait 15 minutes. / Zu viele Versuche. Warte 15 Minuten.":"Name or PIN not right. Try again! / Name oder PIN falsch.";$("pn").value="";const l=$("login");l.classList.remove("shake");void l.offsetWidth;l.classList.add("shake");return}
  const ids=f.kids.map((k,i)=>i).filter(i=>FAM.allowed(i));
  let c=ids.filter(i=>norm(f.kids[i].name)===n);
  /* a device that isn't connected yet only knows the initials (G, P, A, D): "Giulio" matches "G" */
