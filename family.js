@@ -155,6 +155,8 @@ window.FAM={
      A parent can connect the device once from the Parents page to sync everything online. */
   let s=null;try{s=(await this.client.auth.getSession()).data.session}catch(e){}
   if(!s){const m=this.me();const ks=Object.keys(this.toks()).map(Number);
+   /* a child who got in before the server check existed signs in once more, so the rounds can be sent */
+   if(m!==null&&!ks.includes(m))this.clearMe();
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;
