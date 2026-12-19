@@ -108,12 +108,16 @@ window.FAM={
     if(srv&&(!mine||score[g](srv)>score[g](mine))){if(S&&S.kids){S.kids[i]={...srv,name:mine?.name||srv.name,age:mine?.age||srv.age};this.write(key,S)}else{this._seed[g]=srv;this._seedKid=i}}
     else if(mine&&(!srv||score[g](mine)>score[g](srv)))await this.client.rpc("kid_save",{p_token:tk,p_game:g,p_data:mine})}}catch(e){}
   this.sendLogs(i);this.sendUsage(i)},
+ /* rounds in progress on any device (the games keep them in each child's saved game) */
+ liveKey:"kc-live-v1",
+ keepLive(map){const L={};for(const [k,v] of Object.entries(map))if(/^(math|de):\d$/.test(k)&&v?.live)L[k]=v.live;this.write(this.liveKey,L)},
+ lives(){const L=this.read(this.liveKey)||{};return Object.entries(L).map(([k,v])=>({...v,kid:+k.split(":")[1]})).filter(v=>Date.now()-v.at<4*60000)},
  /* Parents page on a device without the family account: the parent PIN is checked on the server */
  async parentLogin(pin){if(!this.client||this.sb)return null;const r=await this.client.rpc("parent_login",{p_pin:pin});if(r.error)return null;if(!r.data)return "no";if(r.data.error)return r.data.error;
   try{localStorage.setItem(this.ptokKey,r.data.token)}catch(e){}await this.parentPull();return true},
  async parentPull(){const tk=this.ptok();if(!tk||!this.client)return false;const r=await this.client.rpc("parent_pull",{p_token:tk});
   if(!r.data){if(!r.error)try{localStorage.removeItem(this.ptokKey)}catch(e){}return false}
-  const map=r.data.kv||{};if(map.family)this.write(this.key,map.family);if(map.pin?.h)try{localStorage.setItem(this.pinKey,map.pin.h)}catch(e){}
+  const map=r.data.kv||{};this.keepLive(map);if(map.family)this.write(this.key,map.family);if(map.pin?.h)try{localStorage.setItem(this.pinKey,map.pin.h)}catch(e){}
   const mine={};this.logs().forEach(l=>{if(l.items)mine[l.t+"|"+l.kid]=l.items});
   this.write(this.logKey,(r.data.logs||[]).map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}));
   const u={};(r.data.usage||[]).forEach(x=>{const [y,m,d]=x.day.split("-").map(Number);u[`${y}-${m}-${d}|${x.kid}|${x.game}`]=x.sec});this.write(this.usageKey,u);
@@ -187,7 +191,7 @@ window.FAM={
  async pull(){
   const sb=this.sb;
   const kv=(await sb.from("kv").select("key,data").eq("user_id",this.owner)).data||[];
-  const map=Object.fromEntries(kv.map(r=>[r.key,r.data]));
+  const map=Object.fromEntries(kv.map(r=>[r.key,r.data]));this.keepLive(map);
   if(this.guest){const gk=this.guest.kid,f={kids:this.defaults.map(k=>({...k}))};f.kids[gk]={name:this.guest.name,age:this.guest.age};this.write(this.key,f);
    this._seed={math:map[`math:${gk}`]||null,de:map[`de:${gk}`]||null};
    try{localStorage.removeItem(this.pinKey)}catch(e){}}

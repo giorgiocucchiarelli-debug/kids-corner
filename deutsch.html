@@ -199,11 +199,11 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=15"></script>
-<script src="family.js?v=15"></script>
-<script src="stories.js?v=15"></script>
-<script src="stories-en.js?v=15"></script>
-<script src="stories2.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="family.js?v=16"></script>
+<script src="stories.js?v=16"></script>
+<script src="stories-en.js?v=16"></script>
+<script src="stories2.js?v=16"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -489,8 +489,11 @@ function startRound(i){kid=S.kids[i];window.FAM?.track(i,"de");
  if(kid.age<=7){show("s-play");$("bar").innerHTML="";const A=kid.age<=4?ACT3:ACT6;
   $("stage").innerHTML=`<div class="top">${star()}<div class="prompt">${t("game")}</div></div><div class="topics small3">${A.map(a=>`<button class="topic" data-topic="${a[0]}"><span>${a[1]}</span>${esc(S.lang=="de"?a[3]:a[2])}</button>`).join("")}</div>`;return}
  begin()}
-function begin(topic){R0={topic,lang:kid.slang||"de"};R={t0:Date.now(),tasks:buildRound(kid.age),i:0,ok:0,ko:0};show("s-play");render()}
-function mark(task,ok){if(task.res!==undefined)return;task.res=ok?1:0;ok?R.ok++:R.ko++;bar()}
+function begin(topic){R0={topic,lang:kid.slang||"de"};R={t0:Date.now(),tasks:buildRound(kid.age),i:0,ok:0,ko:0};show("s-play");liveD();render()}
+function mark(task,ok){if(task.res!==undefined)return;task.res=ok?1:0;ok?R.ok++:R.ko++;bar();liveD()}
+/* the round as it happens, so a parent can follow it live */
+function liveD(){if(!kid||!R)return;const sc=R.tasks.filter(x=>x.type!="read");
+ kid.live={game:"de",act:R0.topic||"mix",lang:R0.lang,t0:R.t0,at:Date.now(),ok:R.ok,ko:R.ko,n:sc.length,items:sc.filter(x=>x.res!==undefined).slice(-12).map(itemOf)};save()}
 function praise(){const g=pick(t("great"));beep(true);dance(document.querySelector("#stage .dancer"));return g}
 function nextTask(delay=1200){setTimeout(()=>{R.i++;render()},delay)}
 function head(task,extraSay,noStar,lang){return `<div class="top">${noStar?"":star()}<div class="prompt">${esc((task.pk?t(task.pk):task.prompt||"").replace("{n}",task.n??""))}${task.hint?`<small>${t("hint")} ${esc(task.hint)}</small>`:""}</div>${extraSay?spk("spk",extraSay,lang):""}</div>`}
@@ -593,7 +596,7 @@ function finish(){
  window.FAM?.addLog({t:Date.now(),kid:S.kids.indexOf(kid),game:"de",act:R0.topic||"mix",lang:R0.lang,ok:R.ok,ko:R.ko,n:total,sec:Math.round((Date.now()-R.t0)/1000),items:R.tasks.filter(x=>x.type!="read"&&x.res!==undefined).map(itemOf)});
  const nb=R.ok>(kid.best||0);kid.best=Math.max(kid.best||0,R.ok);
  let nm=null;if(p>=.5){nm=MOVES.find(m=>!kid.moves.includes(m.id));if(nm)kid.moves.push(nm.id)}
- save();
+ delete kid.live;save();
  $("stage").innerHTML=`<div class="end">${star()}<div class="tally"><span class="ok">✓ ${R.ok}</span><span class="ko">✗ ${R.ko}</span></div>
   ${nm?`<h2>${t("newmove")}</h2><p style="font-size:22px;margin:0">${esc(nm[S.lang])}</p>`:""}
   <div class="row" style="margin-top:10px"><button class="act" id="again">${t("playagain")}</button><button class="act alt" id="mym">${t("mymoves")}</button></div></div>`;

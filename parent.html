@@ -76,6 +76,7 @@ td.num,th.num{text-align:right}
       <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
       <button class="btn" id="refresh" aria-label="Refresh">⟳</button><button class="btn" id="lock">Lock</button></header>
     <p class="note" id="live" style="margin:-8px 0 12px"></p>
+    <div id="nowsec" class="hidden"><h2 style="margin-top:6px">Playing now</h2><div class="ex" id="now" style="margin-bottom:18px"></div></div>
     <div class="kids" id="kids"></div>
     <h2>Time in the app per day</h2>
     <div class="legend" id="legend"></div>
@@ -102,8 +103,8 @@ td.num,th.num{text-align:right}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=15"></script>
-<script src="family.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="family.js?v=16"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -136,13 +137,16 @@ let range=7,kf=-1,rec=[];
 /* live: fetch new rounds every 15 seconds while this page is open, and redraw only when something changed */
 let liveSig="",liveBusy=false;
 const sig=()=>{const L=FAM.logs(),U=FAM.usage();return L.length+"|"+(L[L.length-1]?.t||0)+"|"+Object.values(U).reduce((a,b)=>a+b,0)};
+function drawNow(){const f=FAM.get(),V=FAM.lives();$("nowsec").classList.toggle("hidden",!V.length);
+ $("now").innerHTML=V.map(v=>{const it=(v.items||[]).slice().reverse();return `<div><div class="h"><span class="ini" style="width:30px;height:30px;font-size:16px;background:${FAM.colors[v.kid%4]}">${esc((f.kids[v.kid]?.name||"?")[0].toUpperCase())}</span><span><b>${esc(f.kids[v.kid]?.name||"?")}</b> · ${GAME[v.game]||esc(v.game)} · ${esc(ACT[v.act]||v.act)}${v.lang=="en"&&v.game=="de"?" (EN)":""} · <span class="ok">✓ ${v.ok}</span> <span class="ko">✗ ${v.ko}</span> · ${(v.ok||0)+(v.ko||0)}/${v.n||"?"} · started ${new Date(v.t0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span></div>
+  ${it.length?it.map(x=>`<small><b class="${x.ok?"ok":"ko"}">${x.ok?"✓":"✗"}</b> ${esc(x.q)}${!x.ok&&x.g!==undefined&&x.t!="write"?` — answered <i>${esc(x.g)}</i>, right: <i>${esc(x.a)}</i>`:""}${x.t=="write"&&x.g?` — wrote: <i>${esc(x.g)}</i>`:""}</small>`).join(""):"<small>Just started…</small>"}</div>`}).join("")}
 async function liveUpdate(force){if(liveBusy||$("dash").classList.contains("hidden")||document.hidden)return;liveBusy=true;
  try{if(FAM.sb)await FAM.pull();else if(FAM.ptok())await FAM.parentPull();
   const s2=sig(),busy=document.activeElement&&document.activeElement.matches("input,select,textarea"),open=document.querySelector(".det");
-  if(force||(s2!==liveSig&&!busy&&!open)){liveSig=s2;draw()}
+  if(force||(s2!==liveSig&&!busy&&!open)){liveSig=s2;draw()}else drawNow();
   $("live").textContent="● Live · updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}
  catch(e){$("live").textContent="Couldn't update, trying again…"}finally{liveBusy=false}}
-setInterval(liveUpdate,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveUpdate()});
+setInterval(liveUpdate,8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveUpdate()});
 async function showDet(b){const j=+b.dataset.det,tr=b.closest("tr"),nx=tr.nextElementSibling;
  if(nx&&nx.classList.contains("det")){nx.remove();b.setAttribute("aria-expanded","false");return}
  b.setAttribute("aria-expanded","true");const row=document.createElement("tr");row.className="det";row.innerHTML=`<td colspan="8"><div class="in">Loading…</div></td>`;tr.after(row);
@@ -179,6 +183,7 @@ function draw(){
  $("kidf").innerHTML=`<button data-kf="-1" aria-pressed="${kf<0}">All</button>`+f.kids.map((k,i)=>`<button data-kf="${i}" aria-pressed="${kf===i}">${esc(k.name)}</button>`).join("");
  rec=all.filter(l=>kf<0||l.kid===kf).slice(-60).reverse();
  $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th><th></th></tr></thead><tbody>${rec.length?rec.map((l,j)=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td><td class="num"><button class="btn sm" data-det="${j}" aria-expanded="false">Exercises</button></td></tr>`).join(""):`<tr><td colspan="8">No sessions yet.</td></tr>`}</tbody>`;
+ drawNow();
  $("where").textContent=FAM.client?"Rounds from every device reach this page by themselves.":"Activity is saved only in this browser on this device.";
  $("kidset").innerHTML=f.kids.map((k,i)=>`<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span></div>
   <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}">
