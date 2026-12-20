@@ -60,7 +60,12 @@ h2{font-size:24px;margin:24px 0 8px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=17"></script>
+<script src="family.js?v=1797765200"></script>
+<script src="attempts.js?v=1797765200"></script>
+<script src="stories.js?v=17"></script>
+<script src="stories-en.js?v=17"></script>
+<script src="stories2.js?v=17"></script>
+<script src="stories3.js?v=17"></script>
 <script>
 {
 const T={en:{title:"My scores",week:"This week",last:"Latest rounds",right:"right this week",wrong:"wrong this week",acc:"right overall",best:"best round",math:"Math",de:"German",stars:"stars",dinos:"dinosaurs",moves:"dance moves",none:"No rounds yet. Go and play!",days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],streak:"days in a row"},
@@ -70,7 +75,7 @@ const $=i=>document.getElementById(i);
 let lang="en",sel=0;try{lang=localStorage.getItem("scores-lang")||"en";sel=+(sessionStorage.getItem("scores-kid")||0)}catch(e){}
 const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 function draw(){
- const t=T[lang],f=FAM.get(),logs=FAM.logs(),dm=FAM.read("dino-math-v1"),ps=FAM.read("pop-star-deutsch-v1");
+ const t=T[lang],f=FAM.get(),logs=FAM.logs().filter(l=>l.attempt_done!==false),dm=FAM.read("dino-math-v1"),ps=FAM.read("pop-star-deutsch-v1");
  document.documentElement.lang=lang;$("title").textContent=t.title;
  $("l-en").setAttribute("aria-pressed",lang=="en");$("l-de").setAttribute("aria-pressed",lang=="de");
  if(!FAM.allowed(sel))sel=FAM.guest.kid;
@@ -87,7 +92,7 @@ function draw(){
   return `<section class="genre ${g}"><h2>${g=="math"?t.math:t.de}</h2>
    <div class="figs">${[["✓ "+wOk,t.right],["✗ "+wKo,t.wrong],[tOk+tKo?Math.round(tOk/(tOk+tKo)*100)+"%":"–",t.acc],reward].map(([v,l])=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>
    <div class="week">${byDay.map(x=>`<div class="day"><b>${x.ok||""}</b><div class="col" style="height:${(x.ok+x.ko)/max*100}%"><i class="g" style="flex:${x.ok}"></i><i class="r" style="flex:${x.ko}"></i></div><small>${t.days[x.d.getDay()]}</small></div>`).join("")}</div>
-   <h3>${t.last}</h3><div class="list">${last.length?last.map(l=>`<div><span>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</span><b class="ok">✓ ${l.ok}</b><b class="ko">✗ ${l.ko}</b></div>`).join(""):`<p class="empty">${t.none}</p>`}</div></section>`};
+   <h3>${t.last}</h3><div class="list">${last.length?last.map(l=>`<div><span>${esc(KCAttempts.activityLabel(l.game,l.act,l.lang,ACT))}${l.lang=="en"?" (EN)":""}</span><b class="ok">✓ ${l.ok}</b><b class="ko">✗ ${l.ko}</b></div>`).join(""):`<p class="empty">${t.none}</p>`}</div></section>`};
  $("genres").innerHTML=block("math",[(dmk.dinos||[]).length+"/12","🦖 "+t.dinos])+block("de",[(psk.moves||["moonwalk"]).length+"/7","💃 "+t.moves]);
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

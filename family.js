@@ -118,7 +118,7 @@ window.FAM={
  async parentPull(){const tk=this.ptok();if(!tk||!this.client)return false;const r=await this.client.rpc("parent_pull",{p_token:tk});
   if(!r.data){if(!r.error)try{localStorage.removeItem(this.ptokKey)}catch(e){}return false}
   const map=r.data.kv||{};this.keepLive(map);if(map.family)this.write(this.key,map.family);if(map.pin?.h)try{localStorage.setItem(this.pinKey,map.pin.h)}catch(e){}
-  const mine={};this.logs().forEach(l=>{if(l.items)mine[l.t+"|"+l.kid]=l.items});
+  const mine={};this.logs().forEach(l=>{if(!l.attempt_key&&l.items)mine[l.t+"|"+l.kid]=l.items});
   this.write(this.logKey,(r.data.logs||[]).map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}));
   const u={};(r.data.usage||[]).forEach(x=>{const [y,m,d]=x.day.split("-").map(Number);u[`${y}-${m}-${d}|${x.kid}|${x.game}`]=x.sec});this.write(this.usageKey,u);
   for(const [g,key] of [["math","dino-math-v1"],["de","pop-star-deutsch-v1"]]){const S=this.read(key);if(!S?.kids)continue;[0,1,2,3].forEach(i=>{if(map[`${g}:${i}`])S.kids[i]=map[`${g}:${i}`]});this.write(key,S)}
@@ -205,14 +205,14 @@ window.FAM={
    if(S.kids.length>=4&&S.kids.every(Boolean))this.write(key,S);
   }}
   const since=new Date(Date.now()-180*864e5).toISOString();
-  const logs=(await sb.from("activity_log").select("id,t,kid,game,act,lang,ok,ko,n,sec,stars").eq("user_id",this.owner).gte("t",since).order("t").limit(5000)).data;
-  if(logs){const mine={};this.logs().forEach(l=>{if(l.items)mine[l.t+"|"+l.kid]=l.items});
+  const logs=(await sb.from("activity_log").select("id,t,kid,game,act,lang,ok,ko,n,sec,stars,attempt_key,attempt_done").eq("user_id",this.owner).gte("t",since).order("t").limit(5000)).data;
+  if(logs){const mine={};this.logs().forEach(l=>{if(!l.attempt_key&&l.items)mine[l.t+"|"+l.kid]=l.items});
    this.write(this.logKey,logs.map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}))}
   const use=(await sb.from("usage").select("day,kid,game,sec").eq("user_id",this.owner).gte("day",since.slice(0,10))).data;
   if(use){const u={};use.forEach(r=>{const [y,m,d]=r.day.split("-").map(Number);u[`${y}-${m}-${d}|${r.kid}|${r.game}`]=r.sec});this.write(this.usageKey,u)}
  },
  async signOut(){try{await this.sb?.auth.signOut()}catch(e){}
-  [this.key,this.logKey,this.usageKey,this.pinKey,this.meKey,"dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  [this.key,this.logKey,this.usageKey,this.pinKey,this.meKey,"kc-attempt-journal-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   try{sessionStorage.clear()}catch(e){}location.href="index.html"},
  /* Parents page: connect this device to the family account (online sync) */
  async connect(){if(!this.client)return;if(await this.loginUI({cancel:true}))location.reload()},

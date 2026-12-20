@@ -77,7 +77,12 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=17"></script>
+<script src="family.js?v=1797765200"></script>
+<script src="attempts.js?v=1797765200"></script>
+<script src="stories.js?v=17"></script>
+<script src="stories-en.js?v=17"></script>
+<script src="stories2.js?v=17"></script>
+<script src="stories3.js?v=17"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -92,7 +97,7 @@ function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"Today":d==
 let sb,grants=[],sel=0,range=7,data=null;
 async function load(){const g=grants[sel],since=new Date(Date.now()-180*864e5).toISOString();
  const [l,u,k]=await Promise.all([
-  sb.from("activity_log").select("t,kid,game,act,lang,ok,ko,n,sec,stars").eq("user_id",g.owner).eq("kid",g.kid).gte("t",since).order("t").limit(5000),
+  sb.from("activity_log").select("t,kid,game,act,lang,ok,ko,n,sec,stars,attempt_done").eq("user_id",g.owner).eq("kid",g.kid).gte("t",since).order("t").limit(5000),
   sb.from("usage").select("day,game,sec").eq("user_id",g.owner).eq("kid",g.kid).gte("day",since.slice(0,10)),
   sb.from("kv").select("key,data").eq("user_id",g.owner).in("key",["math:"+g.kid,"de:"+g.kid])]);
  const kv=Object.fromEntries((k.data||[]).map(r=>[r.key.split(":")[0],r.data]));
@@ -106,7 +111,7 @@ function draw(){const g=grants[sel],name=g.kid_name||"Child";
  const days=[...Array(range)].map((_,j)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)+j)).reverse();
  const inR=new Set(days.map(dk));
  const sec=(game,day)=>data.use.reduce((a,r)=>a+((!game||r.game===game)&&(day?r.d===day:inR.has(r.d))?r.sec:0),0);
- const L=data.logs.filter(l=>l.t>=start),acc=m=>{const ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);return ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"};
+ const L=data.logs.filter(l=>l.t>=start&&l.attempt_done!==false),acc=m=>{const ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);return ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"};
  const last=data.logs[data.logs.length-1];
  const fig=(v,l)=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`;
  $("figs").innerHTML=fig(mins(sec())+" min","in the app (Math "+mins(sec("math"))+" · German "+mins(sec("de"))+")")
@@ -118,8 +123,8 @@ function draw(){const g=grants[sel],name=g.kid_name||"Child";
  const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
  $("acts").innerHTML=`<thead><tr><th>Subject</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([k,m])=>{const [game,act,lg]=k.split("|");
   return `<tr><td>${GAME[game]||esc(game)}</td><td>${esc(ACT[act]||act)}${lg=="en"&&game=="de"?" (in English)":""}</td><td class="num">${m.length}</td><td class="num">${acc(m)}</td><td class="num">${mins(m.reduce((a,l)=>a+(l.sec||0),0))}</td></tr>`}).join(""):`<tr><td colspan="5">No rounds in this period yet.</td></tr>`}</tbody>`;
- const rec=data.logs.slice(-40).reverse();
- $("recent").innerHTML=`<thead><tr><th>When</th><th>Subject</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"&&l.game=="de"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td></tr>`).join(""):`<tr><td colspan="6">No sessions yet.</td></tr>`}</tbody>`;
+ const rec=data.logs.filter(l=>l.attempt_done!==false).slice(-40).reverse();
+ $("recent").innerHTML=`<thead><tr><th>When</th><th>Subject</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(KCAttempts.activityLabel(l.game,l.act,l.lang,ACT))}${l.lang=="en"&&l.game=="de"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td></tr>`).join(""):`<tr><td colspan="6">No sessions yet.</td></tr>`}</tbody>`;
 }
 async function out(){try{await sb.auth.signOut()}catch(e){}location.reload()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;

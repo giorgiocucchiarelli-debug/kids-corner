@@ -106,6 +106,7 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
+<link rel="stylesheet" href="attempts.css?v=1797765200">
 </head>
 <body>
 <main>
@@ -137,7 +138,8 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=17"></script>
+<script src="family.js?v=1797765200"></script>
+<script src="attempts.js?v=1797765200"></script>
 <script>
 {
 const T={
@@ -175,7 +177,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[
 
 let S;
 const fresh=()=>({lang:"en",kids:[12,9,6,3].map((age,i)=>({name:["G","P","A","D"][i],age,dinos:[],avatar:AVATAR[i]}))});
-const load=d=>{try{S=d&&d.kids?d:JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kids)S=fresh();window.FAM?.apply(S.kids)};
+const load=d=>{try{S=d&&d.kids?d:JSON.parse(localStorage.getItem(KEY))}catch(e){}const D=fresh(),src=Array.isArray(S?.kids)?S.kids:[];const safe=(k,b)=>({...b,...k,dinos:Array.isArray(k?.dinos)?k.dinos:[],avatar:AVATAR.includes(k?.avatar)?k.avatar:b.avatar});S={...D,...S,kids:D.kids.map((k,i)=>safe(src[i],k))};window.FAM?.apply(S.kids);S.kids=S.kids.map((k,i)=>safe(k,D.kids[i]))};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.FAM?.pushState("math",S)};
 const t=k=>T[S.lang][k];
 
@@ -253,8 +255,8 @@ const W=(en,de)=>S.lang=="de"?de:en;
 const dec=x=>S.lang=="de"?String(x).replace(".",","):String(x);
 const NAMES=["Tilda","Ben","Pia","Leo","Mia","Max"];
 /* more kinds of questions: a word problem or a new kind of sum about half of the time */
-function extraQ(age){const nm=pick(NAMES);
- if(age<=7){const t=pick(["next","before","missing","double","tens","bigger","story","story"]);
+function extraQ(age,forced){const nm=pick(NAMES);
+ if(age<=7){const t=forced||pick(["next","before","missing","double","tens","bigger","story","story"]);
   if(t=="next"){const a=rnd(1,age<=5?9:19);return {prompt:W(`What comes after ${a}?`,`Was kommt nach ${a}?`),ans:a+1,opts:3}}
   if(t=="before"){const a=rnd(2,age<=5?10:20);return {prompt:W(`What comes before ${a}?`,`Was kommt vor ${a}?`),ans:a-1,opts:3}}
   if(t=="missing"){const a=rnd(1,6),b=rnd(1,age<=5?4:9);return {prompt:W("Which number is missing?","Welche Zahl fehlt?"),expr:`${a} + ? = ${a+b}`,raw:1,ans:b,opts:3}}
@@ -264,7 +266,7 @@ function extraQ(age){const nm=pick(NAMES);
   const a=rnd(1,5),b=rnd(1,age<=5?3:5);
   return pick([{prompt:W(`${nm} has ${a} dino eggs and finds ${b} more. How many eggs now?`,`${nm} hat ${a} Dino-Eier und findet noch ${b}. Wie viele Eier sind es jetzt?`),ans:a+b,opts:3},
    {prompt:W(`There are ${a+b} dinosaurs. ${b} ${b>1?"go":"goes"} home. How many are left?`,`Da sind ${a+b} Dinosaurier. ${b} ${b>1?"gehen":"geht"} nach Hause. Wie viele bleiben?`),ans:a,opts:3}])}
- if(age<=10){const t=pick(["missmul","half","round","digit","perim","rem","story","story","story"]);
+ if(age<=10){const t=forced||pick(["missmul","half","round","digit","perim","rem","story","story","story"]);
   if(t=="missmul"){const a=rnd(2,9),b=rnd(2,10);return {prompt:W("Which number is missing?","Welche Zahl fehlt?"),expr:`? × ${a} = ${a*b}`,raw:1,ans:b,opts:4}}
   if(t=="half"){const a=rnd(6,50)*2;return {prompt:W(`What is half of ${a}?`,`Was ist die Hälfte von ${a}?`),ans:a/2,opts:4}}
   if(t=="round"){let a=rnd(11,98);if(a%10==5)a++;return {prompt:W(`Round ${a} to the nearest ten.`,`Runde ${a} auf Zehner.`),ans:Math.round(a/10)*10,opts:4}}
@@ -275,9 +277,9 @@ function extraQ(age){const nm=pick(NAMES);
   if(k==0){const a=rnd(3,9),b=rnd(3,9);return {prompt:W(`${a} boxes have ${b} dino eggs each. How many eggs altogether?`,`In ${a} Kisten sind je ${b} Dino-Eier. Wie viele Eier sind es zusammen?`),ans:a*b,opts:4}}
   if(k==1){const a=rnd(30,90),b=rnd(11,a-5);return {prompt:W(`${nm} has ${a} football cards and gives ${b} to a friend. How many are left?`,`${nm} hat ${a} Fußballkarten und schenkt ${b} einem Freund. Wie viele bleiben?`),ans:a-b,opts:4}}
   if(k==2){const p=rnd(2,9),n=rnd(3,8);return {prompt:W(`A sticker costs ${p} €. How much do ${n} stickers cost (in €)?`,`Ein Sticker kostet ${p} €. Wie viel kosten ${n} Sticker (in €)?`),ans:p*n,opts:4}}
-  if(k==3){const m=rnd(20,55);return {prompt:W(`A match half lasts 45 minutes. ${m} minutes have been played. How many minutes are left?`,`Eine Halbzeit dauert 45 Minuten. ${m} Minuten sind gespielt. Wie viele Minuten fehlen noch?`),ans:45-m>0?45-m:5,opts:4}}
+  if(k==3){const m=rnd(20,44);return {prompt:W(`A match half lasts 45 minutes. ${m} minutes have been played. How many minutes are left?`,`Eine Halbzeit dauert 45 Minuten. ${m} Minuten sind gespielt. Wie viele Minuten fehlen noch?`),ans:45-m>0?45-m:5,opts:4}}
   const g=rnd(2,6),t2=rnd(2,6);return {prompt:W(`A team scores ${g} goals in the first half and ${t2} in the second. How many goals in total?`,`Eine Mannschaft schießt ${g} Tore in der ersten und ${t2} in der zweiten Halbzeit. Wie viele Tore sind es insgesamt?`),ans:g+t2,opts:4}}
- const t=pick(["sq","root","order","order","area","tri","avg","ratio","speed","angle","negmul","decimal","eq2","discount","story"]);const what=W("What is","Was ist")+" …";
+ const t=forced||pick(["sq","root","order","order","area","tri","avg","ratio","speed","angle","negmul","decimal","eq2","discount","story"]);const what=W("What is","Was ist")+" …";
  if(t=="sq"){const a=rnd(4,15);return {prompt:what,expr:`${a}²`,ans:a*a,opts:4}}
  if(t=="root"){const a=rnd(4,15);return {prompt:what,expr:`√${a*a}`,ans:a,opts:4}}
  if(t=="order"){const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return pick([{prompt:what,expr:`${a} + ${b} × ${c}`,ans:a+b*c,opts:4},{prompt:what,expr:`(${a+b} − ${b}) × ${c}`,ans:a*c,opts:4},{prompt:what,expr:`${a*c} ÷ ${c} + ${b}`,ans:a+b,opts:4}])}
@@ -292,26 +294,27 @@ function extraQ(age){const nm=pick(NAMES);
  if(t=="eq2"){const x=rnd(3,12),a=rnd(2,6),b=rnd(1,x-1);return {prompt:W("Find x","Finde x")+" …",expr:`${a}(x − ${b}) = ${a*(x-b)}`,ans:x,opts:4}}
  if(t=="discount"){const pr=pick([40,60,80,120,200]),pc=pick([10,25,50]);return {prompt:W(`A football costs ${pr} €. In the sale it is ${pc}% cheaper. What does it cost now (in €)?`,`Ein Fußball kostet ${pr} €. Im Angebot ist er ${pc}% billiger. Was kostet er jetzt (in €)?`),ans:pr-pr*pc/100,opts:4}}
  const m=rnd(3,8)*100,g=rnd(2,5)*50;return {prompt:W(`For a cake you need ${m} g of flour. You already have ${g} g. How many grams are missing?`,`Für einen Kuchen braucht man ${m} g Mehl. Du hast schon ${g} g. Wie viele Gramm fehlen?`),ans:m-g,opts:4}}
-function makeQ(age){
- if(age>4&&Math.random()<.5){const q=extraQ(age);q.say=q.expr?`${q.prompt.replace(" …","")}: ${spoken(q.raw?q.expr.replace("?","…"):q.expr)}`:q.prompt;return q}
+function makeQ(age,mode){
+ const forced=mode?.extra?.length?pick(mode.extra):null;
+ if(forced||(!mode?.basic&&age>4&&Math.random()<.5)){const q=extraQ(age,forced);q.say=q.expr?`${q.prompt.replace(" …","")}: ${spoken(q.raw?q.expr.replace("?","…"):q.expr)}`:q.prompt;return q}
  const L=S.lang, tr=T[L];
  if(age<=4){const n=rnd(1,age<=3?5:7);return {prompt:tr.count,pics:Array(n).fill(egg()).join(""),ans:n,count:1,opts:3,say:tr.count}}
  if(age<=7){
-  const type=pick(["add","add","sub"]);let a,b,ans,e;
+  const type=pick(mode?.basic||["add","add","sub"]);let a,b,ans,e;
   if(type=="add"){a=rnd(1,age<=5?5:10);b=rnd(1,age<=5?5:10);ans=a+b;e=`${a} + ${b}`}
   else{a=rnd(3,age<=5?8:15);b=rnd(1,a);ans=a-b;e=`${a} − ${b}`}
   const pics=a+b<=12&&type=="add"?`${Array(a).fill(egg()).join("")}<span class="op">+</span>${Array(b).fill(egg()).join("")}`:"";
   return {prompt:tr.what+" …",expr:e,pics,ans,opts:age<=5?3:4,say:`${tr.what} ${spoken(e)}?`}
  }
  if(age<=10){
-  const type=pick(["mul","mul","div","add2","sub2"]);let e,ans;
+  const type=pick(mode?.basic||["mul","mul","div","add2","sub2"]);let e,ans;
   if(type=="mul"){const a=rnd(2,age<=8?5:10),b=rnd(2,10);e=`${a} × ${b}`;ans=a*b}
   else if(type=="div"){const b=rnd(2,age<=8?5:10),q=rnd(2,10);e=`${b*q} ÷ ${b}`;ans=q}
   else if(type=="add2"){const a=rnd(12,68),b=rnd(11,31);e=`${a} + ${b}`;ans=a+b}
   else{const a=rnd(40,99),b=rnd(11,a-10);e=`${a} − ${b}`;ans=a-b}
   return {prompt:tr.what+" …",expr:e,ans,opts:4,say:`${tr.what} ${spoken(e)}?`}
  }
- const type=pick(["pct","frac","eq","eq","neg","mul2"]);let e,ans,prompt=tr.what+" …";
+ const type=pick(mode?.basic||["pct","frac","eq","eq","neg","mul2"]);let e,ans,prompt=tr.what+" …";
  if(type=="pct"){const p=pick([10,20,25,50,75]),base=pick([20,40,60,80,120,200,240]);e=`${p}% ${tr.of} ${base}`;ans=p*base/100}
  else if(type=="frac"){const d=pick([2,3,4,5]),n=rnd(1,d-1),m=rnd(2,9)*d;e=`${n}/${d} ${tr.of} ${m}`;ans=n*m/d}
  else if(type=="eq"){const x=rnd(2,12),a=rnd(2,9),b=rnd(1,20);e=`${a}x + ${b} = ${a*x+b}`;ans=x;prompt=tr.solve+" …"}
@@ -327,7 +330,7 @@ function options(q){
 }
 
 /* screens */
-let kid=null,round=null;
+let kid=null,round=null,mathMenu=false,mathActivities=[];
 function show(id){["s-kids","s-play","s-coll"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("back").classList.toggle("hidden",id=="s-kids");window.scrollTo(0,0)}
 function texts(){document.documentElement.lang=S.lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("title").textContent=t("title");$("l-en").setAttribute("aria-pressed",S.lang=="en");$("l-de").setAttribute("aria-pressed",S.lang=="de")}
 
@@ -343,12 +346,38 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 const roundLen=a=>a>=11?35:a>=8?25:10;
 /* the round as it happens, so a parent can follow it live */
-function liveM(){if(!kid||!round)return;kid.live={game:"math",act:"math",t0:round.t0,at:Date.now(),ok:round.score,ko:round.wrong,n:round.len,items:round.items.slice(-12)};save()}
-function startRound(i){kid=S.kids[i];window.FAM?.track(i,"math");round={t0:Date.now(),n:0,len:roundLen(kid.age),score:0,wrong:0,res:[],items:[],q:null,tries:0};show("s-play");liveM();nextQ()}
+function liveM(){if(!kid||!round)return;
+ KCAttempts.record(round.attempt,round.score,round.wrong,round.items);
+ kid.live={game:"math",act:round.mode.id,t0:round.t0,at:Date.now(),ok:round.score,ko:round.wrong,n:round.len,items:round.items.slice(-12)};save();
+}
+function mathCatalog(age){
+ const a=(id,icon,en,de,kind,codes)=>({id,icon,title:W(en,de),...(kind?{[kind]:codes}:{} )});
+ const b=(id,icon,en,de,...codes)=>a(id,icon,en,de,"basic",codes),x=(id,icon,en,de,...codes)=>a(id,icon,en,de,"extra",codes);
+ if(age<=4)return [b("math","🥚","Count the eggs","Eier zählen","count")];
+ const mixed=a("math","🎲","Mixed practice","Gemischte Aufgaben");
+ if(age<=7)return [mixed,b("addition","➕","Addition","Addition","add"),b("subtraction","➖","Subtraction","Subtraktion","sub"),x("numbers","🔢","Numbers and patterns","Zahlen und Muster","next","before","missing","double","tens","bigger"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
+ if(age<=10)return [mixed,b("addition","➕","Addition","Addition","add2"),b("subtraction","➖","Subtraction","Subtraktion","sub2"),b("multiplication","✖️","Multiplication","Multiplikation","mul"),b("division","➗","Division","Division","div"),x("missing-factor","❓","Missing factor","Fehlender Faktor","missmul"),x("place-value","🔢","Place value and rounding","Stellenwerte und Runden","round","digit"),x("halves","◐","Halves","Halbieren","half"),x("geometry","📐","Perimeter","Umfang","perim"),x("remainders","🍬","Remainders","Division mit Rest","rem"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
+ return [mixed,b("fractions","🍰","Fractions","Brüche","frac"),b("percentages","💯","Percentages","Prozentrechnung","pct"),b("equations","❓","Equations","Gleichungen","eq"),b("negative","➖","Negative numbers","Negative Zahlen","neg"),b("multiplication","✖️","Multiplication","Multiplikation","mul2"),x("powers","🔢","Squares and roots","Quadratzahlen und Wurzeln","sq","root"),x("order","➗","Order of operations","Rechenregeln","order"),x("geometry","📐","Area and angles","Flächen und Winkel","area","tri","angle"),x("averages","📊","Averages","Durchschnitt","avg"),x("ratios","⚖️","Ratios","Verhältnisse","ratio"),x("speed","🚗","Speed and distance","Tempo und Strecke","speed"),x("signed-multiplication","✖️","Multiplying signed numbers","Multiplizieren mit Vorzeichen","negmul"),x("decimals","🔢","Decimals","Dezimalzahlen","decimal"),x("equations-advanced","❓","Equations with brackets","Gleichungen mit Klammern","eq2"),x("discounts","🏷️","Discounts","Rabatte","discount"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
+}
+function stopMath(){if(kid?.live?.game==="math"){delete kid.live;save()}round=null;window.stopTalk?.()}
+function startRound(i){
+ if(!S.kids[i]||(window.FAM&&!FAM.allowed(i)))return;
+ stopMath();kid=S.kids[i];mathMenu=true;window.FAM?.track(i,"math");
+ mathActivities=mathCatalog(kid.age);show("s-play");$("bar").innerHTML="";
+ $("stage").innerHTML=`<h2 class="kc-catalog-header">${W("Choose an activity","Wähle eine Aufgabe")}</h2><div class="kc-catalog" id="math-catalog"></div>`;
+ KCAttempts.flush();KCAttempts.catalog($("math-catalog"),{kid:i,game:"math",activities:mathActivities,lang:S.lang});
+}
+function playMath(mode){
+ if(!mode)return;mathMenu=false;
+ const len=mode.id==="math"?roundLen(kid.age):10,t0=Date.now();
+ round={mode,t0,n:0,len,score:0,wrong:0,res:[],items:[],q:null,tries:0,attempt:KCAttempts.start(S.kids.indexOf(kid),"math",mode.id,null,len,t0)};
+ show("s-play");liveM();nextQ();
+}
+function nextMath(delay){const active=round;setTimeout(()=>{if(round&&active===round&&!round.done)nextQ()},delay)}
 function bar(){$("bar").classList.toggle("many",round.len>10);$("bar").innerHTML=Array.from({length:round.len},(_,i)=>`<i class="${round.res[i]===1?"on":round.res[i]===0?"x":""}"></i>`).join("")+`<b>✓ ${round.score} · ✗ ${round.wrong}</b>`}
 function nextQ(){
  if(round.n>=round.len)return hatch();
- const q=makeQ(kid.age);q.list=options(q);round.q=q;round.tries=0;bar();
+ const q=makeQ(kid.age,round.mode);q.list=options(q);round.q=q;round.tries=0;bar();
  const d=DINOS.find(x=>x.id==kid.avatar);
  $("stage").innerHTML=`<div class="qtop"><div class="prompt">${esc(q.prompt)}</div><button class="speak" id="spk" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d1a14"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#1d1a14" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
   ${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr">${esc(q.expr)}${q.raw?"":q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
@@ -365,27 +394,30 @@ function answer(btn){
   if(round.tries==0){round.score++;round.res[round.n]=1;round.items.push({q:qText(q),a:String(q.ans),ok:1});liveM()}
   const g=pick(t("great"));$("cheer").className="cheer";$("cheer").textContent=g;beep(true);say(g);
   document.querySelector(".mascot")?.classList.add("hop");bar();
-  round.n++;setTimeout(nextQ,1100);
+  round.n++;nextMath(1100);
  } else {
   if(round.tries==0){round.wrong++;round.res[round.n]=0;round.items.push({q:qText(q),a:String(q.ans),g:String(v),ok:0});liveM();bar()}
   round.tries++;btn.classList.add("wrong");btn.disabled=true;beep(false);
   $("cheer").className="cheer no";
-  if(round.tries>=2){$("cheer").textContent=`${t("answer")} ${q.ans}`;say(`${t("answer")} ${q.ans}`);document.querySelectorAll(".answers button").forEach(b=>{b.disabled=true;if(+b.dataset.a===q.ans)b.classList.add("right")});round.n++;setTimeout(nextQ,2000)}
+  if(round.tries>=2){$("cheer").textContent=`${t("answer")} ${q.ans}`;say(`${t("answer")} ${q.ans}`);document.querySelectorAll(".answers button").forEach(b=>{b.disabled=true;if(+b.dataset.a===q.ans)b.classList.add("right")});round.n++;nextMath(2000)}
   else $("cheer").textContent=t("again");
  }
 }
 function hatch(){
+ if(!round||round.done)return;round.done=true;
  bar();
  const missing=DINOS.filter(d=>!kid.dinos.includes(d.id));
  const p=round.score/round.len,earned=p>=.5;
  const d=earned&&missing.length?pick(missing):null;
  if(d)kid.dinos.push(d.id);
  const stars=p>=.9?3:p>=.7?2:p>=.5?1:0;
- const nb=round.score>(kid.best||0);
- kid.best=Math.max(kid.best||0,round.score);kid.stars=(kid.stars||0)+stars;delete kid.live;save();
- window.FAM?.addLog({t:Date.now(),kid:S.kids.indexOf(kid),game:"math",act:"math",ok:round.score,ko:round.wrong,n:round.len,stars,sec:Math.round((Date.now()-round.t0)/1000),items:round.items});
+ const nb=round.mode.id==="math"&&round.score>(kid.best||0);
+ if(round.mode.id==="math")kid.best=Math.max(kid.best||0,round.score);kid.stars=(kid.stars||0)+stars;delete kid.live;save();
+ KCAttempts.record(round.attempt,round.score,round.wrong,round.items,{done:true,stars});
  $("stage").innerHTML=`<div class="hatch">${bigEgg}<div id="reveal"></div></div>`;
+ const active=round;
  setTimeout(()=>{
+  if(round!==active||!$("reveal"))return;
   const shown=d||DINOS.find(x=>x.id==kid.avatar);
   $("reveal").innerHTML=`<div class="dino">${dino(shown,{cls:"big"})}</div>
    <div class="stars" aria-label="${stars} / 3">${"★".repeat(stars)}<s>${"★".repeat(3-stars)}</s></div>
@@ -405,24 +437,25 @@ function collection(){
 }
 
 let view="kids";
-function setLang(l){S.lang=l;save();texts();if(!$("s-kids").classList.contains("hidden"))renderKids();else if(!$("s-coll").classList.contains("hidden"))collection();else if(round&&round.n<round.len)nextQ()}
+function setLang(l){S.lang=l;save();texts();if(!$("s-kids").classList.contains("hidden"))renderKids();else if(!$("s-coll").classList.contains("hidden"))collection();else if(mathMenu)startRound(S.kids.indexOf(kid))}
 
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id=="l-en")return setLang("en");
  if(b.id=="l-de")return setLang("de");
- if(b.id=="back"){window.FAM?.track(null);speechSynthesis?.cancel?.();show("s-kids");renderKids();return}
+ if(b.id=="back"){const i=S.kids.indexOf(kid);if(!mathMenu&&i>=0)return startRound(i);stopMath();mathMenu=false;window.FAM?.track(null);show("s-kids");renderKids();return}
  if(b.dataset.go){const i=+b.dataset.go;return (window.FAM?FAM.kidGate(i):Promise.resolve(true)).then(ok=>ok&&startRound(i))}
  if(b.dataset.edit){const i=+b.dataset.edit;return (window.FAM?FAM.kidGate(i):Promise.resolve(true)).then(ok=>ok&&renderKids(i))}
  if(b.dataset.age){b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
  if(b.dataset.done){const i=+b.dataset.done,k=S.kids[i];const nm=$("nm"+i).value.trim();if(nm)k.name=nm;const a=b.parentElement.querySelector(".agepick [aria-pressed=true]");if(a)k.age=+a.dataset.age;save();window.FAM?.setKid(i,k.name,k.age);return renderKids()}
- if(b.dataset.a!==undefined)return answer(b);
+ if(b.dataset.activity&&mathMenu)return playMath(mathActivities.find(a=>a.id===b.dataset.activity));
+ if(b.dataset.a!==undefined&&round&&!round.done)return answer(b);
  if(b.id=="spk"){if(isTalking()){stopTalk();return}return say(round.q.say)}
- if(b.id=="again")return startRound(S.kids.indexOf(kid));
- if(b.id=="mine")return collection();
+ if(b.id=="again")return playMath(round?.mode);
+ if(b.id=="mine"){stopMath();return collection()}
 });
 
-const boot=d=>{load(d);texts();renderKids()};
+const boot=d=>{load(d);texts();const i=window.FAM?.me();if(Number.isInteger(i)&&FAM.allowed(i))startRound(i);else renderKids()};
 const h=window.claude?.hot;
 h?.snapshot?.(()=>S);
 (window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));

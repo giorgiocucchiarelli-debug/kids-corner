@@ -84,7 +84,7 @@ td.num,th.num{text-align:right}
     <div class="chart" id="chart"></div>
     <h2>Results by activity</h2>
     <div class="scroll"><table class="stack" id="acts"></table></div>
-    <h2>Recent sessions</h2>
+    <h2>Recent attempts</h2><p class="note">Unfinished attempts keep the score so far, even when a round is replayed.</p>
     <p class="note" style="margin-top:0">Tap "Exercises" to see every question, the right answer and what the child answered.</p>
     <div class="seg" role="group" aria-label="Child" id="kidf" style="width:max-content;max-width:100%;overflow-x:auto;margin-bottom:10px"></div>
     <div class="scroll"><table class="stack" id="recent"></table></div>
@@ -146,7 +146,12 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797762843"></script>
+<script src="family.js?v=1797765200"></script>
+<script src="attempts.js?v=1797765200"></script>
+<script src="stories.js?v=17"></script>
+<script src="stories-en.js?v=17"></script>
+<script src="stories2.js?v=17"></script>
+<script src="stories3.js?v=17"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -178,9 +183,9 @@ function lock(){try{sessionStorage.removeItem("parent-ok")}catch(e){}mode="enter
 let range=7,kf=-1,rec=[];
 /* live: fetch new rounds every 15 seconds while this page is open, and redraw only when something changed */
 let liveSig="",liveBusy=false;
-const sig=()=>{const L=FAM.logs(),U=FAM.usage();return L.length+"|"+(L[L.length-1]?.t||0)+"|"+Object.values(U).reduce((a,b)=>a+b,0)};
+const sig=()=>{const L=FAM.logs(),U=FAM.usage();return L.map(l=>[l.id,l.t,l.ok,l.ko,l.attempt_done].join(":")).join("|")+"|"+Object.values(U).reduce((a,b)=>a+b,0)};
 function drawNow(){const f=FAM.get(),V=FAM.lives();$("nowsec").classList.toggle("hidden",!V.length);
- $("now").innerHTML=V.map(v=>{const it=(v.items||[]).slice().reverse();return `<div><div class="h"><span class="ini" style="width:30px;height:30px;font-size:16px;background:${FAM.colors[v.kid%4]}">${esc((f.kids[v.kid]?.name||"?")[0].toUpperCase())}</span><span><b>${esc(f.kids[v.kid]?.name||"?")}</b> · ${GAME[v.game]||esc(v.game)} · ${esc(ACT[v.act]||v.act)}${v.lang=="en"&&v.game=="de"?" (EN)":""} · <span class="ok">✓ ${v.ok}</span> <span class="ko">✗ ${v.ko}</span> · ${(v.ok||0)+(v.ko||0)}/${v.n||"?"} · started ${new Date(v.t0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span></div>
+ $("now").innerHTML=V.map(v=>{const it=(v.items||[]).slice().reverse();return `<div><div class="h"><span class="ini" style="width:30px;height:30px;font-size:16px;background:${FAM.colors[v.kid%4]}">${esc((f.kids[v.kid]?.name||"?")[0].toUpperCase())}</span><span><b>${esc(f.kids[v.kid]?.name||"?")}</b> · ${GAME[v.game]||esc(v.game)} · ${esc(label(v.game,v.act,v.lang))}${v.lang=="en"&&v.game=="de"?" (EN)":""} · <span class="ok">✓ ${v.ok}</span> <span class="ko">✗ ${v.ko}</span> · ${(v.ok||0)+(v.ko||0)}/${v.n||"?"} · started ${new Date(v.t0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span></div>
   ${it.length?it.map(x=>`<small><b class="${x.ok?"ok":"ko"}">${x.ok?"✓":"✗"}</b> ${esc(x.q)}${!x.ok&&x.g!==undefined&&x.t!="write"?` — answered <i>${esc(x.g)}</i>, right: <i>${esc(x.a)}</i>`:""}${x.t=="write"&&x.g?` — wrote: <i>${esc(x.g)}</i>`:""}</small>`).join(""):"<small>Just started…</small>"}</div>`}).join("")}
 async function liveUpdate(force){if(liveBusy||$("dash").classList.contains("hidden")||document.hidden)return;liveBusy=true;
  try{if(FAM.sb)await FAM.pull();else if(FAM.ptok())await FAM.parentPull();
@@ -193,13 +198,15 @@ async function showDet(b){const j=+b.dataset.det,tr=b.closest("tr"),nx=tr.nextEl
  if(nx&&nx.classList.contains("det")){nx.remove();b.setAttribute("aria-expanded","false");return}
  b.setAttribute("aria-expanded","true");const row=document.createElement("tr");row.className="det";row.innerHTML=`<td colspan="8"><div class="in">Loading…</div></td>`;tr.after(row);
  let items=null;try{items=await FAM.details(rec[j])}catch(e){}
- row.querySelector(".in").innerHTML=!items||!items.length?"No details for this round. Details are saved for rounds played from today on.":
+ row.querySelector(".in").innerHTML=!items||!items.length?"No scored answers were saved for this attempt.":
   `<div class="ex">${items.map((x,n)=>`<div><div class="h"><b class="${x.ok?"ok":"ko"}">${x.ok?"✓":"✗"}</b><span>${n+1}. ${esc(x.q)}</span></div>
    ${x.g!==undefined&&!x.ok&&x.t!="write"?`<small>Answered: <i>${esc(x.g)}</i></small>`:""}${x.t=="write"&&x.g!==undefined?`<small>Wrote: <i>${esc(x.g)}</i></small>`:""}${x.a?`<small>${x.ok?"Answer":"Right answer"}: <i>${esc(x.a)}</i></small>`:""}</div>`).join("")}</div>`}
 const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
 const fmtTime=t=>new Date(t).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const mins=s=>Math.round(s/60);
+const label=(g,a,l)=>KCAttempts.activityLabel(g,a,l,ACT);
+const complete=l=>l.attempt_done!==false;
 function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"Today":d==1?"Yesterday":d+" days ago"}
 function draw(){
  const f=FAM.get(),all=FAM.logs(),now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)).getTime();
@@ -213,20 +220,20 @@ function draw(){
   return `<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span><div><b>${esc(k.name)}</b><div class="note" style="margin:0">Age ${k.age}</div></div></div>
    <div class="big"><span>${mins(sec)}</span> min</div><div class="note" style="margin:2px 0 0">in the app · Math ${mins(sm)} · German ${mins(sd)}</div>
    <button class="btn sm" data-play="${i}" style="margin-top:10px">▶ Play as ${esc(k.name)}</button>
-   <dl><dt>Rounds</dt><dd>${m.length} (${m.filter(l=>l.game=="math").length} math, ${m.filter(l=>l.game=="de").length} German)</dd><dt>Right</dt><dd>${acc} (✓ ${ok} · ✗ ${ko})</dd><dt>Last played</dt><dd>${lastAll?ago(lastAll.t):"Never"}</dd></dl></div>`}).join("");
+   <dl><dt>Attempts</dt><dd>${m.filter(complete).length} completed · ${m.filter(l=>!complete(l)).length} unfinished</dd><dt>Right (all attempts)</dt><dd>${acc} (✓ ${ok} · ✗ ${ko})</dd><dt>Last played</dt><dd>${lastAll?ago(lastAll.t):"Never"}</dd></dl></div>`}).join("");
  $("legend").innerHTML=f.kids.map((k,i)=>`<span><i style="background:${FAM.colors[i%4]}"></i>${esc(k.name)}</span>`).join("");
  const per=days.map(d=>f.kids.map((_,i)=>useSec(i,null,dk(d))));
  const max=Math.max(60,...per.map(r=>r.reduce((a,b)=>a+b,0)));
  $("chart").innerHTML=days.map((d,j)=>{const tot=per[j].reduce((a,b)=>a+b,0);return `<div class="r"><span>${esc(fmtDay(d))}</span><div class="b">${per[j].map((s,i)=>s?`<i style="width:${s/max*100}%;background:${FAM.colors[i%4]}" title="${esc(f.kids[i].name)}: ${mins(s)} min"></i>`:"").join("")}</div><span class="n">${tot?mins(tot)+" min":""}</span></div>`}).join("");
  const groups={};L.forEach(l=>{const g=l.kid+"|"+l.game+"|"+l.act+"|"+(l.lang||"");(groups[g]=groups[g]||[]).push(l)});
  const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
- $("acts").innerHTML=`<thead><tr><th>Child</th><th>Game</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([g,m])=>{const [kid,game,act,lg]=g.split("|"),ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);
-  return `<tr><td>${esc(f.kids[kid]?.name||"?")}</td><td>${GAME[game]||esc(game)}</td><td>${esc(ACT[act]||act)}${lg=="en"?" (English)":lg=="de"&&game=="de"&&["mj","cook","dino","soccer"].includes(act)?" (German)":""}</td><td class="num">${m.length}</td><td class="num">${ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"}</td><td class="num">${mins(m.reduce((a,l)=>a+(l.sec||0),0))}</td></tr>`}).join(""):`<tr><td colspan="6">No rounds in this period yet.</td></tr>`}</tbody>`;
+ $("acts").innerHTML=`<thead><tr><th>Child</th><th>Game</th><th>Activity</th><th class="num">Completed</th><th class="num">Unfinished</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([g,m])=>{const [kid,game,act,lg]=g.split("|"),ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);
+  return `<tr><td>${esc(f.kids[kid]?.name||"?")}</td><td>${GAME[game]||esc(game)}</td><td>${esc(label(game,act,lg))}${lg=="en"?" (English)":lg=="de"&&game=="de"&&["mj","cook","dino","soccer"].includes(act)?" (German)":""}</td><td class="num">${m.filter(complete).length}</td><td class="num">${m.filter(l=>!complete(l)).length}</td><td class="num">${ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"}</td><td class="num">${mins(m.reduce((a,l)=>a+(l.sec||0),0))}</td></tr>`}).join(""):`<tr><td colspan="7">No attempts in this period yet.</td></tr>`}</tbody>`;
  $("kidf").innerHTML=`<button data-kf="-1" aria-pressed="${kf<0}">All</button>`+f.kids.map((k,i)=>`<button data-kf="${i}" aria-pressed="${kf===i}">${esc(k.name)}</button>`).join("");
  rec=all.filter(l=>kf<0||l.kid===kf).slice(-60).reverse();
- $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th><th></th></tr></thead><tbody>${rec.length?rec.map((l,j)=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(ACT[l.act]||l.act)}${l.lang=="en"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td><td class="num"><button class="btn sm" data-det="${j}" aria-expanded="false">Exercises</button></td></tr>`).join(""):`<tr><td colspan="8">No sessions yet.</td></tr>`}</tbody>`;
+ $("recent").innerHTML=`<thead><tr><th>When</th><th>Child</th><th>Game</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th><th></th></tr></thead><tbody>${rec.length?rec.map((l,j)=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${esc(f.kids[l.kid]?.name||"?")}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(label(l.game,l.act,l.lang))}${l.lang=="en"?" (EN)":""}<br><small>${complete(l)?"Completed":"Unfinished"}${l.n?` · ${l.ok+l.ko}/${l.n} answered`:""}</small></td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${Math.max(1,mins(l.sec||0))}</td><td class="num"><button class="btn sm" data-det="${j}" aria-expanded="false">Exercises</button></td></tr>`).join(""):`<tr><td colspan="8">No sessions yet.</td></tr>`}</tbody>`;
  drawNow();
- $("where").textContent=FAM.client?"Rounds from every device reach this page by themselves.":"Activity is saved only in this browser on this device.";
+ $("where").textContent=FAM.client?"Attempts sync here when the child’s device is online.":"Activity is saved only in this browser on this device.";
  $("kidset").innerHTML=f.kids.map((k,i)=>`<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span></div>
   <label for="kn${i}">Name or initial</label><input id="kn${i}" value="${esc(k.name)}" maxlength="14"><label for="ka${i}" style="margin-top:8px">Age</label><input id="ka${i}" type="number" min="2" max="16" inputmode="numeric" value="${k.age}">
   <label for="kp${i}" style="margin-top:8px">Child's PIN (4 digits) · ${k.pin?"<b>PIN on</b>":"no PIN"}</label><input id="kp${i}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${k.pin?"New PIN to change it":"Empty = no PIN"}">
