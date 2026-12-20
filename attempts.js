@@ -79,31 +79,49 @@
   const historical=(F?.sb?F.logs():[]).filter(a=>a.kid===kid&&a.game===game).map(a=>({...a,t:new Date(a.t).toISOString()}));
   return [...historical,...Object.values(records()).filter(a=>a.kid===kid&&a.game===game&&a.scope===scope).map(rowOf)];
  }
- function forActivity(rows,act,lang){
-  const related=rows.filter(r=>r.act===act&&(!lang||r.lang===lang||(lang==="de"&&!r.lang)));
+ function forActivity(rows,activity,lang){
+  const inLang=r=>!lang||r.lang===lang||(lang==="de"&&!r.lang);
+  const key=s=>String(s||"").normalize("NFC").trim().toLowerCase();
+  const related=rows.filter(r=>!r.legacy_title&&r.act===activity.id&&inLang(r));
+  const legacy=activity.historyTitle&&rows.filter(r=>r.act===activity.topic&&inLang(r)&&key(r.legacy_title)===key(activity.historyTitle))
+   .sort((a,b)=>new Date(b.t)-new Date(a.t))[0];
   related.sort((a,b)=>new Date(b.t)-new Date(a.t)||Number(b.attempt_done!==false)-Number(a.attempt_done!==false)||(b.ok+b.ko)-(a.ok+a.ko));
-  return {last:related[0],finished:related.find(r=>r.attempt_done!==false)};
+  return {last:related[0]||legacy,finished:related.find(r=>r.attempt_done!==false),legacy};
  }
+ const illustration=(shapes)=>`<svg viewBox="0 0 112 78" width="112" height="78" focusable="false" aria-hidden="true"><ellipse cx="56" cy="69" rx="36" ry="5" fill="#241749" opacity=".15"/>${shapes}</svg>`;
+ const art={
+  mic:illustration('<g transform="rotate(35 55 42)"><rect x="49" y="27" width="13" height="41" rx="6" fill="#3b2057"/><path d="M49 41h13v8H49z" fill="#b891e9"/><ellipse cx="56" cy="27" rx="15" ry="18" fill="#ece7fa" stroke="#3b2057" stroke-width="3"/><path d="M43 23h26M42 30h28M50 13l1 28m10-28-1 28" stroke="#a17ed5" stroke-width="2"/></g><path d="M18 18l4 5 6 1-5 4 1 6-6-3-5 3 1-6-5-4 6-1zm71 9 3 4 5 1-4 3 1 5-5-3-4 3 1-5-4-3 5-1z" fill="#ffbf43"/>'),
+  moon:illustration('<path d="M72 13a24 24 0 1 0 24 33A23 23 0 0 1 72 13" fill="#ffca55"/><path d="M27 42h22l9 13 18 4 5 8H28c-5 0-8-3-8-8z" fill="#291d4e"/><path d="M19 62h57l5 5H28c-4 0-8-2-9-5" fill="#fff"/><path d="M50 49l7 2m-10 4 10 2" stroke="#fff" stroke-width="2"/>'),
+  thrill:illustration('<path d="M48 11l-8 6-18 14 12 17 11-7-3 24h38l-4-24 10 7 11-17-18-14-8-6-10 13z" fill="#e84358" stroke="#741f44" stroke-width="3"/><path d="M47 13l13 14 13-14m-13 14v36M30 28l9 11m47-11-7 11" fill="none" stroke="#662044" stroke-width="4"/><path d="M47 48l11 4m16-4-11 4" stroke="#ffd4cf" stroke-width="3"/>'),
+  stage:illustration('<path d="M21 61h70v7H21z" fill="#513181"/><path d="M22 12h15l16 44H17zm53 0h15l5 44H59z" fill="#ffd34c" opacity=".7"/><path d="M49 35h14l8 12-7 7 4 11H45l4-11-7-7z" fill="#6f4baa"/><circle cx="56" cy="29" r="8" fill="#f08872"/><path d="M44 27h26l-7-9H54z" fill="#34204f"/>'),
+  apple:illustration('<path d="M57 30c-17-16-38-5-35 17 2 17 14 24 25 20l8-3 9 3c12 4 23-5 25-21 3-22-18-31-32-16z" fill="#ee4e54" stroke="#a52a47" stroke-width="3"/><path d="M56 32c-1-11 3-19 11-24" fill="none" stroke="#563c49" stroke-width="5" stroke-linecap="round"/><path d="M58 23C44 22 39 17 37 8c12-2 20 4 21 15z" fill="#4db879"/><path d="M32 41c2-5 4-7 9-8" stroke="#ffabb5" fill="none" stroke-width="5" stroke-linecap="round"/>'),
+  fries:illustration('<g fill="#ffd252" stroke="#e8a12b" stroke-width="2"><rect x="35" y="11" width="10" height="41" rx="3" transform="rotate(-16 40 31)"/><rect x="47" y="8" width="11" height="43" rx="3" transform="rotate(-4 52 30)"/><rect x="59" y="9" width="10" height="41" rx="3" transform="rotate(8 64 29)"/><rect x="70" y="15" width="10" height="36" rx="3" transform="rotate(18 75 33)"/></g><path d="M30 36q26 10 53 0l-8 31H40z" fill="#ed4c50" stroke="#ae324b" stroke-width="3"/><path d="M56 46l4 6 7 2-5 4 1 6-7-3-6 3 1-6-5-4 7-2z" fill="#ffd36a"/>'),
+  risotto:illustration('<path d="M20 43q9-21 38-21t36 21" fill="#ffe29c" stroke="#bd7a54" stroke-width="3"/><path d="M15 45h83Q89 69 57 69T15 45z" fill="#f8f2df" stroke="#91518c" stroke-width="3"/><path d="M23 51q33 8 65 0" fill="none" stroke="#d588c3" stroke-width="4"/><path d="M66 33q17-2 20-11" stroke="#496c36" stroke-width="2" fill="none"/><path d="M72 32q-3-12 11-16c1 9-3 14-11 16m-36 3q3-9 13-7c-2 7-7 9-13 7" fill="#57a75f"/><g fill="#f8b45f"><ellipse cx="53" cy="34" rx="4" ry="2"/><ellipse cx="62" cy="39" rx="4" ry="2"/><ellipse cx="38" cy="40" rx="4" ry="2"/></g>'),
+  chef:illustration('<path d="M27 53l9-19a11 11 0 0 1-10-13c1-6 6-9 12-9 5-10 17-11 25-3 10-4 21 1 24 10 2 8-4 14-12 16l9 18z" fill="#fff7e4" stroke="#d9784f" stroke-width="3"/><path d="M34 54h44v10H34z" fill="#ec985d"/><path d="M44 34l-4 13m26-13 5 13" stroke="#ecc9a8" stroke-width="4"/>')
+ };
  const words={
-  de:{new:"Neu",seen:"Schon gespielt",done:"Abgeschlossen",partial:"Nicht beendet",play:"Spielen",replay:"Nochmal spielen",right:"richtig",answered:"bearbeitet",seenVideo:"Angesehen"},
-  en:{new:"New",seen:"Already played",done:"Completed",partial:"Unfinished",play:"Play",replay:"Play again",right:"correct",answered:"answered",seenVideo:"Watched"}
+  de:{new:"Neu",seen:"Schon gespielt",done:"Abgeschlossen",partial:"Nicht beendet",play:"Spielen",replay:"Nochmal spielen",right:"richtig",answered:"bearbeitet",seenVideo:"Angesehen",earlier:"Frühere gemischte Runde",played:"Gespielt",score:"Letzte Runde"},
+  en:{new:"New",seen:"Already played",done:"Completed",partial:"Unfinished",play:"Play",replay:"Play again",right:"correct",answered:"answered",seenVideo:"Watched",earlier:"Earlier mixed round",played:"Played",score:"Last round"}
  };
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let showing=null;
- function catalog(target,{kid,game,activities,lang="de",trackLang=null}){
+ function catalog(target,{kid,game,activities,lang="de",trackLang=null,onProgress}){
   const s=auth(kid),ctx={};showing=ctx;
   const initial=local(kid,game,s?.scope),w=words[lang]||words.en;
   const draw=rows=>{
    if(showing!==ctx||!target.isConnected)return;
    const groups=[[],[]];
    for(const a of activities){
-    const {last,finished}=forActivity(rows,a.id,trackLang);
+    const {last,finished,legacy}=forActivity(rows,a,trackLang);
     let state="";
     if(finished){state=finished.n===0?w.seenVideo:`✓ ${w.done} · ${finished.ok}/${finished.n} ${w.right}`;}
+    else if(legacy){state=`✓ ${w.played} · ${w.earlier}: ${legacy.ok}/${legacy.n}`;}
     else if(last){state=last.n===0||last.ok+last.ko===0?w.partial:`${w.partial} · ${last.ok}/${last.ok+last.ko} ${w.right} · ${last.ok+last.ko}/${last.n} ${w.answered}`;}
-    groups[last?1:0].push(`<div class="kc-activity-tile"><div class="kc-activity-icon" aria-hidden="true">${esc(a.icon)}</div><strong>${esc(a.title)}</strong>${a.sub?`<small>${esc(a.sub)}</small>`:""}${state?`<small class="${finished?"kc-complete":""}">${esc(state)}</small>`:""}<button type="button" data-activity="${esc(a.id)}" aria-label="${esc((last?w.replay:w.play)+": "+a.title)}">${last?w.replay:w.play}</button></div>`);
+    const visual=art[a.art]||"";
+    groups[last?1:0].push({t:last?new Date(last.t).getTime():0,html:`<div class="kc-activity-tile ${a.art?"kc-illustrated":""}" data-palette="${esc(a.palette||"iris")}"><div class="kc-activity-icon" aria-hidden="true">${visual||esc(a.icon)}</div><strong>${esc(a.title)}</strong>${a.sub?`<small>${esc(a.sub)}</small>`:""}${state?`<small class="${finished||legacy?"kc-complete":""}">${esc(state)}</small>`:""}<button type="button" data-activity="${esc(a.id)}" aria-label="${esc((last?w.replay:w.play)+": "+a.title)}">${last?w.replay:w.play}</button></div>`});
    }
-   target.innerHTML=groups.map((tiles,i)=>tiles.length?`<section><h2>${i?w.seen:w.new}</h2><div class="kc-activity-grid">${tiles.join("")}</div></section>`:"").join("");
+   target.innerHTML=groups.map((tiles,i)=>tiles.length?`<section class="kc-activity-section"><h2>${i?w.seen:w.new}</h2><div class="kc-activity-grid">${(i?tiles.sort((a,b)=>b.t-a.t):tiles).map(x=>x.html).join("")}</div></section>`:"").join("");
+   if(onProgress)onProgress(rows,forActivity);
   };
   draw(initial);
   if(s&&(s.owner||s.token)&&F.client){
@@ -121,7 +139,7 @@
    order:"Order of operations","signed-multiplication":"Multiplying signed numbers","equations-advanced":"Equations with brackets"};
   return labels[act]||names[act]||(act?act.charAt(0).toUpperCase()+act.slice(1).replaceAll("-"," "):"—");
  }
- window.KCAttempts={start,record,catalog,flush,activityLabel};
+ window.KCAttempts={start,record,catalog,flush,activityLabel,art};
  addEventListener("online",flush);
  addEventListener("pageshow",flush);
  addEventListener("pagehide",keepLastOnExit);

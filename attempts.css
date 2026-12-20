@@ -1,1 +1,32 @@
 .kc-catalog{width:100%;margin:0 auto}.kc-catalog h2{margin:18px 0 8px;font-size:1.25rem}.kc-activity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));gap:12px}.kc-activity-tile{border:2px solid #ded6e8;border-radius:17px;background:#fff;color:#221b33;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center;box-shadow:0 3px 0 #21133116}.kc-activity-tile strong{line-height:1.13}.kc-activity-tile small{display:block;font-size:.84rem;line-height:1.2;color:#544767}.kc-activity-icon{font-size:28px;line-height:1.2}.kc-activity-tile .kc-complete{color:#116641;font-weight:700}.kc-activity-tile button{margin-top:auto;border:0;border-radius:10px;padding:7px 10px;background:#392461;color:#fff;font:inherit;font-weight:700;min-height:40px;cursor:pointer}.kc-activity-tile button:focus-visible{outline:3px solid #7756c2;outline-offset:3px}.kc-catalog-header{margin:4px 0 8px;font-size:1.45rem}.kc-catalog .slang{margin-bottom:8px}
+/* Deutsch: two illustrated topic choices, then one topic's cards at a time. */
+.kc-de-catalog{color:#2a1943}
+.kc-de-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kc-de-header h2,.kc-de-catalog .kc-selected-topic{margin:0;font-size:clamp(21px,4.5vw,33px);line-height:1.1}
+.kc-de-header .slang{margin:0}
+.kc-de-header .slang button{font-size:14px;min-height:34px;padding:0 12px}
+.kc-de-catalog [data-palette="iris"]{--kc-tint:#e9d8ff;--kc-accent:#663691;--kc-glow:#f5b8e9}
+.kc-de-catalog [data-palette="berry"]{--kc-tint:#ffd7e2;--kc-accent:#a02b59;--kc-glow:#ffb1c5}
+.kc-de-catalog [data-palette="peach"]{--kc-tint:#ffd9c6;--kc-accent:#943e33;--kc-glow:#f6bd91}
+.kc-de-catalog [data-palette="sun"]{--kc-tint:#ffec9d;--kc-accent:#795008;--kc-glow:#ffc86a}
+.kc-de-catalog [data-palette="mint"]{--kc-tint:#d2f4bf;--kc-accent:#275d49;--kc-glow:#a3e8c6}
+.kc-de-catalog [data-palette="sky"]{--kc-tint:#d4eeff;--kc-accent:#315490;--kc-glow:#aed9ff}
+.kc-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 9px}
+.kc-chapter{min-width:0;background:linear-gradient(135deg,var(--kc-tint),var(--kc-glow));border:3px solid transparent;border-radius:21px;box-shadow:0 4px 0 #37264426;color:#2a1943;display:grid;grid-template-columns:minmax(50px,35%) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;text-align:left;padding:6px 10px;font:inherit;cursor:pointer;gap:0 6px;min-height:95px}
+.kc-chapter[aria-pressed="true"]{border-color:var(--kc-accent);box-shadow:0 4px 0 var(--kc-accent)}
+.kc-chapter-graphic{grid-row:span 2;text-align:center;font-size:clamp(30px,7vw,52px);line-height:1}
+.kc-chapter-graphic svg{display:block;width:100%;height:auto}
+.kc-chapter strong{font-size:clamp(15px,3.8vw,23px);line-height:1.08;align-self:end;overflow-wrap:anywhere}
+.kc-chapter small{color:#49335d;font-size:clamp(11px,2.8vw,14px);align-self:start;line-height:1.3;margin-top:4px}
+.kc-de-language{background:#eee4fb;border:1px solid #a28eb9;color:#392461;border-radius:999px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer;margin:3px 0 15px}
+.kc-de-language[aria-pressed=true]{color:#fff;background:#51317d}
+.kc-de-catalog .kc-selected-topic{margin:9px 0 0;padding-top:12px;border-top:2px solid #e2d8ed}
+.kc-de-catalog .kc-activity-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,143px),1fr));gap:11px}
+.kc-de-catalog .kc-activity-section>h2{font-size:1.04rem;margin:14px 0 7px}
+.kc-de-catalog .kc-activity-tile{padding:0 8px 9px;gap:6px;border:2px solid var(--kc-tint);border-radius:17px;overflow:hidden}
+.kc-de-catalog .kc-activity-tile strong{font-size:1.03rem;line-height:1.13;overflow-wrap:anywhere}
+.kc-de-catalog .kc-activity-tile button{background:var(--kc-accent);width:100%;min-height:34px;margin-top:auto;line-height:1.1}
+.kc-de-catalog .kc-activity-icon{width:calc(100% + 16px);min-height:69px;display:grid;place-items:center;color:var(--kc-accent);font-size:46px;background:linear-gradient(148deg,var(--kc-tint),var(--kc-glow));margin-bottom:1px}
+.kc-de-catalog .kc-activity-icon svg{height:70px;width:auto}
+.kc-de-catalog .kc-activity-tile small.kc-complete{background:#e8f8ea;border-radius:8px;padding:4px;color:#155836}
+@media (max-width:410px){.kc-chapter{min-height:78px;gap:0 4px;padding:5px 6px}.kc-de-catalog .kc-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kc-de-catalog .kc-activity-tile button{font-size:.88rem}}

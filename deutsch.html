@@ -168,7 +168,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
-<link rel="stylesheet" href="attempts.css?v=1797765526">
+<link rel="stylesheet" href="attempts.css?v=1797765960">
 </head>
 <body>
 <main>
@@ -201,8 +201,8 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=1797765526"></script>
-<script src="attempts.js?v=1797765526"></script>
+<script src="family.js?v=1797765960"></script>
+<script src="attempts.js?v=1797765960"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
@@ -568,19 +568,47 @@ function wStep(){wClear();const box=$("wcard");if(!box)return;
  wLater(()=>say(`${U}, wie ${word}.`,.7),3700);
  wLater(()=>{W.i++;wStep()},7600)}
 let deMenu=false, deWatching=false, watchAttempt=null, deActivities=[];
+const deTopicsByKid=new Map();
+const chapterLook={mj:{art:"mic",palette:"iris"},cook:{art:"chef",palette:"sun"},dino:{icon:"🦖",palette:"mint"},soccer:{icon:"⚽",palette:"sky"},language:{icon:"🔤",palette:"berry"}};
+function storyLook(topic,title,i){
+ const s=title.toLowerCase();
+ if(topic==="cook"){
+  if(/apfel|apple/.test(s))return {art:"apple",palette:"berry"};
+  if(/chips|pommes|fries/.test(s))return {art:"fries",palette:"sun"};
+  if(/risotto|reis|rice/.test(s))return {art:"risotto",palette:"mint"};
+  if(/nudel|pasta/.test(s))return {icon:"🍝",palette:"sun"};
+  if(/brot|bread/.test(s))return {icon:"🍞",palette:"peach"};
+  if(/pizza/.test(s))return {icon:"🍕",palette:"berry"};
+  if(/ei\b|eggs?\b/.test(s))return {icon:"🥚",palette:"sky"};
+  if(/karamell|caramel/.test(s))return {icon:"🍬",palette:"peach"};
+  if(/mayonnaise|emulsion/.test(s))return {icon:"🥣",palette:"sky"};
+  if(/kuchen|cake|dessert/.test(s))return {icon:"🧁",palette:"berry"};
+  return {art:"chef",palette:i%2?"mint":"sun"};
+ }
+ if(topic==="mj"){
+  if(/moonwalk/.test(s))return {art:"moon",palette:"sky"};
+  if(/thriller/.test(s))return {art:"thrill",palette:"berry"};
+  if(/tour|tanz|dance|show|auftritt/.test(s))return {art:"stage",palette:"peach"};
+  if(/world|welt/.test(s))return {icon:"🌍",palette:"mint"};
+  if(/handschuh|glove/.test(s))return {icon:"🧤",palette:"sky"};
+  return {art:"mic",palette:"iris"};
+ }
+ const icons=topic==="dino"?["🦖","🦕","🦴","☄️","🪽"]:["⚽","🥅","🏆","👟"];
+ return {icon:icons[i%icons.length],palette:["mint","sky","sun","peach","iris"][i%5]};
+}
 function deCatalog(age,lang){
  if(age<=7)return (age<=4?ACT3:ACT6).map(a=>({id:a[0],icon:a[1],title:S.lang==="de"?a[3]:a[2]}));
  const lib=(lang==="en"?window.STORIES_EN:window.STORIES)||{}, acts=[];
  for(const tp of TOPICS.filter(x=>age>=11?["mj","cook"].includes(x.id):["dino","soccer"].includes(x.id))){
   const list=lib[tp.id]||[];if(!list.length)continue;
-  acts.push(...list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,icon:tp.icon,title:story.t,sub:tp[S.lang]})));
-  acts.push({id:tp.id,topic:tp.id,icon:"🎲",title:tp[S.lang],sub:S.lang==="de"?"Gemischte Runde":"Mixed round"});
+  acts.push(...list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...storyLook(tp.id,story.t,i)})));
+  acts.push({id:tp.id,topic:tp.id,icon:"🎲",palette:"iris",title:S.lang==="de"?"Gemischte Runde":"Mixed round",sub:S.lang==="de"?"Geschichte und Übungen":"Story and practice"});
  }
  if(lang==="de"){
   const en=S.lang==="en";
-  acts.push({id:"sentences",icon:"🔤",title:en?"Build sentences":"Sätze bauen"});
-  if(age<=10)acts.push({id:"articles",icon:"📝",title:en?"Articles":"Artikel"},{id:"vocabulary",icon:"🎧",title:en?"Vocabulary":"Wortschatz"});
-  else acts.push({id:"gaps",icon:"📝",title:en?"Fill in the gaps":"Lückensätze"});
+  acts.push({id:"sentences",topic:"language",icon:"🔤",palette:"iris",title:en?"Build sentences":"Sätze bauen"});
+  if(age<=10)acts.push({id:"articles",topic:"language",icon:"📝",palette:"peach",title:en?"Articles":"Artikel"},{id:"vocabulary",topic:"language",icon:"🎧",palette:"sky",title:en?"Vocabulary":"Wortschatz"});
+  else acts.push({id:"gaps",topic:"language",icon:"📝",palette:"mint",title:en?"Fill in the gaps":"Lückensätze"});
  }
  return acts;
 }
@@ -589,11 +617,26 @@ function startRound(i){
  if(!S.kids[i]||(window.FAM&&!FAM.allowed(i)))return;
  stopDe();kid=S.kids[i];window.FAM?.track(i,"de");deMenu=true;
  show("s-play");$("bar").innerHTML="";
- const lang=kid.age<=7?"de":kid.slang||"de";
+ const lang=kid.age<=7?"de":kid.slang||"de",en=S.lang==="en";
  deActivities=deCatalog(kid.age,lang);
- $("stage").innerHTML=`<h2 class="kc-catalog-header">${esc(t("game")||t("topic"))}</h2>${kid.age>=8?`<div class="slang" role="group" aria-label="Story language">${[["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-slang="${c}" aria-pressed="${lang===c}">${n}</button>`).join("")}</div>`:""}<div class="kc-catalog" id="de-catalog"></div>`;
+ const topics=TOPICS.filter(tp=>deActivities.some(a=>a.topic===tp.id));
+ if(deActivities.some(a=>a.topic==="language"))topics.push({id:"language",de:"Sprachtraining",en:"Language practice"});
+ const selected=topics.find(tp=>tp.id===deTopicsByKid.get(i))||topics[0];
+ if(selected)deTopicsByKid.set(i,selected.id);
+ const tab=tp=>{const look=chapterLook[tp.id],art=KCAttempts.art[look.art]||esc(look.icon);
+  return `<button class="kc-chapter" type="button" data-de-topic="${tp.id}" data-palette="${look.palette}" aria-pressed="${selected.id===tp.id}"><span class="kc-chapter-graphic" aria-hidden="true">${art}</span><strong>${esc(tp[S.lang])}</strong><small data-topic-progress="${tp.id}"></small></button>`};
+ const header=selected?`<div class="kc-de-header"><h2>${en?"Choose your topic":"Wähle dein Thema"}</h2><div class="slang" role="group" aria-label="${en?"Story language":"Sprache der Geschichten"}">${[["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-slang="${c}" aria-pressed="${lang===c}">${n}</button>`).join("")}</div></div><nav class="kc-chapters" aria-label="${en?"Topics":"Themen"}">${topics.filter(tp=>tp.id!=="language").map(tab).join("")}</nav>${topics.some(tp=>tp.id==="language")?`<button id="kc-de-language" class="kc-de-language" type="button" data-de-topic="language" aria-pressed="${selected.id==="language"}">${en?"🔤 Language practice":"🔤 Sprachtraining"}</button>`:""}`:"";
+ $("stage").innerHTML=`<div class="kc-de-catalog">${header}${selected?`<h2 class="kc-selected-topic">${esc(selected[S.lang])}</h2>`:`<h2>${esc(t("game"))}</h2>`}<div class="kc-catalog" id="de-catalog"></div></div>`;
+ const visible=selected?deActivities.filter(a=>a.topic===selected.id):deActivities;
  KCAttempts.flush();
- KCAttempts.catalog($("de-catalog"),{kid:i,game:"de",activities:deActivities,lang:S.lang,trackLang:lang});
+ KCAttempts.catalog($("de-catalog"),{kid:i,game:"de",activities:visible,lang:S.lang,trackLang:lang,onProgress:(rows,progress)=>{
+  for(const tp of topics){
+   const counter=document.querySelector(`[data-topic-progress="${tp.id}"]`);if(!counter)continue;
+   const cards=deActivities.filter(a=>a.topic===tp.id&&a.historyTitle);
+   const played=cards.filter(a=>progress(rows,a,lang).last).length;
+   counter.textContent=played?`${played}/${cards.length} ${en?"stories played":"Geschichten gespielt"}`:`${cards.length} ${en?"stories":"Geschichten"}`;
+  }
+ }});
 }
 function begin(activity){
  if(!activity)return;
@@ -743,6 +786,11 @@ document.addEventListener("click",e=>{
  }
  const gate=i=>window.FAM?FAM.kidGate(i):Promise.resolve(true);
  if(d.go!==undefined){const i=+d.go;if($("s-kids").classList.contains("hidden"))return startRound(i);return gate(i).then(ok=>ok&&startRound(i))}
+ if(d.deTopic&&deMenu){
+  const i=S.kids.indexOf(kid);if(!deActivities.some(a=>a.topic===d.deTopic))return;
+  deTopicsByKid.set(i,d.deTopic);startRound(i);
+  document.querySelector(`[data-de-topic="${d.deTopic}"]`)?.focus();return;
+ }
  if(d.activity&&deMenu)return begin(deActivities.find(a=>a.id===d.activity));
  if(d.wctl){if(d.wctl=="pause")W.paused=!W.paused;else{W.paused=false;W.i=d.wctl=="next"?W.i+1:Math.max(0,W.i-1)}
   if(W.paused){wClear();window.stopTalk?.()}else wStep();wCtl();return}
