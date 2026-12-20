@@ -369,7 +369,7 @@ function startRound(i){
 }
 function playMath(mode){
  if(!mode)return;mathMenu=false;
- const len=mode.id==="math"?roundLen(kid.age):10,t0=Date.now();
+ const len=(kid.age>=11||mode.id==="math")?roundLen(kid.age):10,t0=Date.now();
  round={mode,t0,n:0,len,score:0,wrong:0,res:[],items:[],q:null,tries:0,attempt:KCAttempts.start(S.kids.indexOf(kid),"math",mode.id,null,len,t0)};
  show("s-play");liveM();nextQ();
 }
