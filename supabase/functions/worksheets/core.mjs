@@ -110,6 +110,10 @@ export function worksheetHandler(db, {origin, now = Date.now, makeId = () => cry
       if (token || !bearer) throw new Rejected(401, "parent_sign_in");
       const user = await db.user(bearer);
       if (!user) throw new Rejected(401, "parent_sign_in");
+      // This returns only the signed-in account's count, not photo data.
+      if (req.method === "GET" && query.get("action") === "summary") {
+        return result(200, {unreviewed: await db.unreviewed(user.id)});
+      }
       if (!recentParentFactor(user.claims, now())) throw new Rejected(403, "parent_mfa");
       const owner = user.id;
       const family = await db.family(owner);
@@ -120,10 +124,15 @@ export function worksheetHandler(db, {origin, now = Date.now, makeId = () => cry
       const id = query.get("id") ?? "";
       const download = req.method === "GET" && action === "view";
       const deletion = req.method === "DELETE" && action === "delete";
-      if (!(download || deletion) || !uuid.test(id)) throw new Rejected(404, "not_found");
+      const reviewed = req.method === "POST" && action === "reviewed";
+      if (!(download || deletion || reviewed) || !uuid.test(id)) throw new Rejected(404, "not_found");
       const row = await db.find(owner, id);
       if (!row) throw new Rejected(404, "not_found");
       const path = owner + "/" + id + ".jpg";
+      if (reviewed) {
+        await db.markReviewed(owner, id);
+        return result(200, {ok: true});
+      }
       if (deletion) {
         await db.remove(path);
         await db.state(owner, id, "deleted");

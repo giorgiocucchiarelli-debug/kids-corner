@@ -130,12 +130,31 @@
     let factor, signed, openURL, cropURL, selected, timer, operation = 0, cropRevision = 0;
     const status = $("worksheet-inbox-status"), img = $("worksheet-inbox-preview");
     const setText = (s) => { status.textContent = s; };
+    let countRequest = 0;
+    const countLabel = $("worksheet-new-count"), dash = $("dash");
+    async function updatePhotoCount() {
+      if (!D?.sb || D.guest || document.hidden || dash?.classList.contains("hidden")) return;
+      const current = ++countRequest;
+      try {
+        const jwt = (await D.sb.auth.getSession())?.data?.session?.access_token;
+        if (!jwt) { countLabel.hidden = true; return; }
+        const {unreviewed} = await api("summary",{jwt});
+        if (current !== countRequest) return;
+        countLabel.textContent = unreviewed === 1 ? "1 new worksheet photo" :
+          unreviewed > 1 ? unreviewed + " new worksheet photos" : "No new worksheet photos";
+        countLabel.hidden = false;
+      } catch { if (current === countRequest) countLabel.hidden = true; }
+    }
+    if (dash) new MutationObserver(updatePhotoCount).observe(dash,{attributes:true,attributeFilter:["class"]});
+    document.addEventListener("visibilitychange",updatePhotoCount);
+    window.addEventListener("focus",updatePhotoCount);
+    window.setInterval(updatePhotoCount,30000);
     const familySignIn = $("worksheet-family-signin");
     D?.ready().then(() => {
       if (D.client && !D.sb && !D.guest) {
         familySignIn.hidden = false;
         $("worksheet-inbox-open").hidden = true;
-      }
+      } else updatePhotoCount();
     });
     familySignIn.onclick = async () => {
       familySignIn.disabled = true;
@@ -238,6 +257,7 @@
             cropIDs.forEach((id,i) => {$(id).value = i < 2 ? 0 : 100;});
             $("worksheet-photo").hidden = false;showCrop();
             setText("Crop to the exercise before sharing.");
+            api("reviewed",{method:"POST",id:row.id,jwt:signed}).then(updatePhotoCount).catch(()=>{});
           } catch (e) { if (op === operation) setText(e.message); }
         };
         li.append(time,open);return li;
@@ -317,7 +337,7 @@
       try {
         await api("delete",{method:"DELETE",id:selected,jwt:signed});
         if (op !== operation) return;
-        closePhoto();await load();
+        closePhoto();await load();updatePhotoCount();
       } catch (e) { if (op === operation) setText(e.message); }
     };
   }

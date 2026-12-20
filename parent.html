@@ -97,6 +97,7 @@ td.num,th.num{text-align:right}
       <div class="work-actions"><button id="worksheet-family-signin" type="button" hidden>Sign in with family account</button>
         <button id="worksheet-inbox-open" type="button">Open worksheet inbox</button>
         <button id="worksheet-inbox-close" type="button" hidden>Close inbox</button></div>
+      <p id="worksheet-new-count" role="status" aria-live="polite" hidden></p>
       <p id="worksheet-inbox-status" role="status" aria-live="polite"></p>
       <img class="worksheet-qr" id="worksheet-mfa-qr" alt="Authenticator setup QR code" hidden>
       <form id="worksheet-mfa" hidden>
@@ -258,6 +259,6 @@ document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"
 FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()&&(FAM.sb||!FAM.client||!!FAM.ptok())}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
-<script src="worksheets.js?v=1797762843"></script>
+<script src="worksheets.js?v=1797762949"></script>
 </body>
 </html>

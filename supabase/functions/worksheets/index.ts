@@ -42,6 +42,16 @@ Deno.serve(worksheetHandler({
     return ok(await supabase.from("worksheet_uploads").select("id,kid,created_at,bytes")
       .eq("owner",owner).eq("state","ready").order("created_at",{ascending:false}).limit(100));
   },
+  async unreviewed(owner: string) {
+    const {count,error} = await supabase.from("worksheet_uploads").select("id",{count:"exact",head:true})
+      .eq("owner",owner).eq("state","ready").is("reviewed_at",null);
+    if (error) throw error;
+    return count ?? 0;
+  },
+  async markReviewed(owner: string, id: string) {
+    ok(await supabase.from("worksheet_uploads").update({reviewed_at:new Date().toISOString()})
+      .eq("owner",owner).eq("id",id).eq("state","ready").is("reviewed_at",null));
+  },
   async find(owner: string, id: string) {
     return ok(await supabase.from("worksheet_uploads").select("id").eq("owner",owner)
       .eq("id",id).eq("state","ready").maybeSingle());
