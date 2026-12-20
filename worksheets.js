@@ -277,6 +277,7 @@
         signed = result.data.access_token;
         $("worksheet-mfa").hidden = true;
         $("worksheet-mfa-qr").removeAttribute("src");
+        $("worksheet-mfa-qr").hidden = true;
         $("worksheet-mfa-code").value = "";
         timer = setTimeout(() => {closeInbox(false);setText("For privacy, the inbox locked. Open it again to continue.");}, 9*60000);
         await load();
@@ -293,23 +294,48 @@
     window.addEventListener("pagehide", () => closeInbox(false));
     cropIDs.forEach(id => $(id).addEventListener("input",showCrop));
     const box = $("worksheet-cropper");
-    let anchor;
+    let drag;
+    const setEdges = (values) => {
+      cropIDs.forEach((id,i) => { $(id).value = values[i]; });
+      showCrop();
+    };
     function point(event) {
       const r = img.getBoundingClientRect();
       return [Math.round(Math.min(1,Math.max(0,(event.clientX-r.left)/r.width))*100),
         Math.round(Math.min(1,Math.max(0,(event.clientY-r.top)/r.height))*100)];
     }
-    box.onpointerdown = (e) => {
-      if (!img.naturalWidth || !e.isPrimary || e.button !== 0) return;
-      anchor = point(e);box.setPointerCapture(e.pointerId);
+    function drawCrop(event) {
+      if (!drag || drag.id !== event.pointerId ||
+          Math.abs(event.clientX-drag.x) < 6 || Math.abs(event.clientY-drag.y) < 6) return false;
+      const [x,y] = point(event), [sx,sy] = drag.point;
+      if (x === sx || y === sy) return false;
+      setEdges([Math.min(x,sx),Math.min(y,sy),Math.max(x,sx),Math.max(y,sy)]);
+      drag.changed = true;
+      return true;
+    }
+    box.onpointerdown = (event) => {
+      if (!img.naturalWidth || !event.isPrimary || event.button !== 0) return;
+      drag = {id:event.pointerId,x:event.clientX,y:event.clientY,point:point(event),prior:cropValues(),changed:false};
+      box.setPointerCapture(event.pointerId);
     };
-    box.onpointermove = (e) => {
-      if (!anchor || !box.hasPointerCapture(e.pointerId)) return;
-      const [x,y] = point(e);
-      const next = [Math.min(x,anchor[0]),Math.min(y,anchor[1]),Math.max(x,anchor[0]),Math.max(y,anchor[1])];
-      cropIDs.forEach((id,i) => {$(id).value = next[i];});showCrop();
+    box.onpointermove = drawCrop;
+    function cancelDrag(event) {
+      if (!drag || drag.id !== event.pointerId) return;
+      if (drag.changed) setEdges(drag.prior);
+      drag = null;
+    }
+    box.onpointercancel = cancelDrag;
+    box.onlostpointercapture = cancelDrag;
+    box.onpointerup = (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      if (!drawCrop(event)) cancelDrag(event);
+      else drag = null;
     };
-    box.onlostpointercapture = () => { anchor = null; };
+    $("worksheet-crop-reset").onclick = () => {
+      drag = null;
+      setEdges([0,0,100,100]);
+      setText("Crop reset. Press and drag to select the exercise.");
+    };
     $("worksheet-crop-save").onclick = async () => {
       if (!img.naturalWidth || !signed) return;
       const op = operation;

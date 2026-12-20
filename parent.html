@@ -59,7 +59,7 @@ td.num,th.num{text-align:right}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<link rel="stylesheet" href="worksheets.css?v=1797762383">
+<link rel="stylesheet" href="worksheets.css?v=1797763336">
 </head>
 <body>
 <main>
@@ -107,7 +107,7 @@ td.num,th.num{text-align:right}
       </form>
       <ul id="worksheet-rows"></ul>
       <div id="worksheet-photo" hidden>
-        <p>Drag around the exercise, or set the crop edges below. Leave names and marks out.</p>
+        <p>Press and drag from one corner of the exercise to the opposite corner. Leave names and marks outside the box.</p>
         <div id="worksheet-cropper" class="cropper">
           <img id="worksheet-inbox-preview" alt="Submitted worksheet photo">
           <span class="crop-rect" id="worksheet-crop-rect" aria-hidden="true"></span>
@@ -120,6 +120,7 @@ td.num,th.num{text-align:right}
         </div>
         <img id="worksheet-crop-preview" alt="Preview of the cropped copy" hidden>
         <div class="work-actions">
+          <button id="worksheet-crop-reset" type="button">Reset crop</button>
           <button id="worksheet-crop-save" type="button">Make cropped copy</button>
           <a id="worksheet-cropped-link" download="worksheet-cropped.jpg" hidden>Download cropped photo</a>
           <button id="worksheet-delete" type="button">Delete original</button>
@@ -259,6 +260,6 @@ document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"
 FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()&&(FAM.sb||!FAM.client||!!FAM.ptok())}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
-<script src="worksheets.js?v=1797762949"></script>
+<script src="worksheets.js?v=1797763336"></script>
 </body>
 </html>
