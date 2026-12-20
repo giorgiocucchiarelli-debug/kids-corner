@@ -59,7 +59,7 @@ td.num,th.num{text-align:right}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<link rel="stylesheet" href="worksheets.css">
+<link rel="stylesheet" href="worksheets.css?v=1797762383">
 </head>
 <body>
 <main>
@@ -137,7 +137,7 @@ td.num,th.num{text-align:right}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=17"></script>
+<script src="config.js?v=1797762383"></script>
 <script src="family.js?v=17"></script>
 <script>
 {
@@ -257,6 +257,6 @@ document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"
 FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()&&(FAM.sb||!FAM.client||!!FAM.ptok())}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
-<script src="worksheets.js"></script>
+<script src="worksheets.js?v=1797762383"></script>
 </body>
 </html>

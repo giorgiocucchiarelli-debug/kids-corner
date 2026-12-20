@@ -14,7 +14,7 @@ Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.
 - Set `WORKSHEETS_ORIGIN` if the app host changes. Test on the intended host
   with synthetic photos before setting `worksheetUploads: true` inside
   `window.KC_CONFIG` in the deployed `config.js`. Update the config asset version and
-  `version.txt` when enabling. This code ships disabled by default.
+  `version.txt` when enabling. The Kids’ Corner deployment enables the feature after backend checks.
 - Children from a separate device sign in with their existing child profile and
   a configured PIN. A family-authenticated device can submit a photo too. The
   parent signs in with the family account on their own device and verifies an
