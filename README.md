@@ -3,3 +3,29 @@
 Learning games for the family: Dino Math and Pop Star Deutsch, with kids' scores and a parents' dashboard.
 
 Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.js (English, same order).
+
+## Private worksheet photos
+- In the isolated Kids’ Corner Supabase project, first apply `schema.sql` and
+  `kid_sync.sql` if not already present. Install `supabase/worksheets.sql` once
+  and deploy `worksheets` from `supabase/functions`. Its function-specific
+  `verify_jwt = false` allows existing child tokens; the function itself verifies
+  a child token or a Supabase user JWT for every operation. Do not use the
+  MovieMedia project, make the bucket public, or expose service credentials.
+- Set `WORKSHEETS_ORIGIN` if the app host changes. Test on the intended host
+  with synthetic photos before setting `worksheetUploads: true` inside
+  `window.KC_CONFIG` in the deployed `config.js`. Update the config asset version and
+  `version.txt` when enabling. The Kids’ Corner deployment enables the feature after backend checks.
+- Children from a separate device sign in with their existing child profile and
+  a configured PIN. A family-authenticated device can submit a photo too. The
+  parent signs in with the family account on their own device and verifies an
+  authenticator code. The parent inbox never accepts a child token or parent
+  PIN-only session. Use a parent-only device for the family account and
+  authenticator; sign out when done on a shared device.
+- Files are resized to JPEG before upload (no original metadata or filename).
+  There is no automatically public URL, no AI call, and no clipboard sharing.
+  The parent reviews, crops, downloads a new copy, and can delete the original.
+  Always check the crop by eye and leave names, marks and school identifiers out.
+- If a submission is interrupted and leaves an old `pending` row, have the
+  project admin check/remove its private Storage object and mark the row
+  `failed` before counting it as recovered. Remove objects through the Storage
+  API, not by directly deleting `storage.objects` rows.

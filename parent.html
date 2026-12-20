@@ -59,6 +59,7 @@ td.num,th.num{text-align:right}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="worksheets.css?v=1797762383">
 </head>
 <body>
 <main>
@@ -90,6 +91,39 @@ td.num,th.num{text-align:right}
     <h2>Children</h2>
     <div class="set" id="kidset"></div>
     <div class="row"><button class="btn main" id="savekids">Save children</button><span id="kidmsg" class="note"></span></div>
+    <section id="worksheet-inbox" class="worksheet-box" hidden aria-labelledby="worksheet-inbox-title">
+      <h2 id="worksheet-inbox-title">Worksheet photos</h2>
+      <p>Use your own device to review photos. Nothing is sent to ChatGPT automatically.</p>
+      <div class="work-actions"><button id="worksheet-inbox-open" type="button">Open worksheet inbox</button>
+        <button id="worksheet-inbox-close" type="button" hidden>Close inbox</button></div>
+      <p id="worksheet-inbox-status" role="status" aria-live="polite"></p>
+      <img class="worksheet-qr" id="worksheet-mfa-qr" alt="Authenticator setup QR code" hidden>
+      <form id="worksheet-mfa" hidden>
+        <label for="worksheet-mfa-code">Authenticator code</label>
+        <input id="worksheet-mfa-code" type="text" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" inputmode="numeric" required>
+        <button type="submit" id="worksheet-mfa-verify">Verify</button>
+      </form>
+      <ul id="worksheet-rows"></ul>
+      <div id="worksheet-photo" hidden>
+        <p>Drag around the exercise, or set the crop edges below. Leave names and marks out.</p>
+        <div id="worksheet-cropper" class="cropper">
+          <img id="worksheet-inbox-preview" alt="Submitted worksheet photo">
+          <span class="crop-rect" id="worksheet-crop-rect" aria-hidden="true"></span>
+        </div>
+        <div class="crop-fields">
+          <label>Left (%)<input id="worksheet-left" type="number" min="0" max="100" value="0"></label>
+          <label>Top (%)<input id="worksheet-top" type="number" min="0" max="100" value="0"></label>
+          <label>Right (%)<input id="worksheet-right" type="number" min="0" max="100" value="100"></label>
+          <label>Bottom (%)<input id="worksheet-bottom" type="number" min="0" max="100" value="100"></label>
+        </div>
+        <img id="worksheet-crop-preview" alt="Preview of the cropped copy" hidden>
+        <div class="work-actions">
+          <button id="worksheet-crop-save" type="button">Make cropped copy</button>
+          <a id="worksheet-cropped-link" download="worksheet-cropped.jpg" hidden>Download cropped photo</a>
+          <button id="worksheet-delete" type="button">Delete original</button>
+        </div>
+      </div>
+    </section>
     <div id="tutorsec"><h2>Tutor access</h2>
     <p class="note" style="margin-top:0">A tutor signs in with their own email at <b id="tlink"></b>. They can play the games together with the child you pick, and see that child's scores, time in the app and recent rounds. They can't see the other children or this page.</p>
     <div class="scroll"><table class="stack" id="tutors"></table></div>
@@ -103,7 +137,7 @@ td.num,th.num{text-align:right}
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=17"></script>
+<script src="config.js?v=1797762383"></script>
 <script src="family.js?v=17"></script>
 <script>
 {
@@ -223,5 +257,6 @@ document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"
 FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()&&(FAM.sb||!FAM.client||!!FAM.ptok())}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
+<script src="worksheets.js?v=1797762383"></script>
 </body>
 </html>

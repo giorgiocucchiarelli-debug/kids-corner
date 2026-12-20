@@ -1,0 +1,4 @@
+[functions.worksheets]
+# The Edge Function validates child tokens or verifies Supabase user JWTs
+# itself before touching any worksheet. Child devices do not have a user JWT.
+verify_jwt = false
