@@ -32,3 +32,7 @@
 .worksheet-box .cropper{overflow:hidden;border-radius:7px;user-select:none;-webkit-user-select:none}
 .worksheet-box .cropper img{pointer-events:none;-webkit-user-drag:none}
 .worksheet-box .crop-rect{outline:2px solid #fff;box-shadow:0 0 0 1px #251f2e inset,0 0 0 1000px rgba(0,0,0,.58)}
+
+.worksheet-box .crop-manual{margin:8px 0}
+.worksheet-box .crop-manual summary{cursor:pointer}
+.worksheet-box .crop-manual .crop-fields{margin-top:8px;align-items:end}

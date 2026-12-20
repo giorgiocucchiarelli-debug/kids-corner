@@ -127,7 +127,7 @@
 
   if ($("worksheet-inbox")) {
     $("worksheet-inbox").hidden = false;
-    let factor, signed, openURL, cropURL, selected, timer, operation = 0, cropRevision = 0;
+    let factor, signed, openURL, cropURL, cropCanvas, selected, timer, operation = 0, cropRevision = 0;
     const status = $("worksheet-inbox-status"), img = $("worksheet-inbox-preview");
     const setText = (s) => { status.textContent = s; };
     let countRequest = 0;
@@ -164,6 +164,16 @@
       } catch (error) { setText(error.message); }
       finally { familySignIn.disabled = false; }
     };
+    const copy = $("worksheet-copy"), copyStatus = $("worksheet-copy-status");
+    function clearCropOutput() {
+      $("worksheet-cropped-link").hidden = true;
+      $("worksheet-crop-preview").hidden = true;
+      $("worksheet-crop-preview").removeAttribute("src");
+      if (cropURL) URL.revokeObjectURL(cropURL);
+      cropURL = cropCanvas = null;
+      copy.hidden = true;
+      copyStatus.textContent = "";
+    }
     const cropIDs = ["worksheet-left","worksheet-top","worksheet-right","worksheet-bottom"];
     function cropValues() { return cropIDs.map((id) => Math.min(100,Math.max(0,Number($(id).value)))); }
     function showCrop() {
@@ -171,16 +181,12 @@
       const [l,t,r,b] = cropValues();
       $("worksheet-crop-rect").style.inset = t+"% "+(100-r)+"% "+(100-b)+"% "+l+"%";
       $("worksheet-crop-save").disabled = r <= l || b <= t;
-      $("worksheet-cropped-link").hidden = true;
-      $("worksheet-crop-preview").hidden = true;
-      $("worksheet-crop-preview").removeAttribute("src");
-      if (cropURL) URL.revokeObjectURL(cropURL);
-      cropURL = null;
+      clearCropOutput();
     }
     function closePhoto() {
       if (openURL) URL.revokeObjectURL(openURL);
-      if (cropURL) URL.revokeObjectURL(cropURL);
-      openURL = cropURL = selected = null;
+      clearCropOutput();
+      openURL = selected = null;
       img.removeAttribute("src");
       $("worksheet-photo").hidden = true;
       $("worksheet-cropped-link").removeAttribute("href");
@@ -329,14 +335,17 @@
     box.onpointerup = (event) => {
       if (!drag || drag.id !== event.pointerId) return;
       if (!drawCrop(event)) cancelDrag(event);
-      else drag = null;
+      else {
+        drag = null;
+        void makeCroppedCopy();
+      }
     };
     $("worksheet-crop-reset").onclick = () => {
       drag = null;
       setEdges([0,0,100,100]);
       setText("Crop reset. Press and drag to select the exercise.");
     };
-    $("worksheet-crop-save").onclick = async () => {
+    async function makeCroppedCopy() {
       if (!img.naturalWidth || !signed) return;
       const op = operation;
       const revision = cropRevision;
@@ -354,8 +363,23 @@
         const link = $("worksheet-cropped-link");
         link.href = cropURL;link.hidden = false;
         $("worksheet-crop-preview").src = cropURL;$("worksheet-crop-preview").hidden = false;
-        setText("Download the cropped copy. Check it before attaching it to your chat.");
+        cropCanvas = canvas;
+        copy.hidden = !(navigator.clipboard?.write && typeof ClipboardItem === "function");
+        copyStatus.textContent = "Preview ready. Check what’s included before copying or downloading.";
+        setText("Cropped preview ready.");
       } catch (e) { if (op === operation) setText(e.message); }
+    }
+    $("worksheet-crop-save").onclick = makeCroppedCopy;
+    copy.onclick = async () => {
+      if (!cropCanvas || !signed) return;
+      const op = operation, revision = cropRevision, canvas = cropCanvas;
+      const png = () => new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(Error("Could not copy the photo.")), "image/png"));
+      try {
+        await navigator.clipboard.write([new ClipboardItem({"image/png":png()})]);
+        if (op === operation && revision === cropRevision) copyStatus.textContent = "Copied. Paste it where you want to share it.";
+      } catch {
+        if (op === operation && revision === cropRevision) copyStatus.textContent = "Couldn’t copy in this browser. Use Download cropped photo instead.";
+      }
     };
     $("worksheet-delete").onclick = async () => {
       if (!selected || !signed || !confirm("Delete this original worksheet photo from Kids’ Corner?")) return;
