@@ -148,8 +148,8 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=1797766767"></script>
-<script src="attempts.js?v=1797766767"></script>
+<script src="family.js?v=1797773240"></script>
+<script src="attempts.js?v=1797773240"></script>
 <script>
 {
 const T={
@@ -400,7 +400,7 @@ function mathCatalog(age){
  if(age<=10)return [mixed,b("addition","➕","Addition","Addition","add2"),b("subtraction","➖","Subtraction","Subtraktion","sub2"),b("multiplication","✖️","Multiplication","Multiplikation","mul"),b("division","➗","Division","Division","div"),x("missing-factor","❓","Missing factor","Fehlender Faktor","missmul"),x("place-value","🔢","Place value and rounding","Stellenwerte und Runden","round","digit"),x("halves","◐","Halves","Halbieren","half"),x("geometry","📐","Perimeter","Umfang","perim"),x("remainders","🍬","Remainders","Division mit Rest","rem"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
  return [mixed,b("fractions","🍰","Fractions","Brüche","frac"),b("percentages","💯","Percentages","Prozentrechnung","pct"),b("equations","❓","Equations","Gleichungen","eq"),b("negative","➖","Negative numbers","Negative Zahlen","neg"),b("multiplication","✖️","Multiplication","Multiplikation","mul2"),x("powers","🔢","Squares and roots","Quadratzahlen und Wurzeln","sq","root"),x("order","➗","Order of operations","Rechenregeln","order"),x("geometry","📐","Area and angles","Flächen und Winkel","area","tri","angle"),x("averages","📊","Averages","Durchschnitt","avg"),x("ratios","⚖️","Ratios","Verhältnisse","ratio"),x("speed","🚗","Speed and distance","Tempo und Strecke","speed"),x("signed-multiplication","✖️","Multiplying signed numbers","Multiplizieren mit Vorzeichen","negmul"),x("decimals","🔢","Decimals","Dezimalzahlen","decimal"),x("equations-advanced","❓","Equations with brackets","Gleichungen mit Klammern","eq2"),x("discounts","🏷️","Discounts","Rabatte","discount"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
 }
-function stopMath(){if(kid?.live?.game==="math"){delete kid.live;save()}round=null;window.stopTalk?.()}
+function stopMath(){KCAttempts.stop(round?.attempt);if(kid?.live?.game==="math"){delete kid.live;save()}round=null;window.stopTalk?.()}
 function startRound(i){
  if(!S.kids[i]||(window.FAM&&!FAM.allowed(i)))return;
  stopMath();kid=S.kids[i];mathMenu=true;window.FAM?.track(i,"math");

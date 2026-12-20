@@ -2,7 +2,7 @@
    Always kept in this browser (localStorage). When config.js has a Supabase URL and key,
    the family must sign in, and everything is also synced online so all devices share it. */
 window.FAM={
- key:"family-v1",logKey:"kids-log-v1",usageKey:"kids-usage-v1",pinKey:"parent-pin-v1",
+ key:"family-v1",logKey:"kids-log-v1",pinKey:"parent-pin-v1",
  colors:["#e0312b","#3b82f6","#2fae74","#f59e0b"],
  defaults:[{name:"G",age:12},{name:"P",age:9},{name:"A",age:6},{name:"D",age:3}],
  sb:null,uid:null,owner:null,guest:null,_seed:{},
@@ -29,7 +29,6 @@ window.FAM={
   if(gk!==undefined&&gk!==null){const k=kids[gk];if(k){const seed=("moves" in k)?this._seed.de:("dinos" in k)?this._seed.math:null;
    if(seed&&!this._used?.has(seed)){(this._used=this._used||new Set()).add(seed);const nm=k.name,ag=k.age;Object.assign(k,seed);k.name=nm;k.age=ag}if(this.guest){k.name=this.guest.name;k.age=this.guest.age}}}},
  logs(){return this.read(this.logKey)||[]},
- usage(){return this.read(this.usageKey)||{}},
  dayKey(d=new Date()){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`},
  isoDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`},
 
@@ -54,16 +53,10 @@ window.FAM={
   if(this.sb&&!this.guest)this.sb.from("kv").upsert({user_id:this.uid,key,data,updated_at:new Date().toISOString()},{onConflict:"user_id,key"}).then(()=>{})},
  setPin(h){try{localStorage.setItem(this.pinKey,h)}catch(e){}this.pushKV("pin",{h})},
 
- /* time in app: counted every 10 s while the page is visible and the child touched it in the last 2 minutes */
- cur:null,lastAct:Date.now(),timer:null,
- track(kid,game){this.cur=(kid===null||kid===undefined||kid<0)?null:{kid,game};this.lastAct=Date.now();
-  if(!this.timer){this.timer=setInterval(()=>this.tick(10),10000);
-   ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,()=>{this.lastAct=Date.now();this.touchMe()},{passive:true,capture:true}))}},
- tick(sec){if(!this.cur||document.hidden||Date.now()-this.lastAct>120000)return;
-  const k=`${this.dayKey()}|${this.cur.kid}|${this.cur.game}`;const u=this.usage();u[k]=(u[k]||0)+sec;this.write(this.usageKey,u);
-  if(this.sb&&this.guest)this.sb.rpc("add_usage_for",{p_owner:this.owner,p_day:this.isoDay(),p_kid:this.cur.kid,p_game:this.cur.game,p_sec:sec}).then(()=>{});
-  else if(this.sb)this.sb.rpc("add_usage",{p_day:this.isoDay(),p_kid:this.cur.kid,p_game:this.cur.game,p_sec:sec}).then(()=>{});
-  else if(this.tok(this.cur.kid))this.sendUsage(this.cur.kid)},
+ /* Keep the child selection alive on real input without counting open tabs. */
+ track(kid){if(kid==null||kid<0||this.trackingInput)return;
+  this.trackingInput=true;
+  ["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,event=>{if(event.isTrusted)this.touchMe()},{passive:true,capture:true}))},
 
  /* ---------- no family account on this device: the child's name + PIN (checked on the server) ---------- */
  tokKey:"kc-kidtok-v1",sentKey:"kc-sent-v1",ptokKey:"kc-ptok-v1",
@@ -86,15 +79,6 @@ window.FAM={
     if(r.error){if(/bad token/.test(r.error.message||""))this.dropTok(i);break}
     part.forEach(l=>done.add(l.t));sent["l"+i]=[...done].slice(-6000);this.write(this.sentKey,sent)}}
   finally{this._sending["l"+i]=0}},
- /* time in the app: send what this device counted and the server hasn't got yet */
- async sendUsage(i){const tk=this.tok(i);if(!tk||this._sending["u"+i])return;this._sending["u"+i]=1;
-  try{const sent=this.read(this.sentKey)||{};const su=sent["u"+i]||{};const U=this.usage();
-   for(const [k,v] of Object.entries(U)){const [d,ki,g]=k.split("|");if(+ki!==i)continue;const delta=v-(su[d+"|"+g]||0);if(delta<=0)continue;
-    const [y,m,dd]=d.split("-").map(Number);const day=`${y}-${String(m).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;
-    const r=await this.client.rpc("kid_add_usage",{p_token:tk,p_day:day,p_game:g,p_sec:delta});
-    if(r.error){if(/bad token/.test(r.error.message||""))this.dropTok(i);break}
-    su[d+"|"+g]=v;sent["u"+i]=su;this.write(this.sentKey,sent)}}
-  finally{this._sending["u"+i]=0}},
  _kt:{},
  kidPush(game,S){if(!this.client)return;S.kids.forEach((k,i)=>{const tk=this.tok(i);if(!tk||!k)return;
   clearTimeout(this._kt[game+i]);this._kt[game+i]=setTimeout(()=>this.client.rpc("kid_save",{p_token:tk,p_game:game,p_data:k}).then(()=>{}),800)})},
@@ -107,7 +91,7 @@ window.FAM={
     const mine=S?.kids?.[i];
     if(srv&&(!mine||score[g](srv)>score[g](mine))){if(S&&S.kids){S.kids[i]={...srv,name:mine?.name||srv.name,age:mine?.age||srv.age};this.write(key,S)}else{this._seed[g]=srv;this._seedKid=i}}
     else if(mine&&(!srv||score[g](mine)>score[g](srv)))await this.client.rpc("kid_save",{p_token:tk,p_game:g,p_data:mine})}}catch(e){}
-  this.sendLogs(i);this.sendUsage(i)},
+  this.sendLogs(i)},
  /* rounds in progress on any device (the games keep them in each child's saved game) */
  liveKey:"kc-live-v1",
  keepLive(map){const L={};for(const [k,v] of Object.entries(map))if(/^(math|de):\d$/.test(k)&&v?.live)L[k]=v.live;this.write(this.liveKey,L)},
@@ -120,7 +104,6 @@ window.FAM={
   const map=r.data.kv||{};this.keepLive(map);if(map.family)this.write(this.key,map.family);if(map.pin?.h)try{localStorage.setItem(this.pinKey,map.pin.h)}catch(e){}
   const mine={};this.logs().forEach(l=>{if(!l.attempt_key&&l.items)mine[l.t+"|"+l.kid]=l.items});
   this.write(this.logKey,(r.data.logs||[]).map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}));
-  const u={};(r.data.usage||[]).forEach(x=>{const [y,m,d]=x.day.split("-").map(Number);u[`${y}-${m}-${d}|${x.kid}|${x.game}`]=x.sec});this.write(this.usageKey,u);
   for(const [g,key] of [["math","dino-math-v1"],["de","pop-star-deutsch-v1"]]){const S=this.read(key);if(!S?.kids)continue;[0,1,2,3].forEach(i=>{if(map[`${g}:${i}`])S.kids[i]=map[`${g}:${i}`]});this.write(key,S)}
   return true},
 
@@ -208,11 +191,9 @@ window.FAM={
   const logs=(await sb.from("activity_log").select("id,t,kid,game,act,lang,ok,ko,n,sec,stars,attempt_key,attempt_done").eq("user_id",this.owner).gte("t",since).order("t").limit(5000)).data;
   if(logs){const mine={};this.logs().forEach(l=>{if(!l.attempt_key&&l.items)mine[l.t+"|"+l.kid]=l.items});
    this.write(this.logKey,logs.map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}))}
-  const use=(await sb.from("usage").select("day,kid,game,sec").eq("user_id",this.owner).gte("day",since.slice(0,10))).data;
-  if(use){const u={};use.forEach(r=>{const [y,m,d]=r.day.split("-").map(Number);u[`${y}-${m}-${d}|${r.kid}|${r.game}`]=r.sec});this.write(this.usageKey,u)}
  },
  async signOut(){try{await this.sb?.auth.signOut()}catch(e){}
-  [this.key,this.logKey,this.usageKey,this.pinKey,this.meKey,"kc-attempt-journal-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  [this.key,this.logKey,"kids-usage-v1",this.pinKey,this.meKey,"kc-attempt-journal-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   try{sessionStorage.clear()}catch(e){}location.href="index.html"},
  /* Parents page: connect this device to the family account (online sync) */
  async connect(){if(!this.client)return;if(await this.loginUI({cancel:true}))location.reload()},
