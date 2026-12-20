@@ -164,7 +164,7 @@
       } catch (error) { setText(error.message); }
       finally { familySignIn.disabled = false; }
     };
-    const copy = $("worksheet-copy"), copyStatus = $("worksheet-copy-status");
+    const copy = $("worksheet-copy"), copyStatus = $("worksheet-copy-status"), sendJack = $("worksheet-send-jack");
     function clearCropOutput() {
       $("worksheet-cropped-link").hidden = true;
       $("worksheet-crop-preview").hidden = true;
@@ -172,6 +172,7 @@
       if (cropURL) URL.revokeObjectURL(cropURL);
       cropURL = cropCanvas = null;
       copy.hidden = true;
+      sendJack.hidden = true;
       copyStatus.textContent = "";
     }
     const cropIDs = ["worksheet-left","worksheet-top","worksheet-right","worksheet-bottom"];
@@ -365,7 +366,9 @@
         $("worksheet-crop-preview").src = cropURL;$("worksheet-crop-preview").hidden = false;
         cropCanvas = canvas;
         copy.hidden = !(navigator.clipboard?.write && typeof ClipboardItem === "function");
-        copyStatus.textContent = "Preview ready. Check what’s included before copying or downloading.";
+        sendJack.disabled = false;
+        sendJack.hidden = false;
+        copyStatus.textContent = "Check the preview before sending. Only this cropped copy is sent to Jack.";
         setText("Cropped preview ready.");
       } catch (e) { if (op === operation) setText(e.message); }
     }
@@ -379,6 +382,31 @@
         if (op === operation && revision === cropRevision) copyStatus.textContent = "Copied. Paste it where you want to share it.";
       } catch {
         if (op === operation && revision === cropRevision) copyStatus.textContent = "Couldn’t copy in this browser. Use Download cropped photo instead.";
+      }
+    };
+    sendJack.onclick = async () => {
+      if (!cropCanvas || !signed || !selected || sendJack.disabled) return;
+      const op = operation, rev = cropRevision, id = selected, jwt = signed, canvas = cropCanvas;
+      sendJack.disabled = true;
+      copyStatus.textContent = "Sending the cropped copy…";
+      try {
+        let crop;
+        for (const quality of [.90,.76,.60,.46,.32,.20]) {
+          crop = await jpeg(canvas,quality);
+          if (crop.size <= 512*1024) break;
+        }
+        if (!crop || crop.size > 512*1024) throw Error("Select a smaller area to send to Jack.");
+        if (op !== operation || rev !== cropRevision) return;
+        const response = await api("send-to-jack",{method:"POST",id,jwt,file:crop});
+        if (op === operation && rev === cropRevision) {
+          copyStatus.textContent = response.alreadyQueued ? "This photo is already in Jack’s queue." :
+            "Sent to Jack. Look for the exercises in your private ChatGPT chat.";
+        }
+      } catch (error) {
+        if (op === operation && rev === cropRevision) {
+          copyStatus.textContent = error.message;
+          sendJack.disabled = false;
+        }
       }
     };
     $("worksheet-delete").onclick = async () => {

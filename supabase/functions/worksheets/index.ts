@@ -42,6 +42,11 @@ Deno.serve(worksheetHandler({
     return ok(await supabase.from("worksheet_uploads").select("id,kid,created_at,bytes")
       .eq("owner",owner).eq("state","ready").order("created_at",{ascending:false}).limit(100));
   },
+  async queueForJack(owner: string, id: string, crop: Uint8Array) {
+    const hex = Array.from(crop, n => n.toString(16).padStart(2,"0")).join("");
+    return ok(await supabase.rpc("kc_queue_crop_for_jack",
+      {p_owner:owner,p_source:id,p_crop:"\\x"+hex}));
+  },
   async unreviewed(owner: string) {
     const {count,error} = await supabase.from("worksheet_uploads").select("id",{count:"exact",head:true})
       .eq("owner",owner).eq("state","ready").is("reviewed_at",null);

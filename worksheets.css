@@ -36,3 +36,5 @@
 .worksheet-box .crop-manual{margin:8px 0}
 .worksheet-box .crop-manual summary{cursor:pointer}
 .worksheet-box .crop-manual .crop-fields{margin-top:8px;align-items:end}
+
+.worksheet-box #worksheet-send-jack{background:#6842a1;color:white}

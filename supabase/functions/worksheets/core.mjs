@@ -124,11 +124,21 @@ export function worksheetHandler(db, {origin, now = Date.now, makeId = () => cry
       const id = query.get("id") ?? "";
       const download = req.method === "GET" && action === "view";
       const deletion = req.method === "DELETE" && action === "delete";
+      const sendToJack = req.method === "POST" && action === "send-to-jack";
       const reviewed = req.method === "POST" && action === "reviewed";
-      if (!(download || deletion || reviewed) || !uuid.test(id)) throw new Rejected(404, "not_found");
+      if (!(download || deletion || reviewed || sendToJack) || !uuid.test(id)) throw new Rejected(404, "not_found");
       const row = await db.find(owner, id);
       if (!row) throw new Rejected(404, "not_found");
       const path = owner + "/" + id + ".jpg";
+      if (sendToJack) {
+        const crop = await jpeg(req);
+        if (crop.length > 512*1024) throw new Rejected(413, "too_large");
+        const queued = await db.queueForJack(owner, id, crop);
+        if (queued === "upload_limit") throw new Rejected(429, queued);
+        if (queued === "not_found") throw new Rejected(404, queued);
+        if (!(queued === "queued" || queued === "already_queued")) throw new Error("unexpected_queue_result");
+        return result(202, {queued: true, alreadyQueued: queued === "already_queued"});
+      }
       if (reviewed) {
         await db.markReviewed(owner, id);
         return result(200, {ok: true});
