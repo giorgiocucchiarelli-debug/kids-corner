@@ -156,7 +156,7 @@ td.num,th.num{text-align:right}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ACT={math:"Dino Math",mj:"Michael Jackson",cook:"Cooking",dino:"Dinosaurs",soccer:"Football stars",balloon:"Balloons",count:"Counting",memory:"Memory",animals:"Pictures",trace:"Writing",spell:"Build words",first:"First letter",mix:"Mix"};
+const ACT={"little-colors":"Colors","little-shapes":"Shapes","little-size":"Big and small","little-more":"Which has more?","little-same":"Find the same","little-numbers":"Numbers 1 to 5","little-mix":"Little mix",math:"Dino Math",mj:"Michael Jackson",cook:"Cooking",dino:"Dinosaurs",soccer:"Football stars",balloon:"Balloons",count:"Counting",memory:"Memory",animals:"Pictures",trace:"Writing",spell:"Build words",first:"First letter",mix:"Mix"};
 const GAME={math:"Dino Math",de:"Pop Star Deutsch"};
 const PK="parent-pin-v1";
 async function hash(p){const s="kids-corner:"+p;try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return "x"+h}}

@@ -79,6 +79,16 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 .answers button.right{background:var(--good);box-shadow:0 6px 0 #2a8a5f}
 .answers button.wrong{background:var(--bad);box-shadow:0 6px 0 #a82c30;animation:shake .35s}
 .answers button:disabled{opacity:.45}
+/* picture answers for the little ones */
+.answers button.pic{background:#fff;box-shadow:0 6px 0 #0002;min-height:clamp(120px,30vw,200px);padding:10px;display:grid;place-items:center;border:5px solid transparent}
+.answers button.pic svg{width:100%;max-width:190px;height:auto;max-height:180px}
+.answers button.pic .sm{width:55%}
+.answers button.pic.num{font-size:clamp(64px,18vw,110px);color:#1d1a14;line-height:1}
+.answers button.pic.right{background:#dff5e8;border-color:var(--good);box-shadow:0 6px 0 #2a8a5f}
+.answers button.pic.wrong{background:#fde2e2;border-color:var(--bad);box-shadow:0 6px 0 #a82c30}
+.nest{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
+.nest svg{width:clamp(30px,8vw,46px)!important;height:auto}
+.target{display:flex;justify-content:center}.target svg{width:min(46vw,200px);height:auto;background:#fff;border-radius:20px;padding:6px;box-shadow:0 5px 0 #0002}
 .answers button.right:disabled{opacity:1}
 .mascot{display:block;margin:auto;width:min(50vw,200px);height:auto;pointer-events:none}
 .cheer{text-align:center;font-size:26px;font-weight:800;min-height:36px;color:var(--good)}
@@ -294,7 +304,37 @@ function extraQ(age,forced){const nm=pick(NAMES);
  if(t=="eq2"){const x=rnd(3,12),a=rnd(2,6),b=rnd(1,x-1);return {prompt:W("Find x","Finde x")+" …",expr:`${a}(x − ${b}) = ${a*(x-b)}`,ans:x,opts:4}}
  if(t=="discount"){const pr=pick([40,60,80,120,200]),pc=pick([10,25,50]);return {prompt:W(`A football costs ${pr} €. In the sale it is ${pc}% cheaper. What does it cost now (in €)?`,`Ein Fußball kostet ${pr} €. Im Angebot ist er ${pc}% billiger. Was kostet er jetzt (in €)?`),ans:pr-pr*pc/100,opts:4}}
  const m=rnd(3,8)*100,g=rnd(2,5)*50;return {prompt:W(`For a cake you need ${m} g of flour. You already have ${g} g. How many grams are missing?`,`Für einen Kuchen braucht man ${m} g Mehl. Du hast schon ${g} g. Wie viele Gramm fehlen?`),ans:m-g,opts:4}}
+/* games for the little ones (age 3-4): no reading, everything is a picture and is spoken */
+const COLORS=[["#e5302b","red","rote"],["#2b6fe5","blue","blaue"],["#ffd21f","yellow","gelbe"],["#2fae4e","green","grüne"],["#ff8a1f","orange","orange"],["#9b4fd6","purple","lila"],["#ff7eb6","pink","rosa"]];
+const SHAPES=[["circle","Kreis","den",'<circle cx="50" cy="50" r="42"/>'],["square","Quadrat","das",'<rect x="10" y="10" width="80" height="80" rx="6"/>'],["triangle","Dreieck","das",'<path d="M50 6 L94 90 H6Z"/>'],["star","Stern","den",'<path d="M50 4 L62 37 L97 38 L69 59 L79 94 L50 73 L21 94 L31 59 L3 38 L38 37Z"/>'],["heart","Herz","das",'<path d="M50 90 C10 60 2 40 12 22 C22 6 42 8 50 26 C58 8 78 6 88 22 C98 40 90 60 50 90Z"/>']];
+const shapeSvg=(sh,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${c}" stroke="#0003" stroke-width="3">${sh[3]}</g></svg>`;
+const NUMW={en:["one","two","three","four","five"],de:["eins","zwei","drei","vier","fünf"]};
+function littleQ(code){
+ const de=S.lang=="de";
+ if(code=="count"){const tr=T[S.lang],n=rnd(1,5);return {prompt:tr.count,pics:Array(n).fill(egg()).join(""),ans:n,count:1,opts:3,say:tr.count}}
+ if(code=="size"){const d=pick(DINOS),big=Math.random()<.5,first=rnd(0,1);
+  const p=W(big?"Tap the BIG dinosaur!":"Tap the small dinosaur!",big?"Tippe auf den GROSSEN Dino!":"Tippe auf den kleinen Dino!");
+  const pic=[0,1].map(i=>(i===first)?dino(d):dino(d,{cls:"sm"})),bigIdx=first;
+  return {prompt:p,say:p,list:[0,1],pic,ans:big?bigIdx:1-bigIdx,names:[0,1].map(i=>W(i===bigIdx?"big":"small",i===bigIdx?"groß":"klein"))}}
+ if(code=="colors"){const cs=shuffle(COLORS.slice(0,rnd(0,2)?4:7)).slice(0,3),a=rnd(0,2);
+  const p=de?`Tippe auf das ${cs[a][2]} Ei!`:`Tap the ${cs[a][1]} egg!`;
+  return {prompt:p,say:p,list:[0,1,2],pic:cs.map(c=>egg(c[0]).replace('width="40" height="50"','')),ans:a,names:cs.map(c=>de?c[2].replace(/e$/,""):c[1])}}
+ if(code=="shapes"){const ss=shuffle(SHAPES.slice()).slice(0,3),a=rnd(0,2),c=pick(COLORS)[0];
+  const p=de?`Tippe auf ${ss[a][2]} ${ss[a][1]}!`:`Tap the ${ss[a][0]}!`;
+  return {prompt:p,say:p,list:[0,1,2],pic:ss.map(x=>shapeSvg(x,c)),ans:a,names:ss.map(x=>de?x[1]:x[0])}}
+ if(code=="more"){let n=rnd(1,5),m=rnd(1,5);while(Math.abs(n-m)<2){n=rnd(1,6);m=rnd(1,6)}
+  const p=W("Which nest has MORE eggs?","Welches Nest hat MEHR Eier?");
+  return {prompt:p,say:p,list:[0,1],pic:[n,m].map(k=>`<div class="nest">${Array(k).fill(egg()).join("")}</div>`),ans:n>m?0:1,names:[String(n),String(m)]}}
+ if(code=="same"){const ds=shuffle(DINOS.slice()).slice(0,3),a=rnd(0,2);
+  const p=W("Find the same dinosaur!","Finde den gleichen Dino!");
+  return {prompt:p,say:p,target:dino(ds[a]),list:[0,1,2],pic:ds.map(d=>dino(d)),ans:a,names:ds.map(d=>d[S.lang][0])}}
+ if(code=="numbers"){const ns=shuffle([1,2,3,4,5]).slice(0,3),a=rnd(0,2),w=NUMW[S.lang][ns[a]-1];
+  const p=W(`Tap the number ${w}!`,`Tippe auf die Zahl ${w}!`);
+  return {prompt:p,say:p,list:[0,1,2],pic:ns.map(String),num:1,ans:a,names:ns.map(String),pics:Array(ns[a]).fill(egg()).join("")}}
+ return littleQ("count");
+}
 function makeQ(age,mode){
+ if(age<=4&&mode?.little)return littleQ(pick(mode.little));
  const forced=mode?.extra?.length?pick(mode.extra):null;
  if(forced||(!mode?.basic&&age>4&&Math.random()<.5)){const q=extraQ(age,forced);q.say=q.expr?`${q.prompt.replace(" …","")}: ${spoken(q.raw?q.expr.replace("?","…"):q.expr)}`:q.prompt;return q}
  const L=S.lang, tr=T[L];
@@ -353,7 +393,8 @@ function liveM(){if(!kid||!round)return;
 function mathCatalog(age){
  const a=(id,icon,en,de,kind,codes)=>({id,icon,title:W(en,de),...(kind?{[kind]:codes}:{} )});
  const b=(id,icon,en,de,...codes)=>a(id,icon,en,de,"basic",codes),x=(id,icon,en,de,...codes)=>a(id,icon,en,de,"extra",codes);
- if(age<=4)return [b("math","🥚","Count the eggs","Eier zählen","count")];
+ if(age<=4){const l=(id,icon,en,de,...codes)=>a(id,icon,en,de,"little",codes);
+  return [b("math","🥚","Count the eggs","Eier zählen","count"),l("little-colors","🎨","Colors","Farben","colors"),l("little-shapes","🔺","Shapes","Formen","shapes"),l("little-size","🦖","Big and small","Groß und klein","size"),l("little-more","🪺","Which has more?","Wo sind mehr?","more"),l("little-same","🔍","Find the same","Finde das Gleiche","same"),l("little-numbers","🔢","Numbers 1 to 5","Zahlen 1 bis 5","numbers"),l("little-mix","🎲","Mix","Mix","count","colors","shapes","size","more","same","numbers")]}
  const mixed=a("math","🎲","Mixed practice","Gemischte Aufgaben");
  if(age<=7)return [mixed,b("addition","➕","Addition","Addition","add"),b("subtraction","➖","Subtraction","Subtraktion","sub"),x("numbers","🔢","Numbers and patterns","Zahlen und Muster","next","before","missing","double","tens","bigger"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
  if(age<=10)return [mixed,b("addition","➕","Addition","Addition","add2"),b("subtraction","➖","Subtraction","Subtraktion","sub2"),b("multiplication","✖️","Multiplication","Multiplikation","mul"),b("division","➗","Division","Division","div"),x("missing-factor","❓","Missing factor","Fehlender Faktor","missmul"),x("place-value","🔢","Place value and rounding","Stellenwerte und Runden","round","digit"),x("halves","◐","Halves","Halbieren","half"),x("geometry","📐","Perimeter","Umfang","perim"),x("remainders","🍬","Remainders","Division mit Rest","rem"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
@@ -380,26 +421,27 @@ function nextQ(){
  const q=makeQ(kid.age,round.mode);q.list=options(q);round.q=q;round.tries=0;bar();
  const d=DINOS.find(x=>x.id==kid.avatar);
  $("stage").innerHTML=`<div class="qtop"><div class="prompt">${esc(q.prompt)}</div><button class="speak" id="spk" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d1a14"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#1d1a14" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
-  ${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr">${esc(q.expr)}${q.raw?"":q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
-  ${dino(d,{cls:"mascot"})}
+  ${q.target?`<div class="target">${q.target}</div>`:""}${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr">${esc(q.expr)}${q.raw?"":q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
+  ${q.pic?"":dino(d,{cls:"mascot"})}
   <div class="cheer" id="cheer"></div>
-  <div class="answers ${q.opts==3?"three":""}">${q.list.map(v=>`<button data-a="${v}">${v}</button>`).join("")}</div>`;
+  <div class="answers ${q.list.length==3?"three":""}">${q.list.map(v=>q.pic?`<button class="pic${q.num?" num":""}" data-a="${v}" aria-label="${esc(q.names[v])}">${q.pic[v]}</button>`:`<button data-a="${v}">${v}</button>`).join("")}</div>`;
  say(q.say);
 }
-const qText=q=>q.expr?(q.raw?q.expr:q.expr.includes("=")?q.expr+"  →  x = ?":q.expr+" = ?"):q.count?`${q.prompt} (${q.ans})`:q.prompt;
+const ansText=(q,v)=>q.names?q.names[v]:String(v);
+const qText=q=>q.pic?q.prompt:q.expr?(q.raw?q.expr:q.expr.includes("=")?q.expr+"  →  x = ?":q.expr+" = ?"):q.count?`${q.prompt} (${q.ans})`:q.prompt;
 function answer(btn){
  const q=round.q,v=+btn.dataset.a;
  if(v===q.ans){
   btn.classList.add("right");document.querySelectorAll(".answers button").forEach(b=>b.disabled=true);
-  if(round.tries==0){round.score++;round.res[round.n]=1;round.items.push({q:qText(q),a:String(q.ans),ok:1});liveM()}
+  if(round.tries==0){round.score++;round.res[round.n]=1;round.items.push({q:qText(q),a:ansText(q,q.ans),ok:1});liveM()}
   const g=pick(t("great"));$("cheer").className="cheer";$("cheer").textContent=g;beep(true);say(g);
   document.querySelector(".mascot")?.classList.add("hop");bar();
   round.n++;nextMath(1100);
  } else {
-  if(round.tries==0){round.wrong++;round.res[round.n]=0;round.items.push({q:qText(q),a:String(q.ans),g:String(v),ok:0});liveM();bar()}
+  if(round.tries==0){round.wrong++;round.res[round.n]=0;round.items.push({q:qText(q),a:ansText(q,q.ans),g:ansText(q,v),ok:0});liveM();bar()}
   round.tries++;btn.classList.add("wrong");btn.disabled=true;beep(false);
   $("cheer").className="cheer no";
-  if(round.tries>=2){$("cheer").textContent=`${t("answer")} ${q.ans}`;say(`${t("answer")} ${q.ans}`);document.querySelectorAll(".answers button").forEach(b=>{b.disabled=true;if(+b.dataset.a===q.ans)b.classList.add("right")});round.n++;nextMath(2000)}
+  if(round.tries>=2){const at=q.pic?W("Here it is!","Hier ist es!"):`${t("answer")} ${q.ans}`;$("cheer").textContent=at;say(at);document.querySelectorAll(".answers button").forEach(b=>{b.disabled=true;if(+b.dataset.a===q.ans)b.classList.add("right")});round.n++;nextMath(2000)}
   else $("cheer").textContent=t("again");
  }
 }
