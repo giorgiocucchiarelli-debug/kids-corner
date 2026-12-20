@@ -333,7 +333,7 @@ let S;
 const t=k=>UI[S.lang][k];
 const fresh=()=>{let base=null;try{base=JSON.parse(localStorage.getItem("dino-math-v1"))}catch(e){}
  const kids=(base&&base.kids||[12,9,6,3].map((age,i)=>({name:"Player "+(i+1),age}))).map(k=>({name:k.name,age:k.age,moves:["moonwalk"],best:0,rounds:0}));
- return {lang:base&&base.lang||"en",kids}};
+ return {lang:"de",kids}};
 const load=d=>{try{S=d&&d.kids?d:JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kids)S=fresh();window.FAM?.apply(S.kids)};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.FAM?.pushState("de",S)};
 const AVC=window.FAM?.colors||["#e0312b","#3b82f6","#2fae74","#f59e0b"];
@@ -508,7 +508,7 @@ function buildRound(age){
 /* ---------- screens ---------- */
 let kid=null,R=null;
 function show(id){["s-kids","s-play","s-moves"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("back").classList.toggle("hidden",id=="s-kids");scrollTo(0,0)}
-function texts(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("l-en").setAttribute("aria-pressed",S.lang=="en");$("l-de").setAttribute("aria-pressed",S.lang=="de")}
+function texts(){document.documentElement.lang=S.lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("l-en").setAttribute("aria-pressed",S.lang=="en");$("l-de").setAttribute("aria-pressed",S.lang=="de")}
 function renderKids(editing=-1){
  $("hero").innerHTML=`${star("m-moonwalk")}<p class="sub" style="margin:0">${t("hello")}</p>`;
  $("kids").innerHTML=S.kids.map((k,i)=>{if(window.FAM&&!FAM.allowed(i))return "";
@@ -709,7 +709,7 @@ document.addEventListener("click",e=>{
  if(d.watch){dance(b.querySelector(".dancer"),d.watch);return}
 });
 
-const boot=dd=>{load(dd);texts();renderKids()};
+const boot=dd=>{load(dd);S.lang="de";texts();renderKids()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 (window.FAM?FAM.ready():Promise.resolve()).then(()=>h?.ready?h.ready(boot):boot(h?.data));
 }
