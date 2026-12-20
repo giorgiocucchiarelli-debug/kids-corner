@@ -44,6 +44,7 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
 .scores{background:#e98a15}.parents{background:#5b5466}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="worksheets.css">
 </head>
 <body>
 <main>
@@ -67,9 +68,22 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
     <a class="tile de" href="deutsch.html">
       <svg viewBox="0 0 100 170" aria-hidden="true" style="width:34%"><path d="M30 56 Q50 48 70 56 L74 104 H26Z" fill="#e0312b"/><rect x="36" y="100" width="12" height="50" rx="5" fill="#0b0b10"/><rect x="52" y="100" width="12" height="50" rx="5" fill="#0b0b10"/><ellipse cx="50" cy="34" rx="13" ry="14" fill="#e8b98a"/><path d="M70 60 Q86 46 88 28" stroke="#e0312b" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="88" cy="23" r="7" fill="#fff"/><rect x="30" y="22" width="40" height="5" rx="2.5" fill="#0b0b10"/><path d="M37 23 Q37 6 50 6 Q63 6 63 23Z" fill="#0b0b10"/><rect x="37" y="17" width="26" height="4" fill="#fff"/></svg>
       <b>Pop Star Deutsch</b><small>German, English and stories</small></a>
+
+    <button type="button" class="tile worksheet-tile small" id="worksheet-entry" hidden>📷 <b>Foto vom Arbeitsblatt</b><small>Worksheet photo</small></button>
     <a class="tile scores small" href="scores.html"><b>My scores</b><small>Meine Punkte</small></a>
     <a class="tile parents small" id="ptile" href="parent.html"><b>Parents 🔒</b><small>PIN required</small></a>
   </div>
+  <section id="worksheet-submit" class="worksheet-box" hidden aria-labelledby="worksheet-title">
+    <h2 id="worksheet-title">Foto vom Arbeitsblatt</h2>
+    <p>Fotografiere nur die Übung, ohne Namen oder Noten. / Take a photo of just the exercise, without names or marks.</p>
+    <div class="work-actions">
+      <label>📷 Foto machen / Take photo <input id="worksheet-camera" type="file" accept="image/*" capture="environment"></label>
+      <label>🖼 Foto auswählen / Choose photo <input id="worksheet-file" type="file" accept="image/*"></label>
+    </div>
+    <img id="worksheet-preview" alt="Vorschau / Photo preview" hidden>
+    <div class="work-actions"><button id="worksheet-send" type="button" disabled>An Eltern senden / Send to parents</button></div>
+    <p id="worksheet-upload-status" role="status" aria-live="polite"></p>
+  </section>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -113,5 +127,6 @@ addEventListener("pageshow",()=>{if(FAM._ready)FAM._ready.then(draw)});
 FAM.ready().then(draw);
 }
 </script>
+<script src="worksheets.js"></script>
 </body>
 </html>

@@ -1,0 +1,309 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const MAX = 2 * 1024 * 1024;
+  const D = window.FAM;
+  const config = window.KC_CONFIG;
+  if (config?.worksheetUploads !== true) return;
+  const factorName = "Kids’ Corner worksheets";
+  const message = {
+    sign_in: "Bitte melde dich noch einmal an. / Please sign in again.",
+    child_pin_required: "Ein Elternteil muss zuerst deine PIN einrichten. / Ask a parent to set your PIN.",
+    family_required: "Use the Kids’ Corner family account.",
+    parent_sign_in: "Sign in with the family account first.",
+    parent_mfa: "Verify your authenticator code to open the inbox.",
+    upload_limit: "Too many photos. Ask a parent to clear the inbox or try again later.",
+    invalid_image: "Please try another picture.", too_large: "The image is too large.",
+    upload_failed: "The upload could not be confirmed. Check the Parents inbox before retrying.",
+    service_unavailable: "Worksheet service is unavailable. Try again later.",
+    not_found: "This worksheet is no longer available.",
+  };
+  async function api(action, {method = "GET", file, kid, id, childToken, jwt} = {}) {
+    if (!config?.url || !config?.key) throw Error(message.service_unavailable);
+    const endpoint = new URL(config.url + "/functions/v1/worksheets");
+    endpoint.searchParams.set("action", action);
+    if (kid !== undefined) endpoint.searchParams.set("kid", kid);
+    if (id) endpoint.searchParams.set("id", id);
+    const headers = {apikey:config.key};
+    if (childToken) headers["X-KC-Child-Token"] = childToken;
+    if (jwt) headers.Authorization = "Bearer " + jwt;
+    if (file) headers["Content-Type"] = "image/jpeg";
+    const res = await fetch(endpoint,{method,headers,body:file,cache:"no-store",credentials:"omit"});
+    if (!res.ok) {
+      const failure = await res.json().catch(() => ({}));
+      const error = Error(message[failure.error] || message.service_unavailable);
+      error.status = res.status;
+      throw error;
+    }
+    return action === "view" ? res.blob() : res.json();
+  }
+  const jpeg = (canvas, quality) => new Promise((ok, fail) =>
+    canvas.toBlob((blob) => blob ? ok(blob) : fail(Error("Could not read this photo.")), "image/jpeg", quality));
+  async function optimized(file) {
+    if (!file.type.startsWith("image/") || file.size > 30 * 1024 * 1024) {
+      throw Error("Choose a photo under 30 MB.");
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (!img.naturalWidth || !img.naturalHeight) throw Error("Could not read this photo.");
+      const scale = Math.min(1, 1900 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext("2d", {alpha:false});
+      ctx.fillStyle = "#fff";ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.88, 0.72, 0.52]) {
+        const file = await jpeg(canvas,quality);
+        if (file.size <= MAX) return file;
+      }
+      throw Error("The photo is too large. Try a closer photo of the exercise.");
+    } finally { URL.revokeObjectURL(url); }
+  }
+  if ($("worksheet-entry")) {
+    D?.ready().then(() => { $("worksheet-entry").hidden = !!D.guest; });
+    const panel = $("worksheet-submit"), image = $("worksheet-preview"), btn = $("worksheet-send");
+    const status = $("worksheet-upload-status");
+    let photo, previewURL, activeKid, revision = 0, busy = false;
+    function clear() {
+      revision++;
+      photo = null;
+      if (previewURL) URL.revokeObjectURL(previewURL);
+      previewURL = null;
+      image.removeAttribute("src"); image.hidden = true; btn.disabled = true;
+    }
+    $("worksheet-entry").onclick = () => {
+      panel.hidden = !panel.hidden;
+      if (panel.hidden) clear();
+      else {status.textContent = ""; $("worksheet-camera").focus();}
+    };
+    $("switch")?.addEventListener("click", () => { clear(); panel.hidden = true; });
+    window.addEventListener("pageshow", (ev) => { if (ev.persisted) { clear(); panel.hidden = true; } });
+    for (const id of ["worksheet-camera","worksheet-file"]) {
+      $(id).onchange = async (e) => {
+        const file = e.currentTarget.files[0];e.currentTarget.value = "";
+        if (!file || busy) return;
+        clear();
+        const current = revision;
+        activeKid = D?.me();
+        status.textContent = "Foto wird vorbereitet … / Preparing photo…";
+        try {
+          const prepared = await optimized(file);
+          if (revision !== current) return;
+          photo = prepared;previewURL = URL.createObjectURL(photo);
+          image.src = previewURL;image.hidden = false;btn.disabled = false;
+          status.textContent = "";
+        } catch (error) {
+          if (revision === current) status.textContent = error.message;
+        }
+      };
+    }
+    btn.onclick = async () => {
+      if (!photo || busy || activeKid == null || activeKid !== D?.me() || D.guest) return;
+      busy = true; btn.disabled = true;
+      const started = revision;
+      status.textContent = "Wird gesendet … / Sending…";
+      try {
+        const childToken = D.tok(activeKid);
+        const jwt = childToken ? null : (await D.sb?.auth.getSession())?.data?.session?.access_token;
+        if (!childToken && !jwt) throw Error(message.sign_in);
+        if (started !== revision || D.me() !== activeKid) return;
+        await api("upload",{method:"POST",file:photo,kid:activeKid,childToken,jwt});
+        if (started === revision) {
+          clear();
+          status.textContent = "Für deine Eltern gespeichert. / Sent to your parents.";
+        }
+      } catch (error) {
+        if (started === revision) {
+          status.textContent = error.message;
+          btn.disabled = false;
+        }
+      } finally { busy = false; }
+    };
+  }
+
+  if ($("worksheet-inbox")) {
+    $("worksheet-inbox").hidden = false;
+    let factor, signed, openURL, cropURL, selected, timer, operation = 0, cropRevision = 0;
+    const status = $("worksheet-inbox-status"), img = $("worksheet-inbox-preview");
+    const setText = (s) => { status.textContent = s; };
+    const cropIDs = ["worksheet-left","worksheet-top","worksheet-right","worksheet-bottom"];
+    function cropValues() { return cropIDs.map((id) => Math.min(100,Math.max(0,Number($(id).value)))); }
+    function showCrop() {
+      cropRevision++;
+      const [l,t,r,b] = cropValues();
+      $("worksheet-crop-rect").style.inset = t+"% "+(100-r)+"% "+(100-b)+"% "+l+"%";
+      $("worksheet-crop-save").disabled = r <= l || b <= t;
+      $("worksheet-cropped-link").hidden = true;
+      $("worksheet-crop-preview").hidden = true;
+      $("worksheet-crop-preview").removeAttribute("src");
+      if (cropURL) URL.revokeObjectURL(cropURL);
+      cropURL = null;
+    }
+    function closePhoto() {
+      if (openURL) URL.revokeObjectURL(openURL);
+      if (cropURL) URL.revokeObjectURL(cropURL);
+      openURL = cropURL = selected = null;
+      img.removeAttribute("src");
+      $("worksheet-photo").hidden = true;
+      $("worksheet-cropped-link").removeAttribute("href");
+      $("worksheet-cropped-link").hidden = true;
+      $("worksheet-crop-preview").hidden = true;
+      $("worksheet-crop-preview").removeAttribute("src");
+    }
+    function closeInbox(announce = true) {
+      operation++;
+      signed = null;clearTimeout(timer);closePhoto();factor = null;
+      $("worksheet-rows").replaceChildren();
+      $("worksheet-mfa").hidden = true;
+      $("worksheet-mfa-qr").removeAttribute("src");$("worksheet-mfa-qr").hidden = true;
+      $("worksheet-mfa-code").value = "";
+      $("worksheet-inbox-open").disabled = false;
+      $("worksheet-inbox-close").hidden = true;
+      if (announce) setText("Inbox closed.");
+    }
+    const auth = () => {
+      if (!D?.sb || D.guest) throw Error(message.parent_sign_in);
+      return D.sb.auth;
+    };
+    $("worksheet-inbox-open").onclick = async () => {
+      closeInbox(false);
+      const op = operation;
+      $("worksheet-inbox-open").disabled = true;
+      $("worksheet-inbox-close").hidden = false;
+      try {
+        const me = auth();
+        const factors = await me.mfa.listFactors();
+        if (op !== operation) return;
+        if (factors.error) throw factors.error;
+        factor = factors.data.totp[0]?.id;
+        if (!factor) {
+          // Resume an incomplete enrollment rather than create unlimited factors.
+          for (const old of factors.data.all.filter(f => f.factor_type === "totp" && f.status === "unverified" && f.friendly_name === factorName)) {
+            const removal = await me.mfa.unenroll({factorId:old.id});
+            if (op !== operation) return;
+            if (removal.error) throw removal.error;
+          }
+          const enrollment = await me.mfa.enroll({factorType:"totp",friendlyName:factorName});
+          if (op !== operation) return;
+          if (enrollment.error) throw enrollment.error;
+          factor = enrollment.data.id;
+          $("worksheet-mfa-qr").src = enrollment.data.totp.qr_code;
+          $("worksheet-mfa-qr").hidden = false;
+          setText("On your own device, scan this QR code with your authenticator app, then enter its six-digit code.");
+        } else setText("Enter the six-digit code from your authenticator app.");
+        $("worksheet-mfa").hidden = false;
+        $("worksheet-mfa-code").focus();
+      } catch (e) {
+        if (op === operation) { closeInbox(false);setText(e.message); }
+      }
+    };
+    async function load() {
+      const op = operation;
+      const rows = await api("list",{jwt:signed});
+      if (op !== operation || !signed) return;
+      const initials = D.get().kids;
+      $("worksheet-rows").replaceChildren(...rows.map((row) => {
+        const li = document.createElement("li");
+        const time = document.createElement("span");
+        time.textContent = (initials[row.kid]?.name || "Child") + " · " + new Date(row.created_at).toLocaleString();
+        const open = document.createElement("button");
+        open.type = "button";open.textContent = "Review photo";
+        open.onclick = async () => {
+          const op = ++operation;
+          closePhoto();
+          setText("Opening photo…");
+          try {
+            const blob = await api("view",{id:row.id,jwt:signed});
+            if (op !== operation || !signed) return;
+            openURL = URL.createObjectURL(blob);img.src = openURL;selected = row.id;
+            cropIDs.forEach((id,i) => {$(id).value = i < 2 ? 0 : 100;});
+            $("worksheet-photo").hidden = false;showCrop();
+            setText("Crop to the exercise before sharing.");
+          } catch (e) { if (op === operation) setText(e.message); }
+        };
+        li.append(time,open);return li;
+      }));
+      setText(rows.length ? "Choose a photo to review." : "No worksheet photos yet.");
+    }
+    $("worksheet-mfa").onsubmit = async (event) => {
+      event.preventDefault();
+      const op = ++operation;
+      const verify = $("worksheet-mfa-verify");verify.disabled = true;
+      try {
+        if (!factor) return;
+        const code = $("worksheet-mfa-code").value.trim();
+        const result = await auth().mfa.challengeAndVerify({factorId:factor,code});
+        if (op !== operation) return;
+        if (result.error || !result.data.access_token) throw Error("That code could not be verified. Try again.");
+        signed = result.data.access_token;
+        $("worksheet-mfa").hidden = true;
+        $("worksheet-mfa-qr").removeAttribute("src");
+        $("worksheet-mfa-code").value = "";
+        timer = setTimeout(() => {closeInbox(false);setText("For privacy, the inbox locked. Open it again to continue.");}, 9*60000);
+        await load();
+      } catch (e) {
+        if (op === operation) {
+          if (signed) closeInbox(false);
+          setText(e.message);
+        }
+      } finally {verify.disabled = false;}
+    };
+    $("worksheet-inbox-close").onclick = () => closeInbox();
+    $("lock")?.addEventListener("click", () => closeInbox(false));
+    $("signout")?.addEventListener("click", () => closeInbox(false));
+    window.addEventListener("pagehide", () => closeInbox(false));
+    cropIDs.forEach(id => $(id).addEventListener("input",showCrop));
+    const box = $("worksheet-cropper");
+    let anchor;
+    function point(event) {
+      const r = img.getBoundingClientRect();
+      return [Math.round(Math.min(1,Math.max(0,(event.clientX-r.left)/r.width))*100),
+        Math.round(Math.min(1,Math.max(0,(event.clientY-r.top)/r.height))*100)];
+    }
+    box.onpointerdown = (e) => {
+      if (!img.naturalWidth || !e.isPrimary || e.button !== 0) return;
+      anchor = point(e);box.setPointerCapture(e.pointerId);
+    };
+    box.onpointermove = (e) => {
+      if (!anchor || !box.hasPointerCapture(e.pointerId)) return;
+      const [x,y] = point(e);
+      const next = [Math.min(x,anchor[0]),Math.min(y,anchor[1]),Math.max(x,anchor[0]),Math.max(y,anchor[1])];
+      cropIDs.forEach((id,i) => {$(id).value = next[i];});showCrop();
+    };
+    box.onlostpointercapture = () => { anchor = null; };
+    $("worksheet-crop-save").onclick = async () => {
+      if (!img.naturalWidth || !signed) return;
+      const op = operation;
+      const revision = cropRevision;
+      const [l,t,r,b] = cropValues();
+      const x = Math.floor(img.naturalWidth * l/100), y = Math.floor(img.naturalHeight * t/100);
+      const w = Math.floor(img.naturalWidth*r/100)-x, h = Math.floor(img.naturalHeight*b/100)-y;
+      if (w < 10 || h < 10) { setText("Select a larger area."); return; }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;canvas.height = h;canvas.getContext("2d").drawImage(img,x,y,w,h,0,0,w,h);
+      try {
+        const cropped = await jpeg(canvas,0.9);
+        if (op !== operation || revision !== cropRevision || !signed) return;
+        if (cropURL) URL.revokeObjectURL(cropURL);
+        cropURL = URL.createObjectURL(cropped);
+        const link = $("worksheet-cropped-link");
+        link.href = cropURL;link.hidden = false;
+        $("worksheet-crop-preview").src = cropURL;$("worksheet-crop-preview").hidden = false;
+        setText("Download the cropped copy. Check it before attaching it to your chat.");
+      } catch (e) { if (op === operation) setText(e.message); }
+    };
+    $("worksheet-delete").onclick = async () => {
+      if (!selected || !signed || !confirm("Delete this original worksheet photo from Kids’ Corner?")) return;
+      const op = ++operation;
+      try {
+        await api("delete",{method:"DELETE",id:selected,jwt:signed});
+        if (op !== operation) return;
+        closePhoto();await load();
+      } catch (e) { if (op === operation) setText(e.message); }
+    };
+  }
+})();

@@ -1,0 +1,30 @@
+.worksheet-tile{background:#543480}
+.worksheet-box{margin:20px 0;border-radius:20px;padding:18px;background:light-dark(#fff,#282433);color:light-dark(#241c35,#f8f4ff)}
+.worksheet-box[hidden],.worksheet-box [hidden]{display:none!important}
+.worksheet-box p{margin:.5em 0}
+.worksheet-box form{display:grid;gap:8px;max-width:440px}
+.worksheet-box button,.worksheet-box a[download],.worksheet-box label.pick-work{
+  display:inline-grid;place-items:center;font:inherit;font-weight:700;min-height:44px;padding:8px 14px;
+  border:1px solid currentColor;border-radius:12px;background:light-dark(#f7f0ff,#373046);
+  color:inherit;cursor:pointer;text-decoration:none
+}
+.worksheet-box button:disabled{opacity:.55;cursor:default}
+.worksheet-box button:focus-visible,.worksheet-box a:focus-visible,.worksheet-box input:focus-visible{
+  outline:3px solid #d49228;outline-offset:2px
+}
+.worksheet-box input{font:inherit;max-width:100%;padding:7px;border-radius:8px}
+.worksheet-box img{display:block;max-height:65vh;max-width:100%;width:auto;border-radius:7px}
+.worksheet-box ul{list-style:none;margin:10px 0;padding:0}
+.worksheet-box li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0}
+.worksheet-box .work-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.worksheet-box .cropper{position:relative;width:fit-content;max-width:100%;margin:8px 0;touch-action:none;cursor:crosshair}
+.worksheet-box .crop-rect{position:absolute;inset:0;pointer-events:none;outline:2px solid #fff;box-shadow:0 0 0 2px #342048 inset}
+.worksheet-box .crop-fields{display:flex;flex-wrap:wrap;gap:6px}
+.worksheet-box .crop-fields input{width:5em}
+.worksheet-box .crop-fields label{display:grid}
+.worksheet-box .worksheet-qr{background:white;max-width:180px}
+#worksheet-entry{border:0;border-radius:28px;color:white;font:inherit;text-align:left;padding:20px;cursor:pointer;display:grid;align-content:end;box-shadow:0 8px 0 #0003}
+#worksheet-entry b{font-size:clamp(23px,4vw,29px);line-height:1.12}
+#worksheet-entry:focus-visible{outline:4px solid #ffc94a;outline-offset:3px}
+#worksheet-entry[hidden]{display:none!important}
+#worksheet-submit .work-actions label{font-weight:700;display:grid;gap:5px}
