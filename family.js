@@ -90,8 +90,16 @@ window.FAM={
    for(const [g,key] of [["math","dino-math-v1"],["de","pop-star-deutsch-v1"]]){const S=this.read(key);const srv=r.data[g];
     const mine=S?.kids?.[i];
     if(srv&&(!mine||score[g](srv)>score[g](mine))){if(S&&S.kids){S.kids[i]={...srv,name:mine?.name||srv.name,age:mine?.age||srv.age};this.write(key,S)}else{this._seed[g]=srv;this._seedKid=i}}
-    else if(mine&&(!srv||score[g](mine)>score[g](srv)))await this.client.rpc("kid_save",{p_token:tk,p_game:g,p_data:mine})}}catch(e){}
+    else if(mine&&(!srv||score[g](mine)>score[g](srv)))await this.client.rpc("kid_save",{p_token:tk,p_game:g,p_data:mine})
+    if(g==="math"&&srv)await this.mergeReward(i,key,srv,tk)}}catch(e){}
   this.sendLogs(i)},
+ /* reward game (reward.html): tickets spent and eggs rescued only ever grow, so keep the larger of each */
+ async mergeReward(i,key,srv,tk){const S=this.read(key),k=S?.kids?.[i];if(!k)return;
+  const a=k.reward||{},b=srv.reward||{},m={...b,...a};let up=false,down=false;
+  for(const f of ["spent","best","eggs"]){const x=Number(a[f])||0,y=Number(b[f])||0;m[f]=Math.max(x,y);if(m[f]>x)down=true;if(m[f]>y)up=true}
+  if(!k.reward&&!srv.reward)return;
+  if(down){k.reward=m;this.write(key,S)}
+  if(up)await this.client.rpc("kid_save",{p_token:tk,p_game:"math",p_data:{...k,reward:m}})},
  /* rounds in progress on any device (the games keep them in each child's saved game) */
  liveKey:"kc-live-v1",
  keepLive(map){const L={};for(const [k,v] of Object.entries(map))if(/^(math|de):\d$/.test(k)&&v?.live)L[k]=v.live;this.write(this.liveKey,L)},
@@ -157,7 +165,7 @@ window.FAM={
    const onHome=/(^|\/)(index\.html)?$/.test(location.pathname);
    if(m!==null&&!ks.includes(m)&&!this.meLocal())this.clearMe();
    /* games are played only after the child signed in on the home page (so the scores reach the parents) */
-   if(this.me()===null&&!onHome&&/(math|deutsch|scores)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
+   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;
