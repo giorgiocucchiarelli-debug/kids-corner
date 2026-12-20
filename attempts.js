@@ -21,6 +21,30 @@
   // Keep score summaries locally; detailed answers need local storage only before sync.
   F?.write(key,all);
  }
+ const body=(a,s)=>({p_owner:s.owner,p_kid:a.kid,p_token:s.token,p_attempt:a.id,p_game:a.game,
+  p_act:a.act,p_lang:a.lang,p_started:a.started,p_ok:a.ok,p_ko:a.ko,p_n:a.n,p_sec:a.sec,p_done:a.done,p_stars:a.stars,p_items:a.items||[]});
+ let accessToken=null;
+ async function ready(){
+  await F?.ready();
+  flush();
+  if(F?.sb){const {data}=await F.sb.auth.getSession();accessToken=data.session?.access_token||null;
+   F.sb.auth.onAuthStateChange((_event,session)=>{accessToken=session?.access_token||null});}
+ }
+ function keepLastOnExit(){
+  const config=window.KC_CONFIG;
+  if(!config?.url||!config?.key||!F?.client)return;
+  const candidates=Object.values(records()).reverse().filter(a=>a.pending).sort((a,b)=>b.started-a.started);
+  for(const a of candidates){
+   const s=auth(a.kid);
+   if(!s||s.scope!==a.scope||(!s.owner&&!s.token)||(s.owner&&!accessToken))continue;
+   const data=JSON.stringify(body(a,s));
+   if(new TextEncoder().encode(data).length>50000)continue;
+   const headers={apikey:config.key,"Content-Type":"application/json"};
+   if(s.owner)headers.Authorization="Bearer "+accessToken;
+   void fetch(config.url.replace(/\/$/,"")+"/rest/v1/rpc/kc_save_attempt",{method:"POST",headers,body:data,keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{});
+   break;
+  }
+ }
  async function send(a){
   if(!a.pending)return;
   const s=auth(a.kid);
@@ -29,8 +53,7 @@
   if(inflight.has(req))return;
   inflight.add(req);
   try{
-   const r=await F.client.rpc("kc_save_attempt",{p_owner:s.owner,p_kid:a.kid,p_token:s.token,p_attempt:a.id,p_game:a.game,
-    p_act:a.act,p_lang:a.lang,p_started:a.started,p_ok:a.ok,p_ko:a.ko,p_n:a.n,p_sec:a.sec,p_done:a.done,p_stars:a.stars,p_items:a.items||[]});
+   const r=await F.client.rpc("kc_save_attempt",body(a,s));
    if(r.error)return;
    const all=records(),latest=all[a.id];
    if(latest&&latest.ok===a.ok&&latest.ko===a.ko&&latest.done===a.done){
@@ -101,5 +124,8 @@
  window.KCAttempts={start,record,catalog,flush,activityLabel};
  addEventListener("online",flush);
  addEventListener("pageshow",flush);
+ addEventListener("pagehide",keepLastOnExit);
+ // Start independently of the game so returning to the home page retries offline work.
+ void ready().catch(()=>{});
  setInterval(flush,15000);
 })();
