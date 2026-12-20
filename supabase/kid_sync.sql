@@ -90,6 +90,7 @@ begin
   if o is null then return null; end if;
   select data into fam from public.kv where user_id = o and key = 'family';
   return json_build_object('kid', k, 'name', fam->'kids'->k->>'name', 'age', (fam->'kids'->k->>'age')::int,
+    'reward_limit', fam->'rewardLimit',
     'math', (select data from public.kv where user_id = o and key = 'math:' || k),
     'de', (select data from public.kv where user_id = o and key = 'de:' || k));
 end $$;

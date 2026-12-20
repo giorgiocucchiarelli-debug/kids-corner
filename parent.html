@@ -139,6 +139,11 @@ td.num,th.num{text-align:right}
       <select id="tkid" aria-label="Child" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></select>
       <button class="btn main" id="tsave">Give access</button></div>
     <p class="note" id="tmsg"></p></div>
+    <h2>Reward game</h2>
+    <p class="note" style="margin-top:0">Dino Sky Rescue costs 1 ticket a flight. Children win a ticket for each ★ in Dino Math and each finished German round.</p>
+    <div class="row"><label for="rlimit" style="font-weight:700">Flights per day for each child</label>
+      <select id="rlimit" class="btn"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option><option value="0">No limit</option></select>
+      <button class="btn main" id="saverl">Save</button><span id="rlmsg" class="note"></span></div>
     <h2>PIN</h2>
     <div class="row"><button class="btn" id="newpin">Change PIN</button></div>
     <p class="note">Practice time comes from completed rounds and saved progress in unfinished rounds. New rounds pause the timer when the game is hidden, loses focus, or is idle for two minutes. Older round times are estimates. <span id="where"></span> The PIN keeps the children out of this page.</p>
@@ -146,7 +151,7 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797776200"></script>
+<script src="family.js?v=1797806475"></script>
 <script src="attempts.js?v=1797773240"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
@@ -208,7 +213,7 @@ const mins=s=>Math.round(s/60);
 const label=(g,a,l)=>KCAttempts.activityLabel(g,a,l,ACT);
 const complete=l=>l.attempt_done!==false;
 function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"Today":d==1?"Yesterday":d+" days ago"}
-function draw(){
+function draw(){{const v=FAM.get().rewardLimit,s=$("rlimit");if(s)s.value=String(v??5)}
  const f=FAM.get(),all=FAM.logs(),now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)).getTime();
  const L=all.filter(l=>l.t>=start);
  const days=[...Array(range)].map((_,j)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)+j)).reverse();
@@ -259,6 +264,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.id=="lock")return lock();
  if(b.id=="refresh")return liveUpdate(true);
  if(b.id=="signout")return FAM.signOut();
+ if(b.id=="saverl"){const f=FAM.get();f.rewardLimit=+$("rlimit").value;FAM.set(f);$("rlmsg").textContent="Saved.";setTimeout(()=>$("rlmsg").textContent="",2500);return}
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
  if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
  if(b.id=="savekids"){for(const i of [0,1,2,3]){const v=$("kp"+i)?.value.trim();if(v&&!/^[0-9]{4}$/.test(v)){$("kidmsg").textContent="A child's PIN must be exactly 4 digits.";return}}
