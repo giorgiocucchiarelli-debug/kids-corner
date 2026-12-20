@@ -168,7 +168,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
-<link rel="stylesheet" href="attempts.css?v=1797765960">
+<link rel="stylesheet" href="attempts.css?v=1797766767">
 </head>
 <body>
 <main>
@@ -201,8 +201,8 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=1797765960"></script>
-<script src="attempts.js?v=1797765960"></script>
+<script src="family.js?v=1797766767"></script>
+<script src="attempts.js?v=1797766767"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
@@ -618,14 +618,17 @@ function startRound(i){
  stopDe();kid=S.kids[i];window.FAM?.track(i,"de");deMenu=true;
  show("s-play");$("bar").innerHTML="";
  const lang=kid.age<=7?"de":kid.slang||"de",en=S.lang==="en";
- deActivities=deCatalog(kid.age,lang);
- const topics=TOPICS.filter(tp=>deActivities.some(a=>a.topic===tp.id));
+ const otherLang=lang==="de"?"en":"de";
+ const current=deCatalog(kid.age,lang);
+ const other=kid.age>7?deCatalog(kid.age,otherLang).filter(a=>a.topic!=="language").map(a=>({...a,historyOnly:true,trackLang:otherLang,playKey:otherLang+":"+a.id})):[];
+ deActivities=current.concat(other);
+ const topics=TOPICS.filter(tp=>current.some(a=>a.topic===tp.id));
  if(deActivities.some(a=>a.topic==="language"))topics.push({id:"language",de:"Sprachtraining",en:"Language practice"});
  const selected=topics.find(tp=>tp.id===deTopicsByKid.get(i))||topics[0];
  if(selected)deTopicsByKid.set(i,selected.id);
  const tab=tp=>{const look=chapterLook[tp.id],art=KCAttempts.art[look.art]||esc(look.icon);
   return `<button class="kc-chapter" type="button" data-de-topic="${tp.id}" data-palette="${look.palette}" aria-pressed="${selected.id===tp.id}"><span class="kc-chapter-graphic" aria-hidden="true">${art}</span><strong>${esc(tp[S.lang])}</strong><small data-topic-progress="${tp.id}"></small></button>`};
- const header=selected?`<div class="kc-de-header"><h2>${en?"Choose your topic":"Wähle dein Thema"}</h2><div class="slang" role="group" aria-label="${en?"Story language":"Sprache der Geschichten"}">${[["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-slang="${c}" aria-pressed="${lang===c}">${n}</button>`).join("")}</div></div><nav class="kc-chapters" aria-label="${en?"Topics":"Themen"}">${topics.filter(tp=>tp.id!=="language").map(tab).join("")}</nav>${topics.some(tp=>tp.id==="language")?`<button id="kc-de-language" class="kc-de-language" type="button" data-de-topic="language" aria-pressed="${selected.id==="language"}">${en?"🔤 Language practice":"🔤 Sprachtraining"}</button>`:""}`:"";
+ const header=selected?`<div class="kc-de-header"><h2>${en?"Choose your topic":"Wähle dein Thema"}</h2><div class="slang" role="group" aria-label="${en?"Story language":"Sprache der Geschichten"}"><span>${en?"Story language":"Sprache der Geschichten"}</span>${[["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-slang="${c}" aria-pressed="${lang===c}">${n}</button>`).join("")}</div></div><nav class="kc-chapters" aria-label="${en?"Topics":"Themen"}">${topics.filter(tp=>tp.id!=="language").map(tab).join("")}</nav>${topics.some(tp=>tp.id==="language")?`<button id="kc-de-language" class="kc-de-language" type="button" data-de-topic="language" aria-pressed="${selected.id==="language"}">${en?"🔤 Language practice":"🔤 Sprachtraining"}</button>`:""}`:"";
  $("stage").innerHTML=`<div class="kc-de-catalog">${header}${selected?`<h2 class="kc-selected-topic">${esc(selected[S.lang])}</h2>`:`<h2>${esc(t("game"))}</h2>`}<div class="kc-catalog" id="de-catalog"></div></div>`;
  const visible=selected?deActivities.filter(a=>a.topic===selected.id):deActivities;
  KCAttempts.flush();
@@ -633,15 +636,16 @@ function startRound(i){
   for(const tp of topics){
    const counter=document.querySelector(`[data-topic-progress="${tp.id}"]`);if(!counter)continue;
    const cards=deActivities.filter(a=>a.topic===tp.id&&a.historyTitle);
-   const played=cards.filter(a=>progress(rows,a,lang).last).length;
-   counter.textContent=played?`${played}/${cards.length} ${en?"stories played":"Geschichten gespielt"}`:`${cards.length} ${en?"stories":"Geschichten"}`;
+   const played=cards.filter(a=>progress(rows,a,a.trackLang||lang).last).length;
+   const total=cards.filter(a=>!a.historyOnly).length;
+   counter.textContent=played?`${total} ${en?"stories":"Geschichten"} · ✓ ${played} ${en?"played":"gespielt"}`:`${total} ${en?"stories":"Geschichten"}`;
   }
  }});
 }
 function begin(activity){
  if(!activity)return;
  deMenu=false;deWatching=false;
- const lang=kid.age<=7?"de":kid.slang||"de";
+ const lang=activity.trackLang||(kid.age<=7?"de":kid.slang||"de");
  R0={topic:activity.topic||activity.id,lang,act:activity.id};
  if(activity.id==="watch"){R=null;deWatching=true;watchAttempt=KCAttempts.start(S.kids.indexOf(kid),"de","watch",lang,0);return watchShow()}
  const age=kid.age;
@@ -791,7 +795,7 @@ document.addEventListener("click",e=>{
   deTopicsByKid.set(i,d.deTopic);startRound(i);
   document.querySelector(`[data-de-topic="${d.deTopic}"]`)?.focus();return;
  }
- if(d.activity&&deMenu)return begin(deActivities.find(a=>a.id===d.activity));
+ if(d.activity&&deMenu)return begin(deActivities.find(a=>(a.playKey||a.id)===d.activity));
  if(d.wctl){if(d.wctl=="pause")W.paused=!W.paused;else{W.paused=false;W.i=d.wctl=="next"?W.i+1:Math.max(0,W.i-1)}
   if(W.paused){wClear();window.stopTalk?.()}else wStep();wCtl();return}
  if(d.mv!==undefined){const i=+d.mv;return gate(i).then(ok=>ok&&movesScreen(i))}

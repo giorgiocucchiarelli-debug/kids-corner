@@ -100,8 +100,8 @@
   chef:illustration('<path d="M27 53l9-19a11 11 0 0 1-10-13c1-6 6-9 12-9 5-10 17-11 25-3 10-4 21 1 24 10 2 8-4 14-12 16l9 18z" fill="#fff7e4" stroke="#d9784f" stroke-width="3"/><path d="M34 54h44v10H34z" fill="#ec985d"/><path d="M44 34l-4 13m26-13 5 13" stroke="#ecc9a8" stroke-width="4"/>')
  };
  const words={
-  de:{new:"Neu",seen:"Schon gespielt",done:"Abgeschlossen",partial:"Nicht beendet",play:"Spielen",replay:"Nochmal spielen",right:"richtig",answered:"bearbeitet",seenVideo:"Angesehen",earlier:"Frühere gemischte Runde",played:"Gespielt",score:"Letzte Runde"},
-  en:{new:"New",seen:"Already played",done:"Completed",partial:"Unfinished",play:"Play",replay:"Play again",right:"correct",answered:"answered",seenVideo:"Watched",earlier:"Earlier mixed round",played:"Played",score:"Last round"}
+  de:{new:"Neu",seen:"Schon gespielt",done:"Abgeschlossen",partial:"Nicht beendet",play:"Spielen",replay:"Nochmal spielen",right:"richtig",answered:"bearbeitet",seenVideo:"Angesehen",earlier:"Frühere gemischte Runde",played:"Gespielt",score:"Letzte Runde",jump:"Zu schon gespielt"},
+  en:{new:"New",seen:"Already played",done:"Completed",partial:"Unfinished",play:"Play",replay:"Play again",right:"correct",answered:"answered",seenVideo:"Watched",earlier:"Earlier mixed round",played:"Played",score:"Last round",jump:"Go to already played"}
  };
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let showing=null;
@@ -112,15 +112,19 @@
    if(showing!==ctx||!target.isConnected)return;
    const groups=[[],[]];
    for(const a of activities){
-    const {last,finished,legacy}=forActivity(rows,a,trackLang);
+    const {last,finished,legacy}=forActivity(rows,a,a.trackLang||trackLang);
+    if(a.historyOnly&&!last)continue;
+    const storyLang=game==="de"&&a.topic&&a.topic!=="language"&&(a.trackLang||trackLang);
+    const languageLabel=storyLang==="de"?"Deutsch":storyLang==="en"?"English":"";
     let state="";
     if(finished){state=finished.n===0?w.seenVideo:`✓ ${w.done} · ${finished.ok}/${finished.n} ${w.right}`;}
     else if(legacy){state=`✓ ${w.played} · ${w.earlier}: ${legacy.ok}/${legacy.n}`;}
     else if(last){state=last.n===0||last.ok+last.ko===0?w.partial:`${w.partial} · ${last.ok}/${last.ok+last.ko} ${w.right} · ${last.ok+last.ko}/${last.n} ${w.answered}`;}
     const visual=art[a.art]||"";
-    groups[last?1:0].push({t:last?new Date(last.t).getTime():0,html:`<div class="kc-activity-tile ${a.art?"kc-illustrated":""}" data-palette="${esc(a.palette||"iris")}"><div class="kc-activity-icon" aria-hidden="true">${visual||esc(a.icon)}</div><strong>${esc(a.title)}</strong>${a.sub?`<small>${esc(a.sub)}</small>`:""}${state?`<small class="${finished||legacy?"kc-complete":""}">${esc(state)}</small>`:""}<button type="button" data-activity="${esc(a.id)}" aria-label="${esc((last?w.replay:w.play)+": "+a.title)}">${last?w.replay:w.play}</button></div>`});
+    groups[last?1:0].push({t:last?new Date(last.t).getTime():0,html:`<div class="kc-activity-tile ${a.art?"kc-illustrated":""}" data-palette="${esc(a.palette||"iris")}"><div class="kc-activity-icon" aria-hidden="true">${visual||esc(a.icon)}</div><strong>${esc(a.title)}</strong>${last&&languageLabel?`<small class="kc-story-lang">${languageLabel}</small>`:""}${a.sub?`<small>${esc(a.sub)}</small>`:""}${state?`<small class="${finished||legacy?"kc-complete":""}">${esc(state)}</small>`:""}<button type="button" data-activity="${esc(a.playKey||a.id)}" aria-label="${esc((last?w.replay:w.play)+": "+a.title)}">${last?w.replay:w.play}</button></div>`});
    }
-   target.innerHTML=groups.map((tiles,i)=>tiles.length?`<section class="kc-activity-section"><h2>${i?w.seen:w.new}</h2><div class="kc-activity-grid">${(i?tiles.sort((a,b)=>b.t-a.t):tiles).map(x=>x.html).join("")}</div></section>`:"").join("");
+   const historyId=target.id+"-played";
+   target.innerHTML=(game==="de"&&groups[1].length?`<a class="kc-played-jump" href="#${esc(historyId)}">✓ ${w.jump}</a>`:"")+groups.map((tiles,i)=>tiles.length?`<section class="kc-activity-section"><h2${i?` id="${esc(historyId)}" tabindex="-1"`:""}>${i?w.seen:w.new}</h2><div class="kc-activity-grid">${(i?tiles.sort((a,b)=>b.t-a.t):tiles).map(x=>x.html).join("")}</div></section>`:"").join("");
    if(onProgress)onProgress(rows,forActivity);
   };
   draw(initial);
