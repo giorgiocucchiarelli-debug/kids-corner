@@ -23,6 +23,33 @@
  }
  const body=(a,s)=>({p_owner:s.owner,p_kid:a.kid,p_token:s.token,p_attempt:a.id,p_game:a.game,
   p_act:a.act,p_lang:a.lang,p_started:a.started,p_ok:a.ok,p_ko:a.ko,p_n:a.n,p_sec:a.sec,p_done:a.done,p_stars:a.stars,p_items:a.items||[]});
+ const idleMs=120000;
+ let clock=null;
+ const foreground=()=>!document.hidden&&document.hasFocus();
+ function sampleClock(){
+  if(!clock)return;
+  const now=performance.now();
+  if(clock.running)clock.elapsed+=Math.max(0,Math.min(now,clock.input+idleMs)-clock.at);
+  clock.at=now;
+ }
+ function clockInput(event){
+  if(!event.isTrusted||!clock||!foreground())return;
+  sampleClock();
+  clock.input=clock.at;clock.running=true;
+ }
+ function clockVisibility(){
+  if(!clock)return;
+  sampleClock();
+  clock.running=foreground();
+ }
+ function stop(a){
+  if(clock?.id===a?.id)clock=null;
+ }
+ function practiceSeconds(row){
+  if(row.attempt_done===false&&!(Number(row.ok)+Number(row.ko)>0))return 0;
+  const sec=Number(row.sec);
+  return Number.isFinite(sec)&&sec>0?sec:0;
+ }
  let accessToken=null;
  async function ready(){
   await F?.ready();
@@ -66,13 +93,18 @@
  function start(kid,game,act,lang,n,started=Date.now()){
   const s=auth(kid);
   const a={id:crypto.randomUUID(),scope:s?.scope,kid,game,act,lang:lang||null,n,started,ok:0,ko:0,sec:0,done:false,stars:null,items:[],pending:true};
+  const now=performance.now();
+  clock={id:a.id,at:now,input:now,elapsed:0,running:foreground()};
   if(s){write(a);void send(a)}return a;
  }
  function record(a,ok,ko,items,{done=false,stars=null}={}){
   if(!a||a.done||!a.scope)return;
   const before=a.ok+a.ko;
   if(!done&&before===ok+ko)return;
-  Object.assign(a,{ok,ko,items,done,stars,sec:Math.min(86400,Math.max(0,Math.round((Date.now()-a.started)/1000))),pending:true});
+  if(clock?.id===a.id)sampleClock();
+  const sec=clock?.id===a.id?Math.min(86400,Math.round(clock.elapsed/1000)):a.sec;
+  Object.assign(a,{ok,ko,items,done,stars,sec,pending:true});
+  if(done)stop(a);
   const snapshot={...a,items:items.slice()};write(snapshot);void send(snapshot);
  }
  function local(kid,game,scope){
@@ -143,7 +175,13 @@
    order:"Order of operations","signed-multiplication":"Multiplying signed numbers","equations-advanced":"Equations with brackets"};
   return labels[act]||names[act]||(act?act.charAt(0).toUpperCase()+act.slice(1).replaceAll("-"," "):"—");
  }
- window.KCAttempts={start,record,catalog,flush,activityLabel,art};
+ window.KCAttempts={start,stop,record,catalog,flush,activityLabel,practiceSeconds,art};
+ for(const event of ["pointerdown","keydown","touchstart","wheel"])addEventListener(event,clockInput,{capture:true,passive:true});
+ document.addEventListener("visibilitychange",clockVisibility);
+ addEventListener("focus",clockVisibility);
+ addEventListener("blur",()=>{if(clock){sampleClock();clock.running=false}});
+ addEventListener("pagehide",()=>{if(clock){sampleClock();clock.running=false}});
+ addEventListener("pageshow",clockVisibility);
  addEventListener("online",flush);
  addEventListener("pageshow",flush);
  addEventListener("pagehide",keepLastOnExit);
