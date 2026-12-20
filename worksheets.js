@@ -130,6 +130,21 @@
     let factor, signed, openURL, cropURL, selected, timer, operation = 0, cropRevision = 0;
     const status = $("worksheet-inbox-status"), img = $("worksheet-inbox-preview");
     const setText = (s) => { status.textContent = s; };
+    const familySignIn = $("worksheet-family-signin");
+    D?.ready().then(() => {
+      if (D.client && !D.sb && !D.guest) {
+        familySignIn.hidden = false;
+        $("worksheet-inbox-open").hidden = true;
+      }
+    });
+    familySignIn.onclick = async () => {
+      familySignIn.disabled = true;
+      try {
+        const session = await D.loginUI({cancel:true, existingOnly:true, title:"Sign in to Kids’ Corner", sub:"Use your existing Kids’ Corner family email and password, not the parent PIN."});
+        if (session) location.reload();
+      } catch (error) { setText(error.message); }
+      finally { familySignIn.disabled = false; }
+    };
     const cropIDs = ["worksheet-left","worksheet-top","worksheet-right","worksheet-bottom"];
     function cropValues() { return cropIDs.map((id) => Math.min(100,Math.max(0,Number($(id).value)))); }
     function showCrop() {

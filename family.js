@@ -215,7 +215,7 @@ window.FAM={
   [this.key,this.logKey,this.usageKey,this.pinKey,this.meKey,"dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   try{sessionStorage.clear()}catch(e){}location.href="index.html"},
  /* Parents page: connect this device to the family account (online sync) */
- async connect(){if(!this.client)return;await this.loginUI({cancel:true});location.reload()},
+ async connect(){if(!this.client)return;if(await this.loginUI({cancel:true}))location.reload()},
  loginUI(o={}){const tx={title:"Kids' Corner",sub:"Sign in with the family account. You only need to do this once on each device.",mode:"First time? Create the family account",...o};return new Promise(done=>{
   const st=document.createElement("style");st.textContent=`.kc-login{position:fixed;inset:0;z-index:9999;background:#16204a;display:grid;place-items:center;padding:20px;font:17px/1.45 "Baloo 2",system-ui,sans-serif}
   .kc-login form{background:#fff6e6;color:#1b1730;border-radius:24px;padding:24px;width:min(100%,380px);display:grid;gap:10px;box-shadow:0 8px 0 #0005}
@@ -228,10 +228,10 @@ window.FAM={
   w.innerHTML=`<form><h1>${tx.title}</h1><p id="kc-sub">${tx.sub}</p>
    <label>Email<br><input id="kc-email" type="email" autocomplete="username" required style="width:100%"></label>
    <label>Password<br><input id="kc-pass" type="password" autocomplete="current-password" minlength="8" required style="width:100%"></label>
-   <div class="msg" id="kc-msg"></div><button id="kc-go" type="submit">Sign in</button><button class="alt" type="button" id="kc-mode">${tx.mode}</button>${tx.cancel?'<button class="alt" type="button" id="kc-x">Cancel</button>':""}</form>`;
+   <div class="msg" id="kc-msg"></div><button id="kc-go" type="submit">Sign in</button>${tx.existingOnly?"":`<button class="alt" type="button" id="kc-mode">${tx.mode}</button>`}${tx.cancel?'<button class="alt" type="button" id="kc-x">Cancel</button>':""}</form>`;
   document.body.appendChild(w);let signup=false;const $=i=>w.querySelector("#"+i);
-  if(tx.cancel)$("kc-x").onclick=()=>w.remove();
-  $("kc-mode").onclick=()=>{signup=!signup;$("kc-go").textContent=signup?"Create account":"Sign in";$("kc-mode").textContent=signup?"I already have an account":tx.mode;$("kc-pass").autocomplete=signup?"new-password":"current-password";$("kc-msg").textContent=""};
+  if(tx.cancel)$("kc-x").onclick=()=>{w.remove();done(null)};
+  if($("kc-mode"))$("kc-mode").onclick=()=>{signup=!signup;$("kc-go").textContent=signup?"Create account":"Sign in";$("kc-mode").textContent=signup?"I already have an account":tx.mode;$("kc-pass").autocomplete=signup?"new-password":"current-password";$("kc-msg").textContent=""};
   w.querySelector("form").onsubmit=async e=>{e.preventDefault();$("kc-msg").textContent="";$("kc-go").disabled=true;
    const email=$("kc-email").value.trim(),password=$("kc-pass").value;
    try{

@@ -94,7 +94,8 @@ td.num,th.num{text-align:right}
     <section id="worksheet-inbox" class="worksheet-box" hidden aria-labelledby="worksheet-inbox-title">
       <h2 id="worksheet-inbox-title">Worksheet photos</h2>
       <p>Use your own device to review photos. Nothing is sent to ChatGPT automatically.</p>
-      <div class="work-actions"><button id="worksheet-inbox-open" type="button">Open worksheet inbox</button>
+      <div class="work-actions"><button id="worksheet-family-signin" type="button" hidden>Sign in with family account</button>
+        <button id="worksheet-inbox-open" type="button">Open worksheet inbox</button>
         <button id="worksheet-inbox-close" type="button" hidden>Close inbox</button></div>
       <p id="worksheet-inbox-status" role="status" aria-live="polite"></p>
       <img class="worksheet-qr" id="worksheet-mfa-qr" alt="Authenticator setup QR code" hidden>
@@ -138,7 +139,7 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=17"></script>
+<script src="family.js?v=1797762843"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -257,6 +258,6 @@ document.addEventListener("keydown",e=>{if($("gate").classList.contains("hidden"
 FAM.ready().then(()=>{if(FAM.guest){location.replace("tutor.html");return}mode=getPin()||(FAM.client&&!FAM.sb)?"enter":"create";let ok=false;try{ok=sessionStorage.getItem("parent-ok")=="1"&&!!getPin()&&(FAM.sb||!FAM.client||!!FAM.ptok())}catch(e){}gateText();if(ok)unlock()});
 }
 </script>
-<script src="worksheets.js?v=1797762383"></script>
+<script src="worksheets.js?v=1797762843"></script>
 </body>
 </html>
