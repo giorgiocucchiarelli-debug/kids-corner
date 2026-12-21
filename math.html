@@ -306,7 +306,9 @@ function extraQ(age,forced){const nm=pick(NAMES);
   if(t=="half"){const a=rnd(6,50)*2;return {prompt:W(`What is half of ${a}?`,`Was ist die Hälfte von ${a}?`),ans:a/2,opts:4}}
   if(t=="round"){let a=rnd(11,98);if(a%10==5)a++;return {prompt:W(`Round ${a} to the nearest ten.`,`Runde ${a} auf Zehner.`),ans:Math.round(a/10)*10,opts:4}}
   if(t=="digit"){const a=rnd(102,987);return {prompt:W(`What is the hundreds digit of ${a}?`,`Welche Ziffer steht bei ${a} an der Hunderterstelle?`),ans:Math.floor(a/100),opts:4}}
-  if(t=="perim"){const a=rnd(3,12);return {prompt:W(`A square has sides of ${a} cm. How long is the way all around it (in cm)?`,`Ein Quadrat hat Seiten von ${a} cm. Wie lang ist der Weg rundherum (in cm)?`),ans:4*a,opts:4}}
+  if(t=="perim"){const a=rnd(3,12),b=rnd(2,a);
+   if(b<a)return {prompt:W(`A rectangle is ${a} cm long and ${b} cm wide. How long is the way all around it (in cm)?`,`Ein Rechteck ist ${a} cm lang und ${b} cm breit. Wie lang ist der Weg rundherum (in cm)?`),ans:2*(a+b),opts:4};
+   return {prompt:W(`A square has sides of ${a} cm. How long is the way all around it (in cm)?`,`Ein Quadrat hat Seiten von ${a} cm. Wie lang ist der Weg rundherum (in cm)?`),ans:4*a,opts:4}}
   if(t=="rem"){const b=rnd(3,9),q=rnd(2,9),r=rnd(1,b-1);return {prompt:W(`${b*q+r} sweets are shared by ${b} friends. How many are left over?`,`${b*q+r} Bonbons werden an ${b} Freunde verteilt. Wie viele bleiben übrig?`),ans:r,opts:4}}
   const k=rnd(0,4);
   if(k==0){const a=rnd(3,9),b=rnd(3,9);return {prompt:W(`${a} boxes have ${b} dino eggs each. How many eggs altogether?`,`In ${a} Kisten sind je ${b} Dino-Eier. Wie viele Eier sind es zusammen?`),ans:a*b,opts:4}}
@@ -459,7 +461,7 @@ function startRound(i){
 }
 function playMath(mode){
  if(!mode)return;mathMenu=false;
- const len=(kid.age>=11||mode.id==="math")?roundLen(kid.age):10,t0=Date.now();
+ const len=roundLen(kid.age),t0=Date.now();
  round={mode,t0,n:0,len,score:0,wrong:0,res:[],items:[],q:null,tries:0,attempt:KCAttempts.start(S.kids.indexOf(kid),"math",mode.id,null,len,t0)};
  show("s-play");liveM();nextQ();
 }
