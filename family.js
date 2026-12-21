@@ -86,6 +86,7 @@ window.FAM={
  /* bring this child's dinosaurs / dance moves from the server, or send this device's if it has more */
  async syncKid(i){const tk=this.tok(i);if(!tk)return;
   try{const r=await this.client.rpc("kid_pull",{p_token:tk});if(!r.data){if(!r.error)this.dropTok(i);return}
+   if("reward_limit" in r.data)this.write("kc-reward-limit",r.data.reward_limit);
    const score={math:k=>(k?.dinos?.length||0)*1000+(k?.stars||0),de:k=>(k?.moves?.length||0)*1000+(k?.rounds||0)};
    for(const [g,key] of [["math","dino-math-v1"],["de","pop-star-deutsch-v1"]]){const S=this.read(key);const srv=r.data[g];
     const mine=S?.kids?.[i];
@@ -97,6 +98,9 @@ window.FAM={
  async mergeReward(i,key,srv,tk){const S=this.read(key),k=S?.kids?.[i];if(!k)return;
   const a=k.reward||{},b=srv.reward||{},m={...b,...a};let up=false,down=false;
   for(const f of ["spent","best","eggs"]){const x=Number(a[f])||0,y=Number(b[f])||0;m[f]=Math.max(x,y);if(m[f]>x)down=true;if(m[f]>y)up=true}
+  /* flights today: the later day wins, the same day keeps the larger count */
+  const da=a.day||{},db=b.day||{},dd=String(da.d||"")>String(db.d||"")?da:String(db.d||"")>String(da.d||"")?db:{d:da.d||db.d,n:Math.max(Number(da.n)||0,Number(db.n)||0)};
+  if(dd.d){m.day=dd;if(dd.d!==da.d||dd.n!==da.n)down=true;if(dd.d!==db.d||dd.n!==db.n)up=true}
   if(!k.reward&&!srv.reward)return;
   if(down){k.reward=m;this.write(key,S)}
   if(up)await this.client.rpc("kid_save",{p_token:tk,p_game:"math",p_data:{...k,reward:m}})},
