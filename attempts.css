@@ -39,3 +39,33 @@
 .kc-de-header .slang button[aria-pressed=true]{background:#ffcf55;color:#241936}
 .kc-played-jump{display:inline-block;margin:10px 0 0;padding:7px 11px;border-radius:999px;background:#e7f6e9;color:#155836;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .kc-story-lang{border-radius:999px;background:#f1ebff;padding:3px 8px}
+
+/* Big bright tiles for the youngest children (ages 3-7), shared by Dino Math and Pop Star Deutsch. */
+/* the little ones' menu: big bright tiles, the whole tile is the button */
+.kc-catalog.little .kc-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kc-catalog.little .kc-activity-section>h2{display:none}
+.kc-catalog.little .kc-activity-tile{position:relative;border:0;border-radius:28px;padding:10px 8px 12px;color:#fff;gap:2px;box-shadow:0 7px 0 #0003;background:var(--lt,#ff6a2b);overflow:hidden;animation:kc-pop .45s backwards}
+.kc-catalog.little .kc-activity-tile::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,#fff6 0 18%,transparent 19%),radial-gradient(circle at 85% 80%,#fff3 0 14%,transparent 15%);pointer-events:none}
+.kc-catalog.little [data-palette=berry]{--lt:#e93d7d}.kc-catalog.little [data-palette=sun]{--lt:#f5a300}.kc-catalog.little [data-palette=sky]{--lt:#2f8ce8}
+.kc-catalog.little [data-palette=mint]{--lt:#22a86a}.kc-catalog.little [data-palette=iris]{--lt:#8a4fe0}.kc-catalog.little [data-palette=peach]{--lt:#ff6a2b}.kc-catalog.little [data-palette=teal]{--lt:#13a3a8}.kc-catalog.little [data-palette=red]{--lt:#e5302b}
+.kc-catalog.little .kc-activity-icon{width:100%;display:grid;place-items:center;min-height:clamp(96px,24vw,150px)}
+.kc-catalog.little .kc-activity-icon svg{width:min(100%,190px);height:auto;filter:drop-shadow(0 4px 0 #0002)}
+.kc-catalog.little .kc-activity-tile:nth-child(odd) .kc-activity-icon svg{animation:kc-wobble 2.4s ease-in-out infinite}
+.kc-catalog.little .kc-activity-tile:nth-child(even) .kc-activity-icon svg{animation:kc-bob 2s ease-in-out infinite}
+.kc-catalog.little .kc-activity-tile strong{font-size:clamp(19px,4.6vw,26px);text-shadow:0 2px 0 #0003}
+.kc-catalog.little .kc-activity-tile small{color:#fff;opacity:.95;font-weight:700}
+.kc-catalog.little .kc-activity-tile small.kc-complete{color:#fff}
+.kc-catalog.little .kc-activity-tile button{position:static;background:#fff;color:var(--lt);font-size:20px;font-weight:800;border-radius:999px;min-height:46px;padding:0 22px;margin-top:6px;box-shadow:0 4px 0 #0002}
+.kc-catalog.little .kc-activity-tile button::after{content:"";position:absolute;inset:0;border-radius:28px}
+.kc-catalog.little .kc-activity-tile:active{transform:scale(.96)}
+.little-head{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:clamp(26px,6vw,38px);font-weight:800;line-height:1.05}
+.little-head svg{width:clamp(70px,18vw,110px);height:auto;animation:kc-bob 1.6s ease-in-out infinite;flex:none}
+@keyframes kc-wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes kc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* confetti when a little one gets it right */
+.kc-confetti{position:fixed;pointer-events:none;font-size:clamp(26px,7vw,40px);z-index:20;animation:kc-fly 1.1s ease-out forwards}
+@keyframes kc-fly{from{transform:translate(0,0) scale(.4) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
+@keyframes kc-pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.kc-catalog.little *,.little-head svg{animation:none!important}}
+@media (min-width:720px){.kc-catalog.little .kc-activity-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kc-catalog.little .kc-activity-tile strong{overflow-wrap:anywhere;hyphens:auto;font-size:clamp(17px,4.2vw,26px)}
