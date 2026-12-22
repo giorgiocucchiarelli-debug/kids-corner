@@ -28,6 +28,35 @@ window.FAM={
   const gk=this.guest?this.guest.kid:this._seedKid;
   if(gk!==undefined&&gk!==null){const k=kids[gk];if(k){const seed=("moves" in k)?this._seed.de:("dinos" in k)?this._seed.math:null;
    if(seed&&!this._used?.has(seed)){(this._used=this._used||new Set()).add(seed);const nm=k.name,ag=k.age;Object.assign(k,seed);k.name=nm;k.age=ag}if(this.guest){k.name=this.guest.name;k.age=this.guest.age}}}},
+ /* ---------- which games each child sees, flights per day and bonus flights (Parents page → Games) ----------
+    Saved in family.rewardLimit, because kid_pull already sends that field to the children's devices:
+    {flights, kids:[{games:{id:true|false},flights,bonus}]}. Before this it was a plain number (flights for everyone).
+    bonus = all bonus flights ever given; the ones used are counted in the child's own save (reward.bonusUsed). */
+ GAMES:[{id:"math",name:"Dino Math",on:[0,1,2,3],page:/math\.html$/},{id:"de",name:"Pop Star Deutsch",on:[0,1,2,3],page:/deutsch\.html$/},
+  {id:"puzzle",name:"Pop Star Puzzle",on:[0],page:/puzzle\.html$/},{id:"sky",name:"Dino Sky Rescue",on:[1],page:/reward(3d)?\.html$/}],
+ rulesKey:"kc-reward-limit",bonusKey:"kc-bonus-used-v1",
+ rules(){let v=this.sb?null:this.read(this.rulesKey);if(v===null||v===undefined)v=this.get().rewardLimit;
+  const num=(x,d)=>x!==null&&x!==undefined&&x!==""&&Number.isFinite(Number(x))?Math.max(0,Math.round(Number(x))):d;
+  const o=v&&typeof v==="object"?v:{flights:v},all=num(o.flights,5);
+  return {flights:all,kids:[0,1,2,3].map(i=>{const k=o.kids?.[i]||{};
+   return {games:Object.fromEntries(this.GAMES.map(g=>[g.id,typeof k.games?.[g.id]==="boolean"?k.games[g.id]:g.on.includes(i)])),flights:num(k.flights,all),bonus:num(k.bonus,0)}})}},
+ canSee(i,game){return this.rules().kids[i]?.games[game]!==false},
+ /* true when saved (online, or on this device when the site has no server) */
+ async saveRules(r){const put=()=>{const f=this.get();f.rewardLimit=r;this.write(this.key,f);this.write(this.rulesKey,r);return f},f=put();
+  let res=null;
+  try{if(this.sb)res=await this.sb.from("kv").upsert({user_id:this.uid,key:"family",data:f,updated_at:new Date().toISOString()},{onConflict:"user_id,key"});
+   else if(this.client){if(!this.ptok())return false;res=await this.client.rpc("parent_save",{p_token:this.ptok(),p_key:"family",p_data:f})}}
+  catch(e){return false}
+  return !res?.error},
+ /* a parent may change the rules while the child has the page open */
+ async refreshRules(){if(this.guest||document.hidden)return;if(this.sb)return this.refreshFamily();
+  const tk=this.tok(this.me());if(!tk)return;
+  try{const r=await this.client.rpc("kid_pull",{p_token:tk});if(r.data&&"reward_limit" in r.data)this.write(this.rulesKey,r.data.reward_limit)}catch(e){}},
+ watchRules(fn){let last=JSON.stringify(this.rules());const go=async()=>{await this.refreshRules();const s=JSON.stringify(this.rules());if(s!==last){last=s;fn()}};
+  setInterval(go,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})},
+ /* a game that is switched off for this child goes back to the home page */
+ gameGuard(){const i=this.me(),g=this.GAMES.find(g=>g.page.test(location.pathname));if(i===null||!g||this.canSee(i,g.id))return false;location.replace("index.html");return true},
+ bonusUsed(i){return Number((this.read(this.bonusKey)||{})[i])||0},
  logs(){return this.read(this.logKey)||[]},
  dayKey(d=new Date()){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`},
  isoDay(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`},
@@ -86,7 +115,7 @@ window.FAM={
  /* bring this child's dinosaurs / dance moves from the server, or send this device's if it has more */
  async syncKid(i){const tk=this.tok(i);if(!tk)return;
   try{const r=await this.client.rpc("kid_pull",{p_token:tk});if(!r.data){if(!r.error)this.dropTok(i);return}
-   if("reward_limit" in r.data)this.write("kc-reward-limit",r.data.reward_limit);
+   if("reward_limit" in r.data)this.write(this.rulesKey,r.data.reward_limit);
    const score={math:k=>(k?.dinos?.length||0)*1000+(k?.stars||0),de:k=>(k?.moves?.length||0)*1000+(k?.rounds||0)};
    for(const [g,key] of [["math","dino-math-v1"],["de","pop-star-deutsch-v1"]]){const S=this.read(key);const srv=r.data[g];
     const mine=S?.kids?.[i];
@@ -97,7 +126,7 @@ window.FAM={
  /* reward game (reward.html): tickets spent and eggs rescued only ever grow, so keep the larger of each */
  async mergeReward(i,key,srv,tk){const S=this.read(key),k=S?.kids?.[i];if(!k)return;
   const a=k.reward||{},b=srv.reward||{},m={...b,...a};let up=false,down=false;
-  for(const f of ["spent","best","eggs"]){const x=Number(a[f])||0,y=Number(b[f])||0;m[f]=Math.max(x,y);if(m[f]>x)down=true;if(m[f]>y)up=true}
+  for(const f of ["spent","best","eggs","bonusUsed"]){const x=Number(a[f])||0,y=Number(b[f])||0;m[f]=Math.max(x,y);if(m[f]>x)down=true;if(m[f]>y)up=true}
   /* flights today: the later day wins, the same day keeps the larger count */
   const da=a.day||{},db=b.day||{},dd=String(da.d||"")>String(db.d||"")?da:String(db.d||"")>String(da.d||"")?db:{d:da.d||db.d,n:Math.max(Number(da.n)||0,Number(db.n)||0)};
   if(dd.d){m.day=dd;if(dd.d!==da.d||dd.n!==da.n)down=true;if(dd.d!==db.d||dd.n!==db.n)up=true}
@@ -106,14 +135,15 @@ window.FAM={
   if(up)await this.client.rpc("kid_save",{p_token:tk,p_game:"math",p_data:{...k,reward:m}})},
  /* rounds in progress on any device (the games keep them in each child's saved game) */
  liveKey:"kc-live-v1",
- keepLive(map){const L={};for(const [k,v] of Object.entries(map))if(/^(math|de):\d$/.test(k)&&v?.live)L[k]=v.live;this.write(this.liveKey,L)},
+ keepLive(map){const L={};for(const [k,v] of Object.entries(map))if(/^(math|de):\d$/.test(k)&&v?.live)L[k]=v.live;this.write(this.liveKey,L);
+  const B={};[0,1,2,3].forEach(i=>B[i]=Number(map[`math:${i}`]?.reward?.bonusUsed)||0);this.write(this.bonusKey,B)},
  lives(){const L=this.read(this.liveKey)||{};return Object.entries(L).map(([k,v])=>({...v,kid:+k.split(":")[1]})).filter(v=>Date.now()-v.at<4*60000)},
  /* Parents page on a device without the family account: the parent PIN is checked on the server */
  async parentLogin(pin){if(!this.client||this.sb)return null;const r=await this.client.rpc("parent_login",{p_pin:pin});if(r.error)return null;if(!r.data)return "no";if(r.data.error)return r.data.error;
   try{localStorage.setItem(this.ptokKey,r.data.token)}catch(e){}await this.parentPull();return true},
  async parentPull(){const tk=this.ptok();if(!tk||!this.client)return false;const r=await this.client.rpc("parent_pull",{p_token:tk});
   if(!r.data){if(!r.error)try{localStorage.removeItem(this.ptokKey)}catch(e){}return false}
-  const map=r.data.kv||{};this.keepLive(map);if(map.family)this.write(this.key,map.family);if(map.pin?.h)try{localStorage.setItem(this.pinKey,map.pin.h)}catch(e){}
+  const map=r.data.kv||{};this.keepLive(map);if(map.family){this.write(this.key,map.family);this.write(this.rulesKey,map.family.rewardLimit??null)}if(map.pin?.h)try{localStorage.setItem(this.pinKey,map.pin.h)}catch(e){}
   const mine={};this.logs().forEach(l=>{if(!l.attempt_key&&l.items)mine[l.t+"|"+l.kid]=l.items});
   this.write(this.logKey,(r.data.logs||[]).map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}));
   for(const [g,key] of [["math","dino-math-v1"],["de","pop-star-deutsch-v1"]]){const S=this.read(key);if(!S?.kids)continue;[0,1,2,3].forEach(i=>{if(map[`${g}:${i}`])S.kids[i]=map[`${g}:${i}`]});this.write(key,S)}
@@ -158,7 +188,8 @@ window.FAM={
 
  /* ---------- online ---------- */
  _ready:null,
- ready(){if(this._ready)return this._ready;this.watchVersion();return this._ready=(async()=>{
+ ready(){if(this._ready)return this._ready;this.watchVersion();return this._ready=this._start().then(()=>this.gameGuard()?new Promise(()=>{}):undefined)},
+ async _start(){
   const c=window.KC_CONFIG;if(!c||!c.url||!c.key||!window.supabase)return;
   this.client=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}});
   /* the kids never see a sign-in: without the family account the site simply works on this device.
@@ -182,7 +213,7 @@ window.FAM={
     if(!own||!own.length){const d=this.defaults[g[0].kid]||{name:"?",age:12};
      this.guest={kid:g[0].kid,name:g[0].kid_name||d.name,age:g[0].kid_age||d.age};this.owner=g[0].owner}}}catch(e){}
   try{await this.pull()}catch(e){console.warn("sync failed",e)}
- })()},
+ },
  async pull(){
   const sb=this.sb;
   const kv=(await sb.from("kv").select("key,data").eq("user_id",this.owner)).data||[];
@@ -205,7 +236,7 @@ window.FAM={
    this.write(this.logKey,logs.map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}))}
  },
  async signOut(){try{await this.sb?.auth.signOut()}catch(e){}
-  [this.key,this.logKey,"kids-usage-v1",this.pinKey,this.meKey,"kc-attempt-journal-v1","kc-puzzle-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  [this.key,this.logKey,"kids-usage-v1",this.pinKey,this.meKey,this.rulesKey,this.bonusKey,"kc-attempt-journal-v1","kc-puzzle-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   try{sessionStorage.clear()}catch(e){}location.href="index.html"},
  /* Parents page: connect this device to the family account (online sync) */
  async connect(){if(!this.client)return;if(await this.loginUI({cancel:true}))location.reload()},

@@ -34,3 +34,8 @@ Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.
 `puzzle.html` is a jigsaw (24 to 192 pieces) shown on Giulio's home page. The pictures are drawn in code in
 `puzzle-art.js` and show Leo, the site's own character. Rounds are saved as game `puzzle`, activity
 `<picture>-<pieces>`, with playing time but no right or wrong answers. Half-finished puzzles stay on the device.
+
+## Games per child
+Parents → Games sets which games each child sees, flights per day and bonus flights. It is saved in the family
+record as `rewardLimit: {flights, kids:[{games, flights, bonus}]}` (an older plain number still works), because `kid_pull`
+already sends that field to name + PIN devices. A new game needs an entry in `FAM.GAMES` in `family.js` and `data-game` on its home tile.

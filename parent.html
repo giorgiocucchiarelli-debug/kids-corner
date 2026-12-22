@@ -50,6 +50,14 @@ td.num,th.num{text-align:right}
 .set input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .note{color:var(--soft);font-size:14px;margin-top:6px}
+.gm{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.gm input{appearance:none;flex:none;margin:0 0 0 auto;width:50px;height:30px;border-radius:15px;background:light-dark(#b9c0c8,#46525e);position:relative;cursor:pointer;transition:background .15s}
+.gm input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.gm input:checked{background:#1f7d52}.gm input:checked::after{left:23px}
+.fl{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;display:grid;gap:8px}
+.fl label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.fl label{flex-wrap:wrap}.fl select{min-width:116px}.fl .row{margin:0;gap:8px}.fl .row span{flex:1 0 100%;font-weight:700}.fl .row button{flex:1}
+#games{scroll-margin-top:12px}
 .hidden{display:none!important}
 .det td{background:var(--card);padding:0}.det .in{padding:10px 12px}
 .ex{display:grid;gap:8px}.ex>div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
@@ -77,8 +85,14 @@ td.num,th.num{text-align:right}
       <div class="seg" role="group" aria-label="Period"><button data-range="7" aria-pressed="true">7 days</button><button data-range="30" aria-pressed="false">30 days</button></div>
       <button class="btn" id="refresh" aria-label="Refresh">⟳</button><button class="btn" id="lock">Lock</button></header>
     <p class="note" id="live" style="margin:-8px 0 12px"></p>
+    <p style="margin:0 0 16px"><a class="btn main" href="#games">🎮 Manage games</a></p>
     <div id="nowsec" class="hidden"><h2 style="margin-top:6px">Playing now</h2><div class="ex" id="now" style="margin-bottom:18px"></div></div>
     <div class="kids" id="kids"></div>
+    <section id="games" aria-labelledby="gamesh"><h2 id="gamesh">Games</h2>
+    <p class="note" style="margin-top:0">Choose what each child sees on their home page. Changes save right away and reach the child's device by themselves.</p>
+    <div class="kids" id="gamecards"></div>
+    <p class="note" id="gamemsg" role="status" aria-live="polite" style="min-height:22px;font-weight:700"></p>
+    <p class="note" style="margin-top:0">A Dino Sky Rescue flight costs 1 ticket, and children win a ticket for each ★ in Dino Math and each finished German round. A bonus flight needs no ticket, comes on top of the daily flights, and waits until the child uses it.</p></section>
     <h2>Recorded practice per day</h2>
     <div class="legend" id="legend"></div>
     <div class="chart" id="chart"></div>
@@ -139,11 +153,6 @@ td.num,th.num{text-align:right}
       <select id="tkid" aria-label="Child" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></select>
       <button class="btn main" id="tsave">Give access</button></div>
     <p class="note" id="tmsg"></p></div>
-    <h2>Reward game</h2>
-    <p class="note" style="margin-top:0">Dino Sky Rescue costs 1 ticket a flight. Children win a ticket for each ★ in Dino Math and each finished German round.</p>
-    <div class="row"><label for="rlimit" style="font-weight:700">Flights per day for each child</label>
-      <select id="rlimit" class="btn"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option><option value="0">No limit</option></select>
-      <button class="btn main" id="saverl">Save</button><span id="rlmsg" class="note"></span></div>
     <h2>PIN</h2>
     <div class="row"><button class="btn" id="newpin">Change PIN</button></div>
     <p class="note">Practice time comes from completed rounds and saved progress in unfinished rounds. New rounds pause the timer when the game is hidden, loses focus, or is idle for two minutes. Older round times are estimates. <span id="where"></span> The PIN keeps the children out of this page.</p>
@@ -151,7 +160,7 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797927000"></script>
+<script src="family.js?v=1797929400"></script>
 <script src="attempts.js?v=1797927000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
@@ -194,8 +203,8 @@ function drawNow(){const f=FAM.get(),V=FAM.lives();$("nowsec").classList.toggle(
   ${it.length?it.map(x=>`<small><b class="${x.ok?"ok":"ko"}">${x.ok?"✓":"✗"}</b> ${esc(x.q)}${!x.ok&&x.g!==undefined&&x.t!="write"?` — answered <i>${esc(x.g)}</i>, right: <i>${esc(x.a)}</i>`:""}${x.t=="write"&&x.g?` — wrote: <i>${esc(x.g)}</i>`:""}</small>`).join(""):"<small>Just started…</small>"}</div>`}).join("")}
 async function liveUpdate(force){if(liveBusy||$("dash").classList.contains("hidden")||document.hidden)return;liveBusy=true;
  try{if(FAM.sb)await FAM.pull();else if(FAM.ptok())await FAM.parentPull();
-  const s2=sig(),busy=document.activeElement&&document.activeElement.matches("input,select,textarea"),open=document.querySelector(".det");
-  if(force||(s2!==liveSig&&!busy&&!open)){liveSig=s2;draw()}else drawNow();
+  const s2=sig(),busy=document.activeElement&&document.activeElement.matches("input:not([role=switch]),select,textarea"),open=document.querySelector(".det");
+  if(force||(s2!==liveSig&&!busy&&!open)){liveSig=s2;draw()}else{drawNow();if(!document.activeElement?.matches("#gamecards select"))drawGames()}
   $("live").textContent="● Live · updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}
  catch(e){$("live").textContent="Couldn't update, trying again…"}finally{liveBusy=false}}
 setInterval(liveUpdate,8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveUpdate()});
@@ -213,7 +222,25 @@ const mins=s=>Math.round(s/60);
 const label=(g,a,l)=>KCAttempts.activityLabel(g,a,l,ACT);
 const complete=l=>l.attempt_done!==false;
 function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?"Today":d==1?"Yesterday":d+" days ago"}
-function draw(){{const v=FAM.get().rewardLimit,s=$("rlimit");if(s)s.value=String(v??5)}
+/* Games: what each child sees, flights per day, bonus flights. One save at a time, never in the middle of an update. */
+let gamesHtml="",gamesQ=Promise.resolve();
+function drawGames(){const f=FAM.get(),R=FAM.rules();
+ const h=f.kids.map((k,i)=>{const r=R.kids[i],n=esc(k.name),left=Math.max(0,r.bonus-FAM.bonusUsed(i)),opts=[...new Set([1,2,3,5,8,10,15,r.flights])].filter(Boolean).sort((a,b)=>a-b).concat(0);
+  return `<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span><b>${n}</b></div>
+   ${FAM.GAMES.map(g=>`<label class="gm">${g.name}<input type="checkbox" role="switch" id="g-${i}-${g.id}" data-gk="${i}" data-gg="${g.id}" aria-label="${g.name} for ${n}"${r.games[g.id]?" checked":""}></label>`).join("")}
+   ${r.games.sky?`<div class="fl"><label for="fl-${i}">Flights per day<select class="btn" id="fl-${i}" data-fk="${i}" aria-label="Flights per day for ${n}">${opts.map(v=>`<option value="${v}"${v===r.flights?" selected":""}>${v||"No limit"}</option>`).join("")}</select></label>
+    <div class="row"><span>🎁 Bonus flights: ${left}</span>${left?`<button class="btn" id="b-${i}-m" data-bk="${i}" data-bn="-1" aria-label="Take back 1 bonus flight from ${n}">−1</button>`:""}<button class="btn" id="b-${i}-1" data-bk="${i}" data-bn="1" aria-label="Give ${n} 1 bonus flight">+1</button><button class="btn" id="b-${i}-3" data-bk="${i}" data-bn="3" aria-label="Give ${n} 3 bonus flights">+3</button></div></div>`:""}</div>`}).join("");
+ if(h===gamesHtml)return;gamesHtml=h;const id=document.activeElement?.closest?.("#gamecards")&&document.activeElement.id;
+ $("gamecards").innerHTML=h;if(id)$(id)?.focus({preventScroll:true})}
+function changeRules(mut,done){return gamesQ=gamesQ.then(async()=>{while(liveBusy)await new Promise(r=>setTimeout(r,50));liveBusy=true;
+  try{const old=FAM.rules(),r=FAM.rules();mut(r);$("gamemsg").textContent="Saving…";const ok=await FAM.saveRules(r);
+   if(!ok){const f=FAM.get();f.rewardLimit=old;FAM.write(FAM.key,f);FAM.write(FAM.rulesKey,old)}
+   gamesHtml="";drawGames();$("gamemsg").textContent=ok?done:"Couldn't save. Check the internet connection and try again."}
+  catch(e){$("gamemsg").textContent="Couldn't save. Try again."}finally{liveBusy=false}})}
+document.addEventListener("change",e=>{const d=e.target.dataset||{},nm=i=>FAM.get().kids[i]?.name||"?";
+ if(d.gg){const i=+d.gk,on=e.target.checked,g=FAM.GAMES.find(g=>g.id===d.gg);changeRules(r=>{r.kids[i].games[d.gg]=on},`Saved. ${nm(i)} ${on?"now sees":"no longer sees"} ${g.name}.`)}
+ if(d.fk!==undefined){const i=+d.fk,v=+e.target.value;e.target.blur();changeRules(r=>{r.kids[i].flights=v},`Saved. ${nm(i)}: ${v?v+(v===1?" flight":" flights")+" per day":"no daily limit"}.`)}});
+function draw(){drawGames();
  const f=FAM.get(),all=FAM.logs(),now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)).getTime();
  const L=all.filter(l=>l.t>=start);
  const days=[...Array(range)].map((_,j)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)+j)).reverse();
@@ -264,7 +291,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.id=="lock")return lock();
  if(b.id=="refresh")return liveUpdate(true);
  if(b.id=="signout")return FAM.signOut();
- if(b.id=="saverl"){const f=FAM.get();f.rewardLimit=+$("rlimit").value;FAM.set(f);$("rlmsg").textContent="Saved.";setTimeout(()=>$("rlmsg").textContent="",2500);return}
+ if(b.dataset.bk!==undefined){const i=+b.dataset.bk,n=+b.dataset.bn,nm=FAM.get().kids[i]?.name||"?";
+  return changeRules(r=>{const u=FAM.bonusUsed(i);r.kids[i].bonus=Math.max(u,Math.max(u,r.kids[i].bonus)+n)},n>0?`Saved. ${nm} got ${n} bonus flight${n>1?"s":""}.`:`Saved. Took back 1 bonus flight from ${nm}.`)}
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
  if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
  if(b.id=="savekids"){for(const i of [0,1,2,3]){const v=$("kp"+i)?.value.trim();if(v&&!/^[0-9]{4}$/.test(v)){$("kidmsg").textContent="A child's PIN must be exactly 4 digits.";return}}
