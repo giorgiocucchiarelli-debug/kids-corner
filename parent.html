@@ -92,7 +92,7 @@ td.num,th.num{text-align:right}
     <p class="note" style="margin-top:0">Choose what each child sees on their home page. Changes save right away and reach the child's device by themselves.</p>
     <div class="kids" id="gamecards"></div>
     <p class="note" id="gamemsg" role="status" aria-live="polite" style="min-height:22px;font-weight:700"></p>
-    <p class="note" style="margin-top:0">A Dino Sky Rescue flight costs 1 ticket, and children win a ticket for each ★ in Dino Math and each finished German round. A bonus flight needs no ticket, comes on top of the daily flights, and waits until the child uses it.</p></section>
+    <p class="note" style="margin-top:0">A Dino Sky Rescue flight or a Turbo Racers race costs 1 ticket, and children win a ticket for each ★ in Dino Math and each finished German round. A bonus game needs no ticket, comes on top of the daily games, and waits until the child uses it.</p></section>
     <h2>Recorded practice per day</h2>
     <div class="legend" id="legend"></div>
     <div class="chart" id="chart"></div>
@@ -160,7 +160,7 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797929400"></script>
+<script src="family.js?v=1797932400"></script>
 <script src="attempts.js?v=1797927000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
@@ -228,8 +228,8 @@ function drawGames(){const f=FAM.get(),R=FAM.rules();
  const h=f.kids.map((k,i)=>{const r=R.kids[i],n=esc(k.name),left=Math.max(0,r.bonus-FAM.bonusUsed(i)),opts=[...new Set([1,2,3,5,8,10,15,r.flights])].filter(Boolean).sort((a,b)=>a-b).concat(0);
   return `<div class="kc"><div class="h"><span class="ini" style="background:${FAM.colors[i%4]}">${esc((k.name||"?")[0].toUpperCase())}</span><b>${n}</b></div>
    ${FAM.GAMES.map(g=>`<label class="gm">${g.name}<input type="checkbox" role="switch" id="g-${i}-${g.id}" data-gk="${i}" data-gg="${g.id}" aria-label="${g.name} for ${n}"${r.games[g.id]?" checked":""}></label>`).join("")}
-   ${r.games.sky?`<div class="fl"><label for="fl-${i}">Flights per day<select class="btn" id="fl-${i}" data-fk="${i}" aria-label="Flights per day for ${n}">${opts.map(v=>`<option value="${v}"${v===r.flights?" selected":""}>${v||"No limit"}</option>`).join("")}</select></label>
-    <div class="row"><span>🎁 Bonus flights: ${left}</span>${left?`<button class="btn" id="b-${i}-m" data-bk="${i}" data-bn="-1" aria-label="Take back 1 bonus flight from ${n}">−1</button>`:""}<button class="btn" id="b-${i}-1" data-bk="${i}" data-bn="1" aria-label="Give ${n} 1 bonus flight">+1</button><button class="btn" id="b-${i}-3" data-bk="${i}" data-bn="3" aria-label="Give ${n} 3 bonus flights">+3</button></div></div>`:""}</div>`}).join("");
+   ${r.games.sky||r.games.race?`<div class="fl"><label for="fl-${i}">Reward games per day (flights and races)<select class="btn" id="fl-${i}" data-fk="${i}" aria-label="Reward games per day for ${n}">${opts.map(v=>`<option value="${v}"${v===r.flights?" selected":""}>${v||"No limit"}</option>`).join("")}</select></label>
+    <div class="row"><span>🎁 Bonus games: ${left}</span>${left?`<button class="btn" id="b-${i}-m" data-bk="${i}" data-bn="-1" aria-label="Take back 1 bonus game from ${n}">−1</button>`:""}<button class="btn" id="b-${i}-1" data-bk="${i}" data-bn="1" aria-label="Give ${n} 1 bonus game">+1</button><button class="btn" id="b-${i}-3" data-bk="${i}" data-bn="3" aria-label="Give ${n} 3 bonus games">+3</button></div></div>`:""}</div>`}).join("");
  if(h===gamesHtml)return;gamesHtml=h;const id=document.activeElement?.closest?.("#gamecards")&&document.activeElement.id;
  $("gamecards").innerHTML=h;if(id)$(id)?.focus({preventScroll:true})}
 function changeRules(mut,done){return gamesQ=gamesQ.then(async()=>{while(liveBusy)await new Promise(r=>setTimeout(r,50));liveBusy=true;
@@ -239,7 +239,7 @@ function changeRules(mut,done){return gamesQ=gamesQ.then(async()=>{while(liveBus
   catch(e){$("gamemsg").textContent="Couldn't save. Try again."}finally{liveBusy=false}})}
 document.addEventListener("change",e=>{const d=e.target.dataset||{},nm=i=>FAM.get().kids[i]?.name||"?";
  if(d.gg){const i=+d.gk,on=e.target.checked,g=FAM.GAMES.find(g=>g.id===d.gg);changeRules(r=>{r.kids[i].games[d.gg]=on},`Saved. ${nm(i)} ${on?"now sees":"no longer sees"} ${g.name}.`)}
- if(d.fk!==undefined){const i=+d.fk,v=+e.target.value;e.target.blur();changeRules(r=>{r.kids[i].flights=v},`Saved. ${nm(i)}: ${v?v+(v===1?" flight":" flights")+" per day":"no daily limit"}.`)}});
+ if(d.fk!==undefined){const i=+d.fk,v=+e.target.value;e.target.blur();changeRules(r=>{r.kids[i].flights=v},`Saved. ${nm(i)}: ${v?v+(v===1?" reward game":" reward games")+" per day":"no daily limit"}.`)}});
 function draw(){drawGames();
  const f=FAM.get(),all=FAM.logs(),now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range-1)).getTime();
  const L=all.filter(l=>l.t>=start);
@@ -292,7 +292,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.id=="refresh")return liveUpdate(true);
  if(b.id=="signout")return FAM.signOut();
  if(b.dataset.bk!==undefined){const i=+b.dataset.bk,n=+b.dataset.bn,nm=FAM.get().kids[i]?.name||"?";
-  return changeRules(r=>{const u=FAM.bonusUsed(i);r.kids[i].bonus=Math.max(u,Math.max(u,r.kids[i].bonus)+n)},n>0?`Saved. ${nm} got ${n} bonus flight${n>1?"s":""}.`:`Saved. Took back 1 bonus flight from ${nm}.`)}
+  return changeRules(r=>{const u=FAM.bonusUsed(i);r.kids[i].bonus=Math.max(u,Math.max(u,r.kids[i].bonus)+n)},n>0?`Saved. ${nm} got ${n} bonus game${n>1?"s":""}.`:`Saved. Took back 1 bonus game from ${nm}.`)}
  if(b.id=="newpin"){mode="create";entry="";gateText();$("dash").classList.add("hidden");$("gate").classList.remove("hidden");return}
  if(b.dataset.nopin){await FAM.setKidPin(+b.dataset.nopin,null);draw();$("kidmsg").textContent="PIN removed.";return}
  if(b.id=="savekids"){for(const i of [0,1,2,3]){const v=$("kp"+i)?.value.trim();if(v&&!/^[0-9]{4}$/.test(v)){$("kidmsg").textContent="A child's PIN must be exactly 4 digits.";return}}

@@ -39,3 +39,10 @@ Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.
 Parents → Games sets which games each child sees, flights per day and bonus flights. It is saved in the family
 record as `rewardLimit: {flights, kids:[{games, flights, bonus}]}` (an older plain number still works), because `kid_pull`
 already sends that field to name + PIN devices. A new game needs an entry in `FAM.GAMES` in `family.js` and `data-game` on its home tile.
+
+## Turbo Racers (race.html)
+3D car race (three.js, everything drawn in code). `race-game.js` holds the rules and the `LEVELS` table (Mini to Champion),
+`race-tracks.js` the four circuits, `race-world.js` the scenery, `race-cars.js` the cars. A race costs one ticket and counts
+towards the same daily limit as Dino Sky Rescue. Coins, best times and places are kept in the child's Dino Math save as
+`reward.race` and merged across devices in `FAM.mergeReward`. The first level offered depends on the child's age.
+Change the `?v=` numbers in race.html and in the imports of the race-*.js files together.
