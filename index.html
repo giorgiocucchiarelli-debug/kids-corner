@@ -39,7 +39,7 @@ a.tile b{font-size:clamp(24px,5vw,36px);line-height:1.05}
 a.tile small{font-size:16px;opacity:.9}
 a.tile svg{position:absolute;top:14px;right:10px;width:55%;max-width:220px;height:auto}
 a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
-.math{background:#14503f}.de{background:#16204a}.sky{background:linear-gradient(160deg,#3aa6e8,#ff8a5b)}.puz{background:linear-gradient(150deg,#e0317c,#5b2bc0)}a.puz svg{width:42%}.race{background:linear-gradient(160deg,#ff5a2a,#7a1fb8)}.sky2{background:linear-gradient(160deg,#2e7bd6,#7a5ad8)}
+.math{background:#14503f}.de{background:#16204a}.sky{background:linear-gradient(160deg,#3aa6e8,#ff8a5b)}.puz{background:linear-gradient(150deg,#e0317c,#5b2bc0)}a.puz svg{width:42%}.race{background:linear-gradient(160deg,#ff5a2a,#7a1fb8)}.bots{background:linear-gradient(160deg,#12b5d8,#4a1fb0 60%,#1a0f3d)}a.bots svg{width:40%}.sky2{background:linear-gradient(160deg,#2e7bd6,#7a5ad8)}
 .small{min-height:clamp(130px,24vw,170px)!important}
 .scores{background:#e98a15}.parents{background:#5b5466}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
@@ -74,6 +74,9 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
     <a class="tile race hidden" data-game="race" id="race" href="race.html">
       <svg viewBox="0 0 120 70" aria-hidden="true"><ellipse cx="60" cy="60" rx="50" ry="5" fill="#0004"/><path d="M4 22h20M0 32h16M6 42h12" stroke="#ffd34c" stroke-width="4" stroke-linecap="round"/><path d="M18 52Q16 38 30 35L42 33Q52 18 70 19Q82 20 90 33L108 38Q116 42 113 52Z" fill="#e0312b" stroke="#2a0a10" stroke-width="2"/><path d="M48 33Q56 23 66 23V33Z" fill="#bfeaff"/><path d="M70 23Q79 24 84 33H70Z" fill="#bfeaff"/><path d="M20 30h14v5H20z" fill="#2a0a10"/><circle cx="60" cy="44" r="7" fill="#fff"/><path d="M60 40v8" stroke="#111" stroke-width="3"/><g fill="#17181b"><circle cx="35" cy="52" r="10"/><circle cx="93" cy="52" r="10"/></g><g fill="#dfe3ea"><circle cx="35" cy="52" r="5"/><circle cx="93" cy="52" r="5"/></g></svg>
       <b>Turbo Racers 3D</b><small>Car race · 5 levels · win 🎟 with ★</small></a>
+    <a class="tile bots hidden" data-game="bots" id="bots" href="robots.html">
+      <svg viewBox="0 0 100 96" aria-hidden="true"><path d="M50 14V4" stroke="#cfd8e6" stroke-width="4"/><circle cx="50" cy="5" r="5" fill="#ff5a4a"/><rect x="24" y="14" width="52" height="38" rx="12" fill="#e9eef5" stroke="#1a1030" stroke-width="3"/><rect x="31" y="24" width="38" height="14" rx="7" fill="#1a1030"/><path d="M36 28l10 4-10 3zM64 28l-10 4 10 3z" fill="#ff3b4e"/><path d="M38 45h24" stroke="#1a1030" stroke-width="3" stroke-dasharray="4 3"/><rect x="18" y="24" width="7" height="16" rx="3" fill="#ff8a1f"/><rect x="75" y="24" width="7" height="16" rx="3" fill="#ff8a1f"/><path d="M22 60Q50 50 78 60L74 92H26Z" fill="#3e6fae" stroke="#1a1030" stroke-width="3"/><circle cx="50" cy="73" r="9" fill="#2fe6ff" stroke="#1a1030" stroke-width="3"/><path d="M4 66h14M2 78h16M82 66h14M82 78h16" stroke="#ffd34c" stroke-width="4" stroke-linecap="round"/></svg>
+      <b>Robot Storm 3D</b><small>Robot arena · 4 levels · win 🎟 with ★</small></a>
     <a class="tile sky hidden" data-game="sky" id="sky3d" href="reward3d.html">
       <svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="34" cy="62" rx="9" ry="11" fill="#fff" stroke="#0004" stroke-width="2"/><ellipse cx="54" cy="66" rx="7" ry="9" fill="#ffd34c" stroke="#0004" stroke-width="2"/><path d="M60 40 Q52 10 20 4 Q44 26 46 44Z" fill="#d4572a" stroke="#2a1a10" stroke-width="2"/><ellipse cx="62" cy="44" rx="24" ry="10" fill="#f08a3c" stroke="#2a1a10" stroke-width="2"/><ellipse cx="88" cy="34" rx="8" ry="7" fill="#f08a3c" stroke="#2a1a10" stroke-width="2"/><path d="M93 31 L118 37 L94 40Z" fill="#ffcf5a" stroke="#2a1a10" stroke-width="2"/><path d="M84 30 Q70 20 64 22 Q76 26 86 32Z" fill="#e0312b"/><circle cx="90" cy="33" r="2" fill="#111"/><ellipse cx="56" cy="34" rx="7" ry="6" fill="#7cc576" stroke="#2a1a10" stroke-width="2"/><path d="M66 44 Q58 14 36 2 Q48 26 50 48Z" fill="#f2a065" stroke="#2a1a10" stroke-width="2"/></svg>
       <b>Dino Sky Rescue 3D</b><small>3D reward game · win 🎟 with ★</small></a>
@@ -100,7 +103,7 @@ a.tile:focus-visible{outline:5px solid #ffc94a;outline-offset:4px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797932400"></script>
+<script src="family.js?v=1797940000"></script>
 <script src="attempts.js?v=1797927000"></script>
 <script>
 {
