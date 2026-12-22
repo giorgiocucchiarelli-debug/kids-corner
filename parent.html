@@ -148,7 +148,9 @@ td.num,th.num{text-align:right}
     </section>
     <div id="tutorsec"><h2>Tutor access</h2>
     <p class="note" style="margin-top:0">A tutor signs in with their own email at <b id="tlink"></b>. They can play the games together with the child you pick, and see that child's scores, practice time and recent rounds. They can't see the other children or this page.</p>
-    <div class="scroll"><table class="stack" id="tutors"></table></div>
+    <div id="tsignin" class="hidden"><p class="note">Your tutors are only shown after you sign in. Use the family email and password, not the parent PIN.</p>
+    <div class="row"><button class="btn main" id="tlogin">Sign in to manage tutors</button></div></div>
+    <div class="scroll" id="tlist"><table class="stack" id="tutors"></table></div>
     <div class="row" id="tadd"><input id="temail" type="email" placeholder="Tutor's email" autocomplete="off" style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
       <select id="tkid" aria-label="Child" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></select>
       <button class="btn main" id="tsave">Give access</button></div>
@@ -273,11 +275,17 @@ function draw(){drawGames();
 }
 async function tutors(){const f=FAM.get();$("tlink").textContent=location.host;
  $("tkid").innerHTML=f.kids.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join("");
- if(!FAM.sb){$("tutorsec").classList.add("hidden");return}
+ /* opened with the PIN only: keep the section, but managing tutors needs the family account */
+ $("tutorsec").classList.toggle("hidden",!FAM.client);
+ $("tsignin").classList.toggle("hidden",!!FAM.sb);["tlist","tadd"].forEach(i=>$(i).classList.toggle("hidden",!FAM.sb));
+ if(!FAM.sb)return;
  const r=await FAM.sb.from("viewers").select("email,kid,kid_name").eq("owner",FAM.uid).order("created_at");
  const L=r.data||[];
- $("tutors").innerHTML=`<thead><tr><th>Tutor</th><th>Child</th><th></th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${esc(v.email)}</td><td>${esc(f.kids[v.kid]?.name||v.kid_name||"?")}</td><td class="num"><button class="btn" data-del="${esc(v.email)}" data-dk="${v.kid}">Remove</button></td></tr>`).join(""):`<tr><td colspan="3">No tutors yet.</td></tr>`}</tbody>`}
+ $("tutors").innerHTML=`<thead><tr><th>Tutor</th><th>Child</th><th></th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${esc(v.email)}</td><td>${esc(f.kids[v.kid]?.name||v.kid_name||"?")}</td><td class="num"><button class="btn" data-del="${esc(v.email)}" data-dk="${v.kid}">Remove</button></td></tr>`).join(""):`<tr><td colspan="3">No tutors yet.</td></tr>`}</tbody>`;
+ try{if(sessionStorage.getItem("kc-to-tutors")){sessionStorage.removeItem("kc-to-tutors");$("tutorsec").scrollIntoView()}}catch(e){}}
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id=="tlogin"){const s=await FAM.loginUI({cancel:true,existingOnly:true,title:"Sign in to Kids’ Corner",sub:"Use your existing Kids’ Corner family email and password, not the parent PIN."});
+  if(s){try{sessionStorage.setItem("kc-to-tutors","1")}catch(e){}location.reload()}return}
  if(b.id=="tsave"){const em=$("temail").value.trim().toLowerCase(),k=+$("tkid").value;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$("tmsg").textContent="Type a valid email.";return}
   const r=await FAM.sb.from("viewers").upsert({owner:FAM.uid,email:em,kid:k,kid_name:FAM.get().kids[k]?.name||null,kid_age:FAM.get().kids[k]?.age||null},{onConflict:"owner,email,kid"});
