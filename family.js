@@ -34,7 +34,7 @@ window.FAM={
     bonus = all bonus flights ever given; the ones used are counted in the child's own save (reward.bonusUsed). */
  GAMES:[{id:"math",name:"Dino Math",on:[0,1,2,3],page:/math\.html$/},{id:"de",name:"Pop Star Deutsch",on:[0,1,2,3],page:/deutsch\.html$/},
   {id:"puzzle",name:"Pop Star Puzzle",on:[0],page:/puzzle\.html$/},{id:"sky",name:"Dino Sky Rescue",on:[1],page:/reward(3d)?\.html$/},
-  {id:"race",name:"Turbo Racers",on:[0,1,2,3],page:/race\.html$/}],
+  {id:"race",name:"Turbo Racers",on:[0,1,2,3],page:/race\.html$/},{id:"bots",name:"Robot Storm",on:[0,1],page:/robots\.html$/}],
  rulesKey:"kc-reward-limit",bonusKey:"kc-bonus-used-v1",
  rules(){let v=this.sb?null:this.read(this.rulesKey);if(v===null||v===undefined)v=this.get().rewardLimit;
   const num=(x,d)=>x!==null&&x!==undefined&&x!==""&&Number.isFinite(Number(x))?Math.max(0,Math.round(Number(x))):d;
@@ -135,6 +135,9 @@ window.FAM={
   if(a.race||b.race){const x=a.race||{},y=b.race||{},low=(p={},q={})=>{const o={...q};for(const i in p)o[i]=i in q?Math.min(p[i],q[i]):p[i];return o};
    const r={...y,...x,coins:Math.max(Number(x.coins)||0,Number(y.coins)||0),best:low(x.best,y.best),cup:low(x.cup,y.cup)},same=(p={})=>p.coins===r.coins&&["best","cup"].every(g=>Object.keys(r[g]).every(i=>p[g]?.[i]===r[g][i]));
    m.race=r;if(!same(a.race))down=true;if(!same(b.race))up=true}
+  /* robot game (robots.html): bolts only grow, best scores only go up */
+  if(a.bots||b.bots){const x=a.bots||{},y=b.bots||{},r={...y,...x,bolts:Math.max(Number(x.bolts)||0,Number(y.bolts)||0),best:{...y.best}};for(const i in x.best||{})r.best[i]=Math.max(Number(x.best[i])||0,Number(y.best?.[i])||0);
+   const same=(p={})=>p.bolts===r.bolts&&Object.keys(r.best).every(i=>p.best?.[i]===r.best[i]);m.bots=r;if(!same(a.bots))down=true;if(!same(b.bots))up=true}
   if(!k.reward&&!srv.reward)return;
   if(down){k.reward=m;this.write(key,S)}
   if(up)await this.client.rpc("kid_save",{p_token:tk,p_game:"math",p_data:{...k,reward:m}})},
@@ -205,7 +208,7 @@ window.FAM={
    const onHome=/(^|\/)(index\.html)?$/.test(location.pathname);
    if(m!==null&&!ks.includes(m)&&!this.meLocal())this.clearMe();
    /* games are played only after the child signed in on the home page (so the scores reach the parents) */
-   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward|puzzle|race)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
+   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward|puzzle|race|robots)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;

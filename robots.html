@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Robot Storm 3D</title>
+<meta name="claude:search" content="A 3D first-person arena game for children aged 9 to 12: waves of robots, a giant robot at the end and an escape against the clock. Four levels, three arenas, no blood. Touch controls for iPad and phone, mouse and keyboard on a computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0f1e;color:#fff;font:17px/1.4 "Baloo 2",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hidden{display:none!important}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 68px) 12px calc(env(safe-area-inset-bottom) + 12px);overflow:auto;z-index:2}
+.card{width:min(660px,100%);background:#171d33ee;border:3px solid #ffffff1f;border-radius:28px;padding:16px 16px 18px;box-shadow:0 12px 0 #0004;text-align:center}
+h1{margin:0;font-size:clamp(34px,8vw,52px);line-height:1;color:#5af0ff;text-shadow:0 4px 0 #7a1fd0}
+h2{margin:14px 0 6px;font-size:18px;line-height:1.1;font-weight:800}
+.go{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0 0}
+.tix{display:inline-flex;align-items:center;gap:8px;background:#ffd34c;color:#4a2a00;border-radius:999px;padding:4px 16px;font-weight:800;font-size:22px}
+.btn{font:inherit;font-weight:800;font-size:26px;min-height:64px;padding:0 30px;border:0;border-radius:22px;background:#2fae74;color:#fff;cursor:pointer;box-shadow:0 6px 0 #1a6b47;margin:4px 6px;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1a6b47}
+.btn:disabled{background:#5d6b80;box-shadow:0 6px 0 #3b4657;cursor:default}
+.btn.alt{background:#3b82f6;box-shadow:0 6px 0 #1f4fa8;font-size:20px;min-height:54px;padding:0 20px}
+button:focus-visible,a:focus-visible{outline:5px solid #ffd34c;outline-offset:3px}
+.pick{display:grid;gap:8px}
+.pick button{font:inherit;font-weight:800;font-size:15px;line-height:1.1;color:#fff;background:#ffffff14;border:3px solid transparent;border-radius:16px;min-height:62px;padding:6px 3px;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow-wrap:anywhere}
+.pick button i{font-style:normal;font-size:26px;line-height:1}
+.pick button.on{background:#ffd34c;color:#3a2200;border-color:#fff}
+.pick button.lock{opacity:.75}.pick img{width:100%;height:auto;aspect-ratio:30/17;object-fit:contain}.lock img{filter:brightness(.3)}
+.nt{margin:8px 0 0;font-size:16px;min-height:22px}
+.earn{background:#0003;border-radius:16px;padding:8px 12px;margin:12px 0 0;font-size:16px}.earn a{color:#ffd34c;font-weight:800}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:flex;justify-content:space-between;pointer-events:none;z-index:4}
+.top>*{pointer-events:auto}.top>span{margin-left:auto}
+.icon{font:inherit;font-weight:800;font-size:20px;min-width:52px;min-height:52px;padding:0 12px;border:0;border-radius:18px;background:#0b1020a8;color:#fff;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-grid;place-items:center}
+.big{position:fixed;left:0;right:0;top:24%;z-index:3;text-align:center;font-weight:800;font-size:clamp(44px,12vw,96px);line-height:1;color:#5af0ff;text-shadow:0 5px 0 #7a1fd0,0 0 24px #000a;pointer-events:none;opacity:0;padding:0 10px}
+.big.show{animation:ban 1.2s}@keyframes ban{0%{opacity:0;transform:scale(1.7)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.place{font-size:clamp(56px,13vw,92px);font-weight:800;line-height:1;margin:6px 0}
+.stats{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap;margin:10px 0;font-weight:700}
+.new{display:inline-block;background:#ffd34c;color:#4a2a00;border-radius:12px;padding:3px 12px;font-weight:800;margin:3px}
+.loading{position:fixed;inset:0;display:grid;place-items:center;font-size:44px;z-index:5;background:#0a0f1e}
+#levels{grid-template-columns:repeat(4,minmax(0,1fr))}#arenas{grid-template-columns:repeat(3,minmax(0,1fr))}#skins{grid-template-columns:repeat(6,minmax(0,1fr))}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-weight:700;text-align:left}.mini{display:flex;gap:6px}.pick.mini button{min-height:48px;padding:4px 14px;font-size:16px}
+#how{opacity:.85}
+/* while playing */
+.hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 2px 0 #0009,0 0 8px #0007;font-weight:800;line-height:1.1}
+.veil{position:absolute;inset:0;opacity:0}
+#hurtv{background:radial-gradient(ellipse at center,#0000 40%,#ff7a1add 125%)}#hurtv.blue{background:radial-gradient(ellipse at center,#0000 45%,#3bb8ffd0 125%)}
+#overv{background:radial-gradient(ellipse at center,#0000 55%,#c86bffb0 125%)}
+.life{position:absolute;left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 12px);width:clamp(150px,26vw,260px)}
+.bar{height:16px;border-radius:9px;background:#0b1020b0;border:2px solid #ffffff50;overflow:hidden}.bar i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(#7dffb4,#1fc46b)}.bar i.low{background:linear-gradient(#ffb36b,#ff5a1f)}
+.bar.sh{height:10px;margin-bottom:4px}.bar.sh i{background:linear-gradient(#a8ecff,#2aa9f5)}.life span{font-size:22px}#lives{font-size:17px;margin-left:8px;letter-spacing:2px}
+.mid{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:18px}.mid b{font-size:24px}.mid b.esc{font-size:44px;color:#3dff9a;font-variant-numeric:tabular-nums}
+#bossbar{width:min(44vw,420px);margin:5px auto 0}#bossbar .bar i{background:linear-gradient(#ff7aa8,#e0124f)}
+.pts{position:absolute;right:calc(env(safe-area-inset-right) + 72px);top:calc(env(safe-area-inset-top) + 12px);text-align:right}.pts b{font-size:26px;font-variant-numeric:tabular-nums}.pts span{display:block;color:#ffd34c;font-size:21px;min-height:24px;white-space:pre}
+#radar{position:absolute;left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 82px);width:clamp(84px,13vw,120px);height:auto;aspect-ratio:1}
+#cross{--g:7px;--h:0%;position:absolute;left:50%;top:50%;width:0;height:0;color:#fff}#cross i{position:absolute;background:currentColor;border-radius:2px;box-shadow:0 0 4px #000a}
+#cross i:nth-child(1),#cross i:nth-child(2){width:3px;height:10px;left:-1.5px}#cross i:nth-child(3),#cross i:nth-child(4){width:10px;height:3px;top:-1.5px}
+#cross i:nth-child(1){bottom:var(--g)}#cross i:nth-child(2){top:var(--g)}#cross i:nth-child(3){right:var(--g)}#cross i:nth-child(4){left:var(--g)}
+#cross u{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:currentColor}
+#cross.on{color:#ff5a4a}#cross em{position:absolute;left:-15px;top:-15px;width:30px;height:30px;opacity:0;transform:rotate(45deg);background:linear-gradient(#fff,#fff) 50% 0/3px 9px no-repeat,linear-gradient(#fff,#fff) 50% 100%/3px 9px no-repeat,linear-gradient(#fff,#fff) 0 50%/9px 3px no-repeat,linear-gradient(#fff,#fff) 100% 50%/9px 3px no-repeat}
+#cross.hit em{opacity:1}#cross.crit em{filter:drop-shadow(0 0 3px #ffd000) sepia(1) saturate(9) hue-rotate(-10deg);width:40px;height:40px;left:-20px;top:-20px}
+#cross s{position:absolute;left:-30px;top:34px;width:60px;height:5px;border-radius:3px;background:linear-gradient(90deg,#ffd34c,#ff4a1c) 0/var(--h) 100% no-repeat,#0006}#cross.hot s{animation:bl .25s infinite alternate}@keyframes bl{to{opacity:.25}}
+#dirs i{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}#dirs i::before{content:"";position:absolute;left:-46px;top:-132px;width:92px;height:28px;border-radius:50%/100% 100% 0 0;border-top:9px solid #ff7a1a;filter:drop-shadow(0 0 6px #ff7a1a)}
+#note{position:absolute;left:0;right:0;top:63%;text-align:center;font-size:clamp(20px,3.6vw,32px);opacity:0;white-space:pre-wrap;padding:0 20px}#note.hot{color:#ffd34c;font-size:clamp(28px,5.4vw,50px)}#note.show{animation:nt 1s}#note.tip.show{animation-duration:3.4s}@keyframes nt{0%{opacity:0;transform:scale(1.5)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+.guns{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.guns div{pointer-events:auto;touch-action:none;min-width:62px;min-height:52px;border-radius:16px;background:#0b10208c;border:3px solid #ffffff40;display:grid;place-items:center;grid-auto-flow:column;gap:5px;padding:0 9px;font-size:22px;cursor:pointer}.guns div b{font-size:19px}.guns .on{border-color:#5af0ff;background:#12405cd0}.guns .no{opacity:.4}
+#touch div.r{position:fixed;z-index:4;border-radius:50%;background:#0b102080;border:3px solid #ffffff59;display:grid;place-items:center;touch-action:none;overflow:hidden}
+#touch .r span{position:relative;pointer-events:none}#touch .r u{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none;background:#2aa9f5aa}
+#bfire{width:clamp(96px,14vw,124px);height:clamp(96px,14vw,124px);right:calc(env(safe-area-inset-right) + 26px);bottom:calc(env(safe-area-inset-bottom) + 78px);font-size:44px;border-color:#ff8a5b!important;background:#a8321c80!important}#bfire.on{background:#ff5a2ac0!important}
+#bjump{width:74px;height:74px;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + clamp(190px,26vw,214px));font-size:32px}
+#bdash{width:78px;height:78px;right:calc(env(safe-area-inset-right) + clamp(134px,19vw,164px));bottom:calc(env(safe-area-inset-bottom) + 72px);font-size:30px}#dashn{position:absolute!important;right:14px;bottom:8px;font-size:16px;font-weight:800}
+#bemp{width:78px;height:78px;right:calc(env(safe-area-inset-right) + clamp(116px,16vw,146px));bottom:calc(env(safe-area-inset-bottom) + clamp(158px,21vw,176px));font-size:32px}#bemp.full{border-color:#ffd34c!important;animation:pu .5s infinite alternate}@keyframes pu{to{transform:scale(1.1)}}#bemp u{background:linear-gradient(#ffd34cc0,#ff8a1fc0)!important}
+#stick{position:fixed;z-index:3;width:0;height:0;pointer-events:none;opacity:0}#stick.on{opacity:1}#stick::before{content:"";position:absolute;left:-62px;top:-62px;width:124px;height:124px;border-radius:50%;background:#0b102070;border:3px solid #ffffff59}#knob{position:absolute;left:-29px;top:-29px;width:58px;height:58px;border-radius:50%;background:#ffffffb0}
+#pad0{position:fixed;left:calc(env(safe-area-inset-left) + 34px);bottom:calc(env(safe-area-inset-bottom) + 70px);width:120px;height:120px;border-radius:50%;border:3px dashed #ffffff50;z-index:2;pointer-events:none;display:grid;place-items:center;font-size:40px;opacity:.7}
+.ov{z-index:4}.top{z-index:5}#note.tip{font-size:clamp(17px,2.5vw,24px)}#touch:has(#stick.on) #pad0{opacity:0}
+@media(max-width:560px){#skins{grid-template-columns:repeat(3,minmax(0,1fr))}#skins img{max-width:110px}.pick{gap:6px}.pick button{font-size:13px;padding:6px 0}.go{gap:8px}.go .tix{padding:4px 11px;font-size:18px}.go .btn{padding:0 14px;margin:4px 0}.btn{font-size:23px;padding:0 22px}.set{flex-wrap:wrap}.life{width:32vw}.pts b{font-size:21px}.pts span{font-size:17px}.mid{top:calc(env(safe-area-inset-top) + 72px)}#radar{top:calc(env(safe-area-inset-top) + 82px)}.guns{gap:5px}.guns div{min-width:52px;padding:0 6px;font-size:19px}#pad0{bottom:calc(env(safe-area-inset-bottom) + 84px);left:22px}}
+@media(orientation:landscape) and (max-height:520px){.card{width:min(820px,100%)}#bfire{width:92px;height:92px;bottom:calc(env(safe-area-inset-bottom) + 28px)}#bdash{width:68px;height:68px;bottom:calc(env(safe-area-inset-bottom) + 18px);right:calc(env(safe-area-inset-right) + 132px)}#bemp{width:68px;height:68px;bottom:calc(env(safe-area-inset-bottom) + 100px);right:calc(env(safe-area-inset-right) + 116px)}#bjump{width:68px;height:68px;bottom:calc(env(safe-area-inset-bottom) + 132px)}#radar{width:84px}#pad0{bottom:36px}}
+@media(prefers-reduced-motion:reduce){#bemp.full{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="loading" id="loading">🤖 …</div>
+<div class="big" id="big" aria-live="polite"></div>
+<!-- shown while playing; the automatic update never reloads the page while this is visible -->
+<div class="hud hidden" id="s-play">
+  <div class="veil" id="hurtv"></div><div class="veil" id="overv"></div><div class="veil" id="whitev"></div>
+  <div id="dirs"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u><em></em><s></s></div>
+  <div class="life"><div class="bar sh"><i id="sh"></i></div><div class="bar"><i id="hp"></i></div><span>⚡ <span id="hpn">100</span></span><span id="lives"></span></div>
+  <canvas id="radar" width="132" height="132"></canvas>
+  <div class="mid"><b id="hwave"></b> <span id="hleft"></span><div id="bossbar" class="hidden"><div class="bar"><i id="bosshp"></i></div></div></div>
+  <div class="pts"><b id="hscore">0</b><span id="hcombo"></span></div>
+  <div id="note"></div>
+  <div class="guns"><div id="g0">🔫<b id="a0">∞</b></div><div id="g1">💥<b id="a1"></b></div><div id="g2">🚀<b id="a2"></b></div></div>
+</div>
+<div id="touch" class="hidden"><div id="pad0">🕹️</div><div id="stick"><div id="knob"></div></div>
+  <div class="r" id="bfire" aria-label="Fire"><span>🎯</span></div><div class="r" id="bjump" aria-label="Jump"><span>⬆️</span></div><div class="r" id="bdash" aria-label="Dash"><u id="dashf"></u><span>💨</span><span id="dashn">2</span></div><div class="r" id="bemp" aria-label="Power blast"><u id="empf"></u><span>⚡</span></div></div>
+<div class="top">
+  <a class="icon" id="home" href="index.html" aria-label="Home">🏠</a>
+  <span><button class="icon" id="lang" type="button">DE</button> <button class="icon" id="snd" type="button" aria-label="Sound">🔊</button> <button class="icon hidden" id="pause" type="button" aria-label="Pause">⏸</button></span>
+</div>
+
+<div class="ov hidden" id="menu"><div class="card">
+  <h1>Robot Storm</h1>
+  <div class="go"><span class="tix">🎟 <span id="tix">0</span></span><button class="btn" id="play" type="button"></button><span class="tix">🔩 <span id="bolts">0</span></span></div>
+  <h2 data-t="hlevel"></h2><div class="pick" id="levels"></div><p class="nt" id="lnote"></p>
+  <h2 data-t="harena"></h2><div class="pick" id="arenas"></div><p class="nt" id="anote"></p>
+  <h2 data-t="hskin"></h2><div class="pick" id="skins"></div>
+  <h2 data-t="hset"></h2><div id="setm"></div><p class="nt" id="how"></p>
+  <div class="earn" id="earn"></div>
+</div></div>
+<div class="ov hidden" id="paused"><div class="card"><h1 data-t="paused"></h1><button class="btn" id="resume" type="button" data-t="resume"></button><br><button class="btn alt" id="quit" type="button" data-t="quit"></button><div id="setp"></div></div></div>
+<div class="ov hidden" id="over"><div class="card">
+  <h1 id="otitle"></h1><div class="place" id="oplace"></div><div id="onew"></div>
+  <div class="stats" id="ostats"></div><p class="nt" id="otip"></p>
+  <div style="margin-top:12px"><button class="btn" id="again" type="button"></button><button class="btn alt" id="tomenu" type="button" data-t="menu"></button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js?v=1797762383"></script>
+<script src="family.js?v=1797940000"></script>
+<script src="reward-wallet.js?v=1797929400"></script>
+<script>
+(()=>{let ok=false;try{const c=document.createElement("canvas");ok=!!c.getContext("webgl2")}catch(e){}if(!ok){window.NO3D=1;document.getElementById("loading").innerHTML='<div style="font-size:22px;text-align:center;padding:20px">This device is too old for the 3D game. / Dieses Gerät ist zu alt für das 3D-Spiel.<br><a href="index.html" style="color:#ffd34c">🏠</a></div>'}})();
+</script>
+<script type="module" src="robots-game.js?v=1797940000"></script>
+</body>
+</html>
