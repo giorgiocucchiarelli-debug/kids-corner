@@ -343,7 +343,7 @@ let parade=[];
 function world1(raw,quiet){const f=slow>0&&mode==="play"?.32:1;slow=Math.max(0,slow-raw);const dt=raw*f;clock+=dt;
  if(mode==="play"){for(let a=dt;a>1e-6&&mode==="play";a-=1/60)step(Math.min(a,1/60))}
  else if(mode==="menu")parade.forEach((e,i)=>{const a=clock*.16+i*TAU/parade.length;e.x=Math.sin(a)*4.6;e.z=Math.cos(a)*4.6;e.y=e.type==="drone"?1.9+Math.sin(clock*2)*.2:0;e.yaw=a+Math.PI/2;e.mv=.55;e.ph+=dt*4.4;e.at=Math.max(0,Math.sin(clock*1.5+i*2))*.6});
- if(quiet)return;for(const e of mode==="menu"?parade:bots)drawBot(e,dt);if(mode!=="menu"){fx.drawShots([...shots,...mine]);handStep(dt)}fx.step(dt,topAt,camera.position);world.update(clock,dt);viewStep(dt,raw);if(mode==="play")hud(raw)}
+ if(quiet)return;for(const e of mode==="menu"?parade:bots)if(!e.dead)drawBot(e,dt);if(mode!=="menu"){fx.drawShots([...shots,...mine]);handStep(dt)}fx.step(dt,topAt,camera.position);world.update(clock,dt);viewStep(dt,raw);if(mode==="play")hud(raw)}
 function draw(){renderer.clear();renderer.render(scene,camera);if((mode==="play"||mode==="pause")&&!(G?.end==="lose")){renderer.clearDepth();renderer.render(hand,hcam)}}
 function frame(ts){if(!window.__botsHold)requestAnimationFrame(frame);const now=ts/1000,raw=now-(last||now),dt=Math.min(.05,raw);last=now;if(mode==="pause"||document.hidden)return;world1(dt);draw();
  /* slow device: smooth matters more than sharp, so lower the resolution, then the shadows */
