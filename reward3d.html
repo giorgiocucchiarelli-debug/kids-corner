@@ -105,7 +105,7 @@ h1{margin:0;font-size:clamp(34px,8vw,54px);line-height:1;color:#ffd34c;text-shad
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797929400"></script>
+<script src="family.js?v=1797932400"></script>
 <script src="reward-wallet.js?v=1797929400"></script>
 <script>
 /* no WebGL (old device): use the classic 2D game, same tickets */
@@ -123,13 +123,13 @@ const UI={
   none:"No tickets left. Play a round of <a href='math.html'>Dino Math</a> or <a href='deutsch.html'>Pop Star Deutsch</a> to win more!",
   best:"Best run",total:"Eggs saved",eggs:"eggs",unlock:"Save {n} eggs",paused:"Paused",resume:"Keep flying",quit:"Stop",over:"Great flying!",rescued:"Eggs rescued",
   again:"Fly again (1 🎟)",menu:"Menu",record:"New record!",newrider:"New flyer: {n}!",dist:"Distance",storm:"METEOR STORM!",shield:"Shield!",magnet:"Egg magnet!",dbl:"Double eggs!",heart:"Extra heart!",go:"GO!",
-  today:"Flights today: {n} of {m}",done:"That was the last flight for today. Pip needs a rest! Come back tomorrow.",classic:"Classic 2D game"},
+  today:"Games today: {n} of {m}",done:"That was the last flight for today. Pip needs a rest! Come back tomorrow.",classic:"Classic 2D game"},
  de:{title:"Dino-Himmelsrettung 3D",tag:"Flieg mit Pip, dem Flugsaurier, durchs Vulkantal und rette die Dino-Eier!",play:"Flieg los! (1 🎟)",how:"Zieh den Finger zum Lenken: links, rechts, hoch und runter. Sammle Eier, weich Lava, Meteoren und anderen Fliegern aus.",
   earn:"Tickets gewinnen: jeder ★ in <a href='math.html'>Dino-Mathe</a> und jede Runde <a href='deutsch.html'>Pop Star Deutsch</a> gibt 1 🎟.",
   none:"Keine Tickets mehr. Spiel eine Runde <a href='math.html'>Dino-Mathe</a> oder <a href='deutsch.html'>Pop Star Deutsch</a>, um neue zu gewinnen!",
   best:"Rekord",total:"Gerettete Eier",eggs:"Eier",unlock:"Rette {n} Eier",paused:"Pause",resume:"Weiterfliegen",quit:"Aufhören",over:"Super geflogen!",rescued:"Gerettete Eier",
   again:"Nochmal (1 🎟)",menu:"Menü",record:"Neuer Rekord!",newrider:"Neuer Flieger: {n}!",dist:"Strecke",storm:"METEORSCHAUER!",shield:"Schutzschild!",magnet:"Eier-Magnet!",dbl:"Doppelte Eier!",heart:"Extra-Herz!",go:"LOS!",
-  today:"Flüge heute: {n} von {m}",done:"Das war der letzte Flug für heute. Pip muss sich ausruhen! Komm morgen wieder.",classic:"Klassisches 2D-Spiel"}};
+  today:"Spiele heute: {n} von {m}",done:"Das war der letzte Flug für heute. Pip muss sich ausruhen! Komm morgen wieder.",classic:"Klassisches 2D-Spiel"}};
 let lang=(()=>{try{return localStorage.getItem(LK)||"en"}catch(e){return "en"}})();
 const t=k=>UI[lang][k];
 
