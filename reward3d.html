@@ -20,6 +20,9 @@ h1{margin:0;font-size:clamp(34px,8vw,54px);line-height:1;color:#ffd34c;text-shad
 .tix .t{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff6;font-size:26px}
 .btn{font:inherit;font-weight:800;font-size:26px;min-height:64px;padding:0 30px;border:0;border-radius:22px;background:#2fae74;color:#fff;cursor:pointer;box-shadow:0 6px 0 #1a6b47;margin:14px 6px 4px;touch-action:manipulation}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1a6b47}
+.levels{display:flex;justify-content:center;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.levels button{font:inherit;font-weight:800;font-size:18px;min-height:48px;padding:0 16px;border-radius:16px;border:3px solid #ffffff33;background:#0003;color:#fff;cursor:pointer;touch-action:manipulation}
+.levels button.on{border-color:#ffd34c;background:#ffd34c;color:#4a2a00}
 .btn:disabled{background:#5d6b80;box-shadow:0 6px 0 #3b4657;cursor:default}
 .btn.alt{background:#3b82f6;box-shadow:0 6px 0 #1f4fa8;font-size:20px;min-height:54px;padding:0 20px}
 .btn.alt:active{box-shadow:0 2px 0 #1f4fa8}
@@ -78,6 +81,7 @@ h1{margin:0;font-size:clamp(34px,8vw,54px);line-height:1;color:#ffd34c;text-shad
     <h1 data-t="title"></h1>
     <p class="tag" data-t="tag"></p>
     <span class="tix"><span class="t">🎟</span><span id="tix">0</span></span>
+    <div class="levels" id="levels" role="group"></div>
     <div><button class="btn" id="play" type="button"></button></div>
     <p class="how" data-t="how"></p>
     <div class="earn" id="earn"></div>
@@ -106,7 +110,7 @@ h1{margin:0;font-size:clamp(34px,8vw,54px);line-height:1;color:#ffd34c;text-shad
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
 <script src="family.js?v=1797940000"></script>
-<script src="reward-wallet.js?v=1797929400"></script>
+<script src="reward-wallet.js?v=1797940100"></script>
 <script>
 /* no WebGL (old device): use the classic 2D game, same tickets */
 (()=>{let ok=false;try{const c=document.createElement("canvas");ok=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}if(!ok)location.replace("reward.html")})();
@@ -114,7 +118,7 @@ h1{margin:0;font-size:clamp(34px,8vw,54px);line-height:1;color:#ffd34c;text-shad
 <script type="module">
 import * as THREE from "./vendor/three-0.187.0.min.js";
 const $=i=>document.getElementById(i);
-const {RIDERS,saveKid,limit,flownToday,canFly,fly,bonusHtml,wallet}=KCReward;
+const {RIDERS,saveKid,limit,flownToday,canFly,fly,bonusHtml,wallet,LEVELS,level,setLevel}=KCReward;
 const LK="kc-reward-lang";
 /* ================= words ================= */
 const UI={
@@ -366,7 +370,7 @@ const rivalSkin={body:"#6b6470",belly:"#b8b0bc",wing:"#463e50",crest:"#2a2a2a"};
 const P={x:0,y:9,tx:0,ty:9,vx:0,vy:0,z:0,prevX:0,prevY:9};
 let mode="load",G=null,shake=0,clock=0;
 const BASE_SPEED=19,MAX_SPEED=40;
-function newGame(){G={t:0,dist:0,speed:BASE_SPEED,lives:3,inv:0,eggs:0,items:[],next:{egg:.5,pattern:2.5,vent:4,meteor:7,rival:14,power:9},storm:0,stormNext:42,shield:0,magnet:0,dbl:0};
+function newGame(){const L=LEVELS[level()];G={L,maxLives:L.lives,t:0,dist:0,speed:BASE_SPEED*L.speed,lives:L.lives,inv:0,eggs:0,items:[],next:{egg:.5,pattern:2.5,vent:4,meteor:7,rival:14,power:9},storm:0,stormNext:42,shield:0,magnet:0,dbl:0};
  Object.assign(P,{x:0,y:9,tx:0,ty:9,vx:0,vy:0});renderHearts();banner(t("go"))}
 const fwd=new THREE.Vector3(),right=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
 function pathFrame(z){fwd.set(riverX(z-2)-riverX(z+2),0,-4).normalize();right.crossVectors(fwd,UP).normalize()}
@@ -379,23 +383,23 @@ function spawn(dt){const n=G.next,storm=G.storm>0,ahead=P.z-150;for(const k in n
  if(n.pattern<=0){const type=Math.random()*3|0,cx=rnd(-7,7),cy=rnd(5,14),kind=["g","b","p"][Math.random()*3|0];
   for(let i=0;i<7;i++){const a=i/6;const x=type===0?cx:type===1?cx+Math.sin(a*Math.PI*2)*4:cx-6+a*12,y=type===0?cy+Math.sin(a*Math.PI)*5:type===1?cy+Math.cos(a*Math.PI*2)*3:cy;spawnEgg(x,y,ahead-i*5,kind)}n.pattern=rnd(4.5,7)}
  if(n.vent<=0){const z=P.z-rnd(70,105),cx=rnd(-9,9),x=riverX(z)+cx,ring=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#ff5a10",blending:THREE.AdditiveBlending,depthWrite:false}));
-  ring.position.set(x,Math.max(ground(x,z),-.6)+.5,z);ring.scale.set(7,3,1);addItem({k:"vent",obj:ring,r:0,tt:1.1,cx,z});n.vent=storm?rnd(1.4,2.2):Math.max(1.8,rnd(3.6,5)-G.t*.012)}
- if(n.meteor<=0){const T=1.7,tz=P.z-G.speed*T,cx=clamp(P.x+rnd(-5,5),-9,9),cy=clamp(P.y+rnd(-4,4),3,18),target=worldAt(cx,cy,tz);
+  ring.position.set(x,Math.max(ground(x,z),-.6)+.5,z);ring.scale.set(7,3,1);addItem({k:"vent",obj:ring,r:0,tt:1.1,cx,z});n.vent=(storm?rnd(1.4,2.2):Math.max(1.8,rnd(3.6,5)-G.t*.012))*G.L.haz}
+ if(n.meteor<=0){const T=1.7,tz=P.z-G.speed*T,cx=clamp(P.x+rnd(-G.L.aim,G.L.aim),-9,9),cy=clamp(P.y+rnd(-G.L.aim*.8,G.L.aim*.8),3,18),target=worldAt(cx,cy,tz);
   const start=target.clone().add(new THREE.Vector3(rnd(-50,50),70,-60)),vel=target.clone().sub(start).divideScalar(T);
   const o=hotRock(1.5);o.position.copy(start);const ret=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex,depthTest:false,transparent:true}));ret.position.copy(target);ret.scale.setScalar(4);scene.add(ret);
-  addItem({k:"meteor",obj:o,r:2.1,vel,ret,life:T+2});sfx.warn();sfx.whoosh();n.meteor=storm?rnd(.8,1.3):Math.max(2.4,rnd(6,8)-G.t*.02)}
- if(n.rival<=0&&G.t>18){const o=pteraModel(rivalSkin,{rider:false});o.rotation.order="YXZ";const cx=rnd(-8,8),cy=rnd(5,15);worldAt(cx,cy,P.z-170,o.position);addItem({k:"rival",obj:o,r:2.2,cx,cy,ph:rnd(0,6)});n.rival=rnd(9,13);setTimeout(sfx.screech,1500)}
- if(n.power<=0){const opts=["shield","magnet","dbl"];if(G.lives<3)opts.push("heart","heart");const kind=opts[Math.random()*opts.length|0];
+  addItem({k:"meteor",obj:o,r:2.1,vel,ret,life:T+2});sfx.warn();sfx.whoosh();n.meteor=(storm?rnd(.8,1.3):Math.max(2.4,rnd(6,8)-G.t*.02))*G.L.haz}
+ if(n.rival<=0&&G.t>G.L.rivalAfter){const o=pteraModel(rivalSkin,{rider:false});o.rotation.order="YXZ";const cx=rnd(-8,8),cy=rnd(5,15);worldAt(cx,cy,P.z-170,o.position);addItem({k:"rival",obj:o,r:2.2,cx,cy,ph:rnd(0,6)});n.rival=rnd(9,13);setTimeout(sfx.screech,1500)}
+ if(n.power<=0){const opts=["shield","magnet","dbl"];if(G.lives<G.maxLives)opts.push("heart","heart");const kind=opts[Math.random()*opts.length|0];
   const o=new THREE.Group(),col={shield:"#3aa8ff",magnet:"#ff4d6d",dbl:"#ffb020",heart:"#ff3d5a"}[kind];
   const orb=new THREE.Mesh(new THREE.SphereGeometry(.9,24,16),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.8,metalness:.3,roughness:.2,transparent:true,opacity:.85}));o.add(orb);
   const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex({shield:"🛡",magnet:"🧲",dbl:"×2",heart:"❤"}[kind],col),depthWrite:false}));ic.scale.setScalar(1.9);ic.position.y=0;o.add(ic);
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.setScalar(6);o.add(gl);
   worldAt(rnd(-7,7),rnd(5,14),P.z-150,o.position);addItem({k:"power",kind,obj:o,r:2.2});n.power=rnd(11,16)}
- G.stormNext-=dt;if(G.stormNext<=0&&G.storm<=0){G.storm=9;G.stormNext=rnd(38,50);banner(t("storm"),true);sfx.warn();setTimeout(sfx.warn,150);setTimeout(sfx.warn,300)}
+ G.stormNext-=dt;if(G.L.storm&&G.stormNext<=0&&G.storm<=0){G.storm=9;G.stormNext=rnd(38,50);banner(t("storm"),true);sfx.warn();setTimeout(sfx.warn,150);setTimeout(sfx.warn,300)}
  if(G.storm>0)G.storm-=dt}
 function banner(txt,red){const b=$("banner");b.textContent=txt;b.classList.toggle("red",!!red);b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
 const heartSvg=on=>`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.4-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.6-8 11-8 11z" fill="${on?"#ff3d5a":"#0005"}" stroke="${on?"#7a0d22":"#fff9"}" stroke-width="1.5"/>${on?'<ellipse cx="8.5" cy="9" rx="1.8" ry="1.1" fill="#fff9" transform="rotate(-35 8.5 9)"/>':""}</svg>`;
-function renderHearts(){$("hearts").innerHTML=[0,1,2].map(i=>heartSvg(i<G.lives)).join("")}
+function renderHearts(){$("hearts").innerHTML=Array.from({length:G.maxLives},(_,i)=>heartSvg(i<G.lives)).join("")}
 function hurt(){if(G.inv>0)return;
  if(G.shield>0){G.shield=0;G.inv=1;burst(player.position,["#7fd8ff","#ffffff"],40,12,.9,.8,0);tone(500,.2,"sine",.15,400);return}
  G.lives--;G.inv=2;shake=1.1;sfx.hit();renderHearts();burst(player.position,["#ff7a3c","#ffd34c","#ffffff"],50,14,1,1,-4);
@@ -405,7 +409,7 @@ function collect(it){
  if(it.k==="egg"){const v=(it.kind==="gold"?5:1)*(G.dbl>0?2:1);G.eggs+=v;$("hegg").textContent=G.eggs;(it.kind==="gold"?sfx.gold:sfx.egg)();
   burst(it.obj.position,it.kind==="gold"?["#ffd34c","#fff3a0","#ffffff"]:["#ffffff","#d8ffb8","#ffd8ec"],it.kind==="gold"?40:16,it.kind==="gold"?9:6,.5,.7,-3)}
  else if(it.k==="power"){sfx.power();burst(it.obj.position,["#ffffff","#ffd34c","#7fd8ff"],36,10,.7,.8,0);
-  if(it.kind==="shield"){G.shield=10;banner(t("shield"))}else if(it.kind==="magnet"){G.magnet=10;banner(t("magnet"))}else if(it.kind==="dbl"){G.dbl=10;banner(t("dbl"))}else{G.lives=Math.min(3,G.lives+1);renderHearts();banner(t("heart"))}}}
+  if(it.kind==="shield"){G.shield=10;banner(t("shield"))}else if(it.kind==="magnet"){G.magnet=10;banner(t("magnet"))}else if(it.kind==="dbl"){G.dbl=10;banner(t("dbl"))}else{G.lives=Math.min(G.maxLives,G.lives+1);renderHearts();banner(t("heart"))}}}
 function removeItem(it){scene.remove(it.obj);if(it.ret)scene.remove(it.ret);it.dead=true}
 
 /* ================= update ================= */
@@ -419,7 +423,7 @@ function updatePlayer(dt,auto){
  worldAt(P.x,P.y,P.z,player.position);
  player.rotation.set(clamp(P.vy*.035,-.45,.45),Math.atan2(-fwd.x,-fwd.z),clamp(-P.vx*.05,-.6,.6));
  flap(player,dt,P.vy>2?1.5:1,P.vy<-3?.55:1)}
-function updateGame(dt){G.t+=dt;G.speed=Math.min(MAX_SPEED,BASE_SPEED+G.t*.22);G.dist+=G.speed*dt;
+function updateGame(dt){G.t+=dt;G.speed=Math.min(MAX_SPEED*G.L.maxSpeed,BASE_SPEED*G.L.speed+G.t*.22*G.L.accel);G.dist+=G.speed*dt;
  G.inv=Math.max(0,G.inv-dt);G.shield=Math.max(0,G.shield-dt);G.magnet=Math.max(0,G.magnet-dt);G.dbl=Math.max(0,G.dbl-dt);
  spawn(dt);
  const pp=player.position;player.visible=!(G.inv>0&&Math.sin(clock*40)>0);
@@ -442,7 +446,7 @@ function updateGame(dt){G.t+=dt;G.speed=Math.min(MAX_SPEED,BASE_SPEED+G.t*.22);G
    const gy=ground(o.position.x,o.position.z);if(o.position.y<Math.max(gy,-.6)){burst(o.position,["#ffb040","#ff6a20","#fff1a8"],60,16,1.4,1.1,-10);sfx.boom();shake=Math.max(shake,.4);removeItem(it)}
    else if(it.life<=0)removeItem(it)}
   else if(it.k==="rival"){it.ph+=dt*2;o.position.z+=16*dt;const z=o.position.z;o.position.x=riverX(z)+it.cx+Math.sin(it.ph)*3;o.position.y=it.cy+Math.sin(it.ph*1.3)*2;pathFrame(z);o.rotation.set(0,Math.atan2(fwd.x,fwd.z),Math.cos(it.ph)*.3);flap(o,dt,1.2);pathFrame(P.z)}
-  if(!it.dead&&it.r>0&&o.position.distanceTo(pp)<it.r+(it.k==="egg"||it.k==="power"?1.1:.6)){
+  if(!it.dead&&it.r>0&&o.position.distanceTo(pp)<(it.k==="egg"||it.k==="power"?it.r+1.1:it.r*G.L.hit+.6)){
    if(it.k==="egg"||it.k==="power"){collect(it);removeItem(it)}else if(G.inv<=0){hurt();if(G.shield<=0&&it.k!=="rival")removeItem(it)}}
   if(!it.dead&&o.position.z>P.z+20)removeItem(it)}
  G.items=G.items.filter(i=>!i.dead);
@@ -505,7 +509,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.environment=scene.environmen
  renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setClearColor(0x000000,1)}
 function menu(){mode="menu";const w=wallet();riderId=w.r.rider||"pip";if(player?.userData.rd.id!==riderId)setRider(riderId);words();windOn(false);
  const L=limit(),f=flownToday(w.r),rest=L>0&&f>=L;
- $("tix").textContent=w.tickets;$("play").textContent=t("play");$("play").disabled=!canFly(w);
+ drawLevels();$("tix").textContent=w.tickets;$("play").textContent=t("play");$("play").disabled=!canFly(w);
  $("earn").innerHTML=(canFly(w)?t("earn"):rest?`<b>${t("done")}</b>`:t("none"))+(L>0?`<div style="margin-top:6px;font-weight:800">${t("today").replace("{n}",Math.min(f,L)).replace("{m}",L)}</div>`:"")+bonusHtml(w.r,lang);
  $("stats").innerHTML=`<span>🏆 ${t("best")}: ${w.r.best||0} ${t("eggs")}</span><span>🥚 ${t("total")}: ${w.r.eggs||0}</span>`;
  const R=$("riders");R.innerHTML="";
@@ -514,6 +518,8 @@ function menu(){mode="menu";const w=wallet();riderId=w.r.rider||"pip";if(player?
   const s=document.createElement("small");s.textContent=locked?"🔒 "+t("unlock").replace("{n}",rd.need):rd[lang];b.appendChild(s);
   b.onclick=()=>{if(locked){tone(200,.1,"square",.06);return}saveKid(k=>{k.reward={...(k.reward||{}),rider:rd.id}});tone(880,.08,"triangle",.1);menu()};R.appendChild(b)}
  show("menu")}
+function drawLevels(){const cur=level();$("levels").innerHTML=Object.entries(LEVELS).map(([id,L])=>`<button type="button" data-lv="${id}" class="${id===cur?"on":""}" aria-pressed="${id===cur}">${L.icon} ${L[lang]}</button>`).join("");
+ $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{setLevel(b.dataset.lv);tone(880,.08,"triangle",.1);drawLevels()})}
 function clearItems(){if(G)for(const it of G.items)removeItem(it);parts.length=0}
 function start(){if(!fly()){menu();return}ac();
  clearItems();newGame();$("hegg").textContent="0";mode="play";show(null);sfx.go();windOn(true)}
