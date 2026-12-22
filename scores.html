@@ -60,18 +60,21 @@ h2{font-size:24px;margin:24px 0 8px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=1797806475"></script>
-<script src="attempts.js?v=1797773240"></script>
+<script src="family.js?v=1797927000"></script>
+<script src="attempts.js?v=1797927000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
 <script src="stories3.js?v=17"></script>
 <script>
 {
-const T={en:{title:"My scores",week:"This week",last:"Latest rounds",right:"right this week",wrong:"wrong this week",acc:"right overall",best:"best round",math:"Math",de:"German",stars:"stars",dinos:"dinosaurs",moves:"dance moves",none:"No rounds yet. Go and play!",days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],streak:"days in a row"},
- de:{title:"Meine Punkte",week:"Diese Woche",last:"Letzte Runden",right:"richtig diese Woche",wrong:"falsch diese Woche",acc:"richtig insgesamt",best:"beste Runde",math:"Mathe",de:"Deutsch",stars:"Sterne",dinos:"Dinos",moves:"Tanzschritte",none:"Noch keine Runden. Los, spiel!",days:["So","Mo","Di","Mi","Do","Fr","Sa"],streak:"Tage in Folge"}};
+const T={en:{title:"My scores",week:"This week",last:"Latest rounds",right:"right this week",wrong:"wrong this week",acc:"right overall",best:"best round",math:"Math",de:"German",stars:"stars",dinos:"dinosaurs",moves:"dance moves",none:"No rounds yet. Go and play!",days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],streak:"days in a row",puzzle:"Puzzle",pdone:"puzzles finished",pbig:"most pieces"},
+ de:{title:"Meine Punkte",week:"Diese Woche",last:"Letzte Runden",right:"richtig diese Woche",wrong:"falsch diese Woche",acc:"richtig insgesamt",best:"beste Runde",math:"Mathe",de:"Deutsch",stars:"Sterne",dinos:"Dinos",moves:"Tanzschritte",none:"Noch keine Runden. Los, spiel!",days:["So","Mo","Di","Mi","Do","Fr","Sa"],streak:"Tage in Folge",puzzle:"Puzzle",pdone:"Puzzles geschafft",pbig:"meiste Teile"}};
 const ACT={"little-colors":"Colors / Farben","little-shapes":"Shapes / Formen","little-size":"Big and small / Groß und klein","little-more":"More / Mehr","little-same":"Find the same / Finde das Gleiche","little-numbers":"Numbers / Zahlen","little-mix":"Mix",math:"Dino Math",mj:"Michael Jackson",cook:"Cooking / Kochen",dino:"Dinosaurs / Dinosaurier",soccer:"Football / Fußball",balloon:"Balloons / Ballons",count:"Counting / Zählen",memory:"Memory",animals:"Pictures / Bilder",trace:"Writing / Schreiben",spell:"Build words / Wörter",first:"First letter",mix:"Mix"};
 const $=i=>document.getElementById(i);
+/* puzzles finished on a device without the family account are not in FAM.logs() */
+const puzRows={};
+function getPuz(){const i=sel;if(puzRows[i])return;puzRows[i]=[];KCAttempts.progress(i,"puzzle").then(r=>{puzRows[i]=r;if(sel===i&&r.length)draw()})}
 let lang="en",sel=0;try{lang=localStorage.getItem("scores-lang")||"en";sel=+(sessionStorage.getItem("scores-kid")||0)}catch(e){}
 const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 function draw(){
@@ -93,7 +96,12 @@ function draw(){
    <div class="figs">${[["✓ "+wOk,t.right],["✗ "+wKo,t.wrong],[tOk+tKo?Math.round(tOk/(tOk+tKo)*100)+"%":"–",t.acc],reward].map(([v,l])=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>
    <div class="week">${byDay.map(x=>`<div class="day"><b>${x.ok||""}</b><div class="col" style="height:${(x.ok+x.ko)/max*100}%"><i class="g" style="flex:${x.ok}"></i><i class="r" style="flex:${x.ko}"></i></div><small>${t.days[x.d.getDay()]}</small></div>`).join("")}</div>
    <h3>${t.last}</h3><div class="list">${last.length?last.map(l=>`<div><span>${esc(KCAttempts.activityLabel(l.game,l.act,l.lang,ACT))}${l.lang=="en"?" (EN)":""}</span><b class="ok">✓ ${l.ok}</b><b class="ko">✗ ${l.ko}</b></div>`).join(""):`<p class="empty">${t.none}</p>`}</div></section>`};
- $("genres").innerHTML=block("math",[(dmk.dinos||[]).length+"/12","🦖 "+t.dinos])+block("de",[(psk.moves||["moonwalk"]).length+"/7","💃 "+t.moves]);
+ /* a puzzle has no right or wrong answers: show what was finished and how long it took */
+ const puz=()=>{const seen=new Set(),mine=[...logs.filter(l=>l.kid===sel&&l.game==="puzzle"),...(puzRows[sel]||[])].filter(l=>{if(l.attempt_done===false||seen.has(l.attempt_key))return false;seen.add(l.attempt_key);return true}).sort((a,b)=>new Date(a.t)-new Date(b.t));if(!mine.length)return "";
+  const big=Math.max(...mine.map(l=>Number(String(l.act).split("-")[1])||0));
+  return `<section class="genre de"><h2>${t.puzzle}</h2><div class="figs">${[[mine.length,t.pdone],[big,t.pbig]].map(([v,l])=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>
+   <h3>${t.last}</h3><div class="list">${mine.slice(-4).reverse().map(l=>`<div><span>${esc(KCAttempts.activityLabel(l.game,l.act,l.lang,ACT))}</span><b class="ok">✓${l.sec?` ${Math.max(1,Math.round(l.sec/60))} min`:""}</b></div>`).join("")}</div></section>`};
+ $("genres").innerHTML=block("math",[(dmk.dinos||[]).length+"/12","🦖 "+t.dinos])+block("de",[(psk.moves||["moonwalk"]).length+"/7","💃 "+t.moves])+puz();getPuz();
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;

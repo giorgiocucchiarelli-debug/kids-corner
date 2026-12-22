@@ -77,8 +77,8 @@ td.num,th.num{text-align:right}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=1797806475"></script>
-<script src="attempts.js?v=1797773240"></script>
+<script src="family.js?v=1797927000"></script>
+<script src="attempts.js?v=1797927000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
@@ -88,7 +88,7 @@ td.num,th.num{text-align:right}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ACT={"little-colors":"Colors","little-shapes":"Shapes","little-size":"Big and small","little-more":"Which has more?","little-same":"Find the same","little-numbers":"Numbers 1 to 5","little-mix":"Little mix",math:"Dino Math",mj:"Michael Jackson stories",cook:"Cooking stories",dino:"Dinosaur stories",soccer:"Football stories",balloon:"Balloons",count:"Counting",memory:"Memory",animals:"Pictures",trace:"Writing letters",spell:"Build words",first:"First letter",mix:"Mix"};
-const GAME={math:"Math",de:"German"};
+const GAME={math:"Math",de:"German",puzzle:"Puzzle"};
 const mins=s=>Math.round(s/60);
 const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
@@ -113,7 +113,7 @@ function draw(){const g=grants[sel],name=g.kid_name||"Child";
  const L=data.logs.filter(l=>l.t>=start&&l.attempt_done!==false),acc=m=>{const ok=m.reduce((a,l)=>a+l.ok,0),ko=m.reduce((a,l)=>a+l.ko,0);return ok+ko?Math.round(ok/(ok+ko)*100)+"%":"–"};
  const last=data.logs[data.logs.length-1];
  const fig=(v,l)=>`<div class="fig"><b>${esc(v)}</b><small>${esc(l)}</small></div>`;
- $("figs").innerHTML=fig(mins(sec())+" min","recorded practice (Math "+mins(sec("math"))+" · German "+mins(sec("de"))+")")
+ $("figs").innerHTML=fig(mins(sec())+" min","recorded practice (Math "+mins(sec("math"))+" · German "+mins(sec("de"))+(sec("puzzle")?" · Puzzle "+mins(sec("puzzle")):"")+")")
   +fig(L.length,"rounds played")+fig(acc(L.filter(l=>l.game=="math")),"right in Math")+fig(acc(L.filter(l=>l.game=="de")),"right in German")
   +fig((data.math.dinos||[]).length+"/12","dinosaurs hatched")+fig((data.de.moves||["moonwalk"]).length+"/7","dance moves won")+fig(last?ago(last.t):"Never","last played");
  const per=days.map(d=>[sec("math",dk(d)),sec("de",dk(d))]),max=Math.max(60,...per.map(r=>r[0]+r[1]));
@@ -121,7 +121,7 @@ function draw(){const g=grants[sel],name=g.kid_name||"Child";
  const groups={};L.forEach(l=>{const k=l.game+"|"+l.act+"|"+(l.lang||"");(groups[k]=groups[k]||[]).push(l)});
  const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
  $("acts").innerHTML=`<thead><tr><th>Subject</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([k,m])=>{const [game,act,lg]=k.split("|");
-  return `<tr><td>${GAME[game]||esc(game)}</td><td>${esc(ACT[act]||act)}${lg=="en"&&game=="de"?" (in English)":""}</td><td class="num">${m.length}</td><td class="num">${acc(m)}</td><td class="num">${mins(m.reduce((a,l)=>a+KCAttempts.practiceSeconds(l),0))}</td></tr>`}).join(""):`<tr><td colspan="5">No rounds in this period yet.</td></tr>`}</tbody>`;
+  return `<tr><td>${GAME[game]||esc(game)}</td><td>${esc(game=="puzzle"?KCAttempts.activityLabel(game,act,lg,ACT):ACT[act]||act)}${lg=="en"&&game=="de"?" (in English)":""}</td><td class="num">${m.length}</td><td class="num">${acc(m)}</td><td class="num">${mins(m.reduce((a,l)=>a+KCAttempts.practiceSeconds(l),0))}</td></tr>`}).join(""):`<tr><td colspan="5">No rounds in this period yet.</td></tr>`}</tbody>`;
  const rec=data.logs.filter(l=>l.attempt_done!==false).slice(-40).reverse();
  $("recent").innerHTML=`<thead><tr><th>When</th><th>Subject</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(KCAttempts.activityLabel(l.game,l.act,l.lang,ACT))}${l.lang=="en"&&l.game=="de"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${mins(KCAttempts.practiceSeconds(l))}</td></tr>`).join(""):`<tr><td colspan="6">No sessions yet.</td></tr>`}</tbody>`;
 }
