@@ -33,5 +33,12 @@ function wallet(){const {mk,earned}=readKid();let r=mk?.reward;
  return {r,earned,tickets:Math.max(0,earned-(Number(r.spent)||0))}}
 
 
-window.KCReward={RIDERS,readKid,saveKid,limit,flownToday,canFly,wallet,setMe(i){me=i},get me(){return me}};
+/* difficulty: Easy is the default (slower, 5 hearts, fewer hazards); the child's choice is saved */
+const LEVELS={
+ easy:{icon:"🐣",en:"Easy",de:"Leicht",lives:5,speed:.72,maxSpeed:.62,accel:.5,haz:1.9,rivalAfter:45,storm:false,hit:.75,aim:9},
+ normal:{icon:"🦖",en:"Normal",de:"Normal",lives:3,speed:1,maxSpeed:1,accel:1,haz:1,rivalAfter:18,storm:true,hit:1,aim:5},
+ hard:{icon:"🔥",en:"Hard",de:"Schwer",lives:3,speed:1.25,maxSpeed:1.25,accel:1.4,haz:.65,rivalAfter:8,storm:true,hit:1.1,aim:3}};
+function level(){const id=readKid().mk?.reward?.level;return LEVELS[id]?id:"easy"}
+function setLevel(id){if(LEVELS[id])saveKid(k=>{k.reward={...(k.reward||{}),level:id}})}
+window.KCReward={LEVELS,level,setLevel,RIDERS,readKid,saveKid,limit,flownToday,canFly,wallet,setMe(i){me=i},get me(){return me}};
 })();
