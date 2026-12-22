@@ -169,7 +169,7 @@ window.FAM={
    const onHome=/(^|\/)(index\.html)?$/.test(location.pathname);
    if(m!==null&&!ks.includes(m)&&!this.meLocal())this.clearMe();
    /* games are played only after the child signed in on the home page (so the scores reach the parents) */
-   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
+   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward|puzzle)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;
@@ -205,7 +205,7 @@ window.FAM={
    this.write(this.logKey,logs.map(l=>{const t=new Date(l.t).getTime(),x={...l,t};if(mine[t+"|"+l.kid])x.items=mine[t+"|"+l.kid];return x}))}
  },
  async signOut(){try{await this.sb?.auth.signOut()}catch(e){}
-  [this.key,this.logKey,"kids-usage-v1",this.pinKey,this.meKey,"kc-attempt-journal-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  [this.key,this.logKey,"kids-usage-v1",this.pinKey,this.meKey,"kc-attempt-journal-v1","kc-puzzle-v1","dino-math-v1","pop-star-deutsch-v1"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   try{sessionStorage.clear()}catch(e){}location.href="index.html"},
  /* Parents page: connect this device to the family account (online sync) */
  async connect(){if(!this.client)return;if(await this.loginUI({cancel:true}))location.reload()},
