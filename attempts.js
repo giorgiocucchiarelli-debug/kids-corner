@@ -46,7 +46,7 @@
   if(clock?.id===a?.id)clock=null;
  }
  function practiceSeconds(row){
-  if(row.attempt_done===false&&!(Number(row.ok)+Number(row.ko)>0))return 0;
+  if(row.attempt_done===false&&row.game!=="puzzle"&&!(Number(row.ok)+Number(row.ko)>0))return 0;
   const sec=Number(row.sec);
   return Number.isFinite(sec)&&sec>0?sec:0;
  }
@@ -83,7 +83,7 @@
    const r=await F.client.rpc("kc_save_attempt",body(a,s));
    if(r.error)return;
    const all=records(),latest=all[a.id];
-   if(latest&&latest.ok===a.ok&&latest.ko===a.ko&&latest.done===a.done){
+   if(latest&&latest.ok===a.ok&&latest.ko===a.ko&&latest.done===a.done&&latest.sec===a.sec){
     latest.pending=false;delete latest.items
     F.write(key,all);
    }
@@ -106,6 +106,30 @@
   Object.assign(a,{ok,ko,items,done,stars,sec,pending:true});
   if(done)stop(a);
   const snapshot={...a,items:items.slice()};write(snapshot);void send(snapshot);
+ }
+ /* carry on with an unfinished round after the page was closed (long puzzles): same record, time keeps adding up */
+ function resume(a,kid){
+  const s=auth(kid);
+  if(!a||a.done||a.kid!==kid||!s||s.scope!==a.scope||a.started<Date.now()-170*864e5)return null;
+  const b={...a,items:[]},now=performance.now();
+  clock={id:b.id,at:now,input:now,elapsed:(b.sec||0)*1000,running:foreground()};
+  return b;
+ }
+ /* save the time so far of a round that has no answers to count */
+ function tick(a,items=[]){
+  if(!a||a.done||!a.scope||clock?.id!==a.id)return;
+  sampleClock();
+  const sec=Math.min(86400,Math.round(clock.elapsed/1000));
+  if(sec===a.sec)return;
+  Object.assign(a,{sec,items,pending:true});
+  const snapshot={...a,items:items.slice()};write(snapshot);void send(snapshot);
+ }
+ /* this child's rounds of one game, from this device and the server */
+ async function progress(kid,game){
+  const s=auth(kid),mine=local(kid,game,s?.scope);
+  if(!s||!(s.owner||s.token)||!F.client)return mine;
+  try{const r=await F.client.rpc("kc_activity_progress",{p_owner:s.owner,p_kid:kid,p_token:s.token,p_game:game});
+   return Array.isArray(r.data)?[...r.data,...mine]:mine}catch(e){return mine}
  }
  function local(kid,game,scope){
   const historical=(F?.sb?F.logs():[]).filter(a=>a.kid===kid&&a.game===game).map(a=>({...a,t:new Date(a.t).toISOString()}));
@@ -166,7 +190,10 @@
    }).catch(()=>{});
   }
  }
+ const puzzles={moonwalk:"Moonwalk",monsters:"Monster Party",street:"Street of Light",lean:"The Impossible Lean",stadium:"Stadium Night",popart:"Pop Art"};
  function activityLabel(game,act,lang,labels={}){
+  const puzzle=game==="puzzle"&&/^([a-z]+)-(\d+)$/.exec(act);
+  if(puzzle)return `${puzzles[puzzle[1]]||puzzle[1]} · ${puzzle[2]} pieces`;
   const found=game==="de"&&/^(mj|cook|dino|soccer)-(\d+)$/.exec(act);
   if(found){const [,topic,i]=found,lib=(lang==="en"?window.STORIES_EN:window.STORIES)||{};
     return lib[topic]?.[Number(i)-1]?.t||((labels[topic]||topic)+" · Story "+i);}
@@ -175,7 +202,7 @@
    order:"Order of operations","signed-multiplication":"Multiplying signed numbers","equations-advanced":"Equations with brackets"};
   return labels[act]||names[act]||(act?act.charAt(0).toUpperCase()+act.slice(1).replaceAll("-"," "):"—");
  }
- window.KCAttempts={start,stop,record,catalog,flush,activityLabel,practiceSeconds,art};
+ window.KCAttempts={start,stop,record,resume,tick,progress,catalog,flush,activityLabel,practiceSeconds,art};
  for(const event of ["pointerdown","keydown","touchstart","wheel"])addEventListener(event,clockInput,{capture:true,passive:true});
  document.addEventListener("visibilitychange",clockVisibility);
  addEventListener("focus",clockVisibility);
