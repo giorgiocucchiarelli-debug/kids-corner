@@ -60,7 +60,7 @@ h2{font-size:24px;margin:24px 0 8px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
-<script src="family.js?v=1797927000"></script>
+<script src="family.js?v=1797929400"></script>
 <script src="attempts.js?v=1797927000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
@@ -81,7 +81,7 @@ function draw(){
  const t=T[lang],f=FAM.get(),logs=FAM.logs().filter(l=>l.attempt_done!==false),dm=FAM.read("dino-math-v1"),ps=FAM.read("pop-star-deutsch-v1");
  document.documentElement.lang=lang;$("title").textContent=t.title;
  $("l-en").setAttribute("aria-pressed",lang=="en");$("l-de").setAttribute("aria-pressed",lang=="de");
- if(!FAM.allowed(sel))sel=FAM.guest.kid;
+ if(!FAM.allowed(sel))sel=FAM.guest?FAM.guest.kid:FAM.me();
  $("who").innerHTML=f.kids.map((k,i)=>!FAM.allowed(i)?"":`<button data-k="${i}" aria-pressed="${i==sel}" style="background:${FAM.colors[i%4]}" aria-label="${esc(k.name)}">${esc((k.name||"?")[0].toUpperCase())}</button>`).join("");
  const now=new Date();const days=[...Array(7)].map((_,j)=>{const d=new Date(now);d.setDate(now.getDate()-6+j);return d});
  const dmk=dm?.kids?.[sel]||{},psk=ps?.kids?.[sel]||{};

@@ -22,16 +22,23 @@ function saveKid(mut){
  const k=M.kids[me];mut(k);FAM.write(MK,M);
  if(FAM.sb)FAM.pushState("math",M);
  else{const tk=FAM.tok(me);if(tk&&FAM.client)FAM.client.rpc("kid_save",{p_token:tk,p_game:"math",p_data:k}).then(()=>{},()=>{})}}
-/* daily limit: set by a parent on the Parents page (0 = no limit), 5 flights a day until then */
-function limit(){const srv=FAM.sb?undefined:FAM.read("kc-reward-limit"),fam=FAM.get().rewardLimit;
- for(const v of [srv,fam]){if(v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v)))return Math.max(0,Math.round(Number(v)))}return 5}
+/* daily limit and bonus flights: set by a parent on the Parents page (limit 0 = no limit, 5 a day until then) */
+function limit(){return FAM.rules().kids[me]?.flights??5}
+function bonusLeft(r){return Math.max(0,(FAM.rules().kids[me]?.bonus||0)-(Number(r?.bonusUsed)||0))}
 function flownToday(r){return r?.day?.d===FAM.isoDay()?Number(r.day.n)||0:0}
-function canFly(w){const L=limit();return w.tickets>=1&&(L===0||flownToday(w.r)<L)}
+function normalFlight(w){const L=limit();return w.tickets>=1&&(L===0||flownToday(w.r)<L)}
+function canFly(w){return normalFlight(w)||bonusLeft(w.r)>0}
+/* a normal flight costs a ticket and counts for today; a bonus flight does neither and is used only when no normal one is left */
+function fly(){const w=wallet(),normal=normalFlight(w);if(!normal&&!bonusLeft(w.r))return false;
+ saveKid(k=>{const r=k.reward||{},d=FAM.isoDay();
+  k.reward=normal?{...r,spent:(Number(r.spent)||0)+1,day:{d,n:flownToday(r)+1}}:{...r,bonusUsed:(Number(r.bonusUsed)||0)+1}});return true}
+function bonusHtml(r,lang){const n=bonusLeft(r);if(!n)return "";
+ return `<div style="margin-top:6px;font-weight:800">🎁 ${lang==="de"?(n===1?"1 Bonusflug":n+" Bonusflüge"):(n===1?"1 bonus flight":n+" bonus flights")}</div>`}
 function wallet(){const {mk,earned}=readKid();let r=mk?.reward;
  /* first visit: start with 3 tickets, then 1 for every new star or German round */
  if(!r){const spent=Math.max(0,earned-3);saveKid(k=>{k.reward={spent,best:0,eggs:0,rider:"pip"}});r=readKid().mk?.reward||{spent,best:0,eggs:0,rider:"pip"}}
  return {r,earned,tickets:Math.max(0,earned-(Number(r.spent)||0))}}
 
 
-window.KCReward={RIDERS,readKid,saveKid,limit,flownToday,canFly,wallet,setMe(i){me=i},get me(){return me}};
+window.KCReward={RIDERS,readKid,saveKid,limit,flownToday,canFly,fly,bonusLeft,bonusHtml,wallet,setMe(i){me=i},get me(){return me}};
 })();

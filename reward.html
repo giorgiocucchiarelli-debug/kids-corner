@@ -84,8 +84,8 @@ h1{margin:0;font-size:clamp(34px,8vw,54px);line-height:1;color:#ffd34c;text-shad
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
-<script src="family.js?v=1797927000"></script>
-<script src="reward-wallet.js?v=1"></script>
+<script src="family.js?v=1797929400"></script>
+<script src="reward-wallet.js?v=1797929400"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i);
@@ -104,7 +104,7 @@ const UI={
   again:"Nochmal (1 🎟)",menu:"Menü",today:"Flüge heute: {n} von {m}",done:"Das war der letzte Flug für heute. Pip muss sich ausruhen! Komm morgen wieder.",record:"Neuer Rekord!",newrider:"Neuer Flieger: {n}!",dist:"Strecke",storm:"METEORSCHAUER!",shield:"Schutzschild!",magnet:"Eier-Magnet!",dbl:"Doppelte Eier!",heart:"Extra-Herz!",go:"LOS!"}};
 let lang=(()=>{try{return localStorage.getItem(LK)||"en"}catch(e){return "en"}})();
 const t=k=>UI[lang][k];
-const {RIDERS,readKid,saveKid,limit,flownToday,canFly,wallet}=KCReward;let me=null;
+const {RIDERS,readKid,saveKid,limit,flownToday,canFly,fly,bonusHtml,wallet}=KCReward;let me=null;
 /* ---------- sound ---------- */
 let AC=null,muted=(()=>{try{return localStorage.getItem("kc-reward-mute")==="1"}catch(e){return false}})();
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
@@ -361,7 +361,7 @@ function words(){document.documentElement.lang=lang;$("lang").textContent=lang==
  $("resume").textContent=t("resume");$("quit").textContent=t("quit");$("again").textContent=t("again");$("tomenu").textContent=t("menu");document.title=t("title")}
 function menu(){mode="menu";const w=wallet();sel=w.r.rider||"pip";words();
  $("tix").textContent=w.tickets;$("play").textContent=t("play");const L=limit(),f=flownToday(w.r),rest=L>0&&f>=L;$("play").disabled=!canFly(w);
- $("earn").innerHTML=(rest?`<b>${t("done")}</b>`:w.tickets<1?t("none"):t("earn"))+(L>0?`<div style="margin-top:6px;font-weight:800">${t("today").replace("{n}",Math.min(f,L)).replace("{m}",L)}</div>`:"");
+ $("earn").innerHTML=(canFly(w)?t("earn"):rest?`<b>${t("done")}</b>`:t("none"))+(L>0?`<div style="margin-top:6px;font-weight:800">${t("today").replace("{n}",Math.min(f,L)).replace("{m}",L)}</div>`:"")+bonusHtml(w.r,lang);
  $("stats").innerHTML=`<span>🏆 ${t("best")}: ${w.r.best||0} ${t("eggs")}</span><span>🥚 ${t("total")}: ${w.r.eggs||0}</span>`;
  const R=$("riders");R.innerHTML="";
  for(const rd of RIDERS){const locked=(w.r.eggs||0)<rd.need;const b=document.createElement("button");b.type="button";b.className="rider"+(rd.id===sel?" on":"")+(locked?" lock":"");
@@ -373,8 +373,7 @@ function menu(){mode="menu";const w=wallet();sel=w.r.rider||"pip";words();
   R.appendChild(b)}
  show("menu")}
 function withCtx(x,fn){const real=ctx;ctx=x;try{fn()}finally{ctx=real}}
-function start(){const w=wallet();if(!canFly(w)){menu();return}ac();
- saveKid(k=>{const r=k.reward||{},d=FAM.isoDay();k.reward={...r,spent:(Number(r.spent)||0)+1,day:{d,n:(r.day?.d===d?Number(r.day.n)||0:0)+1}}});
+function start(){if(!fly()){menu();return}ac();
  newGame();mode="play";show(null);$("pause").classList.remove("hidden");sfx.go()}
 function pause(){if(mode!=="play")return;mode="pause";show("paused")}
 function resume(){mode="play";last=0;show(null);$("pause").classList.remove("hidden")}
@@ -394,7 +393,7 @@ $("snd").textContent=muted?"🔇":"🔊";
 $("lang").onclick=()=>{lang=lang==="en"?"de":"en";try{localStorage.setItem(LK,lang)}catch(e){}if(mode==="menu")menu();else words()};
 words();requestAnimationFrame(frame);
 
-FAM.ready().then(()=>{me=FAM.me();KCReward.setMe(me);if(me===null){location.replace("index.html");return}FAM.track(me);menu()});
+FAM.ready().then(()=>{me=FAM.me();KCReward.setMe(me);if(me===null){location.replace("index.html");return}FAM.track(me);FAM.watchRules(()=>{if(mode==="menu")FAM.gameGuard()||menu();else if(mode==="over")$("again").disabled=!canFly(wallet())});menu()});
 addEventListener("pageshow",e=>{if(e.persisted&&mode==="menu")menu()});
 })();
 </script>
