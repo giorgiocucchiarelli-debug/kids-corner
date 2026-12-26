@@ -7,3 +7,7 @@ The shared components are `attempts.js` and `attempts.css`. Add one tile per sco
 3. After the first graded submission for each question, call `KCAttempts.record(attempt, right, wrong, items)` with the cumulative score and answered exercise details. A correction can teach without replacing the first answer. Don't wait until the end or depend on a tab-close event.
 4. At the results screen call `record` with `{done:true}` and optional stars. Until that point the parent log shows the attempt as unfinished. The service only accepts completion with all questions scored. Use zero total for an unscored activity.
 5. Add a friendly subject display name where needed in the parent, tutor and score pages. Leave access checks and ownership to the shared school app and the Family database.
+
+## Level 2 (ages 9 and 10)
+`hardQ` and `HARD` in `math.html` hold the harder math topics; mixed practice takes about 70% of its questions from them. `LANG10` in `deutsch.html` holds the harder German practice.
+`stories4.js` holds longer stories; a story with `q` (questions about details, right answer first) also gets the key-word task and those questions.

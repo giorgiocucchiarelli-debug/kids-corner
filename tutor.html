@@ -78,11 +78,12 @@ td.num,th.num{text-align:right}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
 <script src="family.js?v=1797940000"></script>
-<script src="attempts.js?v=1797927000"></script>
+<script src="attempts.js?v=1798300000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
 <script src="stories3.js?v=17"></script>
+<script src="stories4.js?v=1798300000"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -121,7 +122,7 @@ function draw(){const g=grants[sel],name=g.kid_name||"Child";
  const groups={};L.forEach(l=>{const k=l.game+"|"+l.act+"|"+(l.lang||"");(groups[k]=groups[k]||[]).push(l)});
  const rows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
  $("acts").innerHTML=`<thead><tr><th>Subject</th><th>Activity</th><th class="num">Rounds</th><th class="num">Right</th><th class="num">Round min</th></tr></thead><tbody>${rows.length?rows.map(([k,m])=>{const [game,act,lg]=k.split("|");
-  return `<tr><td>${GAME[game]||esc(game)}</td><td>${esc(game=="puzzle"?KCAttempts.activityLabel(game,act,lg,ACT):ACT[act]||act)}${lg=="en"&&game=="de"?" (in English)":""}</td><td class="num">${m.length}</td><td class="num">${acc(m)}</td><td class="num">${mins(m.reduce((a,l)=>a+KCAttempts.practiceSeconds(l),0))}</td></tr>`}).join(""):`<tr><td colspan="5">No rounds in this period yet.</td></tr>`}</tbody>`;
+  return `<tr><td>${GAME[game]||esc(game)}</td><td>${esc(KCAttempts.activityLabel(game,act,lg,ACT))}${lg=="en"&&game=="de"?" (in English)":""}</td><td class="num">${m.length}</td><td class="num">${acc(m)}</td><td class="num">${mins(m.reduce((a,l)=>a+KCAttempts.practiceSeconds(l),0))}</td></tr>`}).join(""):`<tr><td colspan="5">No rounds in this period yet.</td></tr>`}</tbody>`;
  const rec=data.logs.filter(l=>l.attempt_done!==false).slice(-40).reverse();
  $("recent").innerHTML=`<thead><tr><th>When</th><th>Subject</th><th>Activity</th><th class="num">✓</th><th class="num">✗</th><th class="num">Min</th></tr></thead><tbody>${rec.length?rec.map(l=>`<tr><td>${esc(fmtTime(l.t))}</td><td>${GAME[l.game]||esc(l.game)}</td><td>${esc(KCAttempts.activityLabel(l.game,l.act,l.lang,ACT))}${l.lang=="en"&&l.game=="de"?" (EN)":""}</td><td class="num">${l.ok}</td><td class="num">${l.ko}</td><td class="num">${mins(KCAttempts.practiceSeconds(l))}</td></tr>`).join(""):`<tr><td colspan="6">No sessions yet.</td></tr>`}</tbody>`;
 }
