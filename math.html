@@ -141,7 +141,7 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
-<link rel="stylesheet" href="attempts.css?v=1797889478">
+<link rel="stylesheet" href="attempts.css?v=1798300000">
 </head>
 <body>
 <main>
@@ -174,7 +174,7 @@ header h1{font-size:clamp(26px,6vw,46px);white-space:nowrap;overflow:hidden;text
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
 <script src="family.js?v=1797940000"></script>
-<script src="attempts.js?v=1797927000"></script>
+<script src="attempts.js?v=1798300000"></script>
 <script>
 {
 const T={
@@ -360,8 +360,83 @@ function littleQ(code){
   return {prompt:p,say:p,list:[0,1,2],pic:ns.map(String),num:1,ans:a,names:ns.map(String),pics:Array(ns[a]).fill(egg()).join("")}}
  return littleQ("count");
 }
+/* level 2 for ages 9 and 10: big numbers, several steps, fractions, money, time, area. "near" holds typical mistakes. */
+const HARD=["add3","sub3","mul2d","div2d","order","fracof","money","units","time","area2","pattern","round2","riddle","divis","story2"];
+function hardQ(code){
+ const what=W("What is","Was ist")+" …",nm=pick(NAMES),eur=c=>W("€"+(c/100).toFixed(2),(c/100).toFixed(2).replace(".",",")+" €");
+ const sum=(expr,ans,near)=>({prompt:what,expr,ans,near,opts:4}),ask=(en,de,ans,near)=>({prompt:W(en,de),ans,near,opts:4});
+ const two=n=>String(n).padStart(2,"0"),clock=m=>`${Math.floor(m/60)}:${two(m%60)}`,k=(...f)=>pick(f)();
+ if(code=="add3"){const a=rnd(125,4800),b=rnd(118,2900),r=a+b;return sum(`${a} + ${b}`,r,[r-10,r+10,r-100,r+100,r-1])}
+ if(code=="sub3"){const a=rnd(1000,6000),b=rnd(125,a-100),r=a-b;return sum(`${a} − ${b}`,r,[r-10,r+10,r-100,r+100,r+1])}
+ if(code=="mul2d")return k(
+  ()=>{const a=rnd(12,98),b=rnd(3,9),r=a*b;return sum(`${a} × ${b}`,r,[r-b,r+b,r-10,r+10,r+a])},
+  ()=>{const a=rnd(11,25),b=rnd(11,19),r=a*b;return sum(`${a} × ${b}`,r,[r-a,r+a,r-10,r+10,r+b])},
+  ()=>{const a=rnd(3,9)*10,b=rnd(3,12)*10,r=a*b;return sum(`${a} × ${b}`,r,[r/10,r*10,r+100,r-100])});
+ if(code=="div2d")return k(
+  ()=>{const b=rnd(3,9),q=rnd(12,98);return sum(`${b*q} ÷ ${b}`,q,[q-1,q+1,q-10,q+10,q+2])},
+  ()=>{const b=rnd(3,9)*10,q=rnd(4,12);return sum(`${b*q} ÷ ${b}`,q,[q*10,q-1,q+1,q+2])},
+  ()=>{const b=rnd(4,9),r=rnd(1,b-1),n=b*rnd(12,40)+r;return ask(`${n} ÷ ${b}: what is the remainder?`,`${n} ÷ ${b}: Welcher Rest bleibt?`,r,[r-1,r+1,r+2,r-2])});
+ if(code=="order")return k(
+  ()=>{const a=rnd(5,40),b=rnd(3,9),c=rnd(3,9),r=a+b*c;return sum(`${a} + ${b} × ${c}`,r,[(a+b)*c,r-c,r+b,r+10])},
+  ()=>{const a=rnd(4,15),b=rnd(3,15),c=rnd(3,9),r=(a+b)*c;return sum(`(${a} + ${b}) × ${c}`,r,[a+b*c,a*c+b,r-c,r+10])},
+  ()=>{const a=rnd(6,9),b=rnd(5,9),c=rnd(2,5),d=rnd(2,5),r=a*b-c*d;return sum(`${a} × ${b} − ${c} × ${d}`,r,[(a*b-c)*d,r+c,r-d,r+10])},
+  ()=>{const c=rnd(3,9),q=rnd(3,9),a=rnd(q+5,60),r=a-q;return sum(`${a} − ${c*q} ÷ ${c}`,r,[r-1,r+1,r+c,r+10])});
+ if(code=="fracof")return k(
+  ()=>{const d=rnd(3,8),n=rnd(2,d-1),u=rnd(3,12),r=n*u;return sum(`${n}/${d} ${t("of")} ${d*u}`,r,[u,r+u,r-u,d*u-n])},
+  ()=>{const d=pick([2,3,4,5]),n=rnd(1,d-1),m=pick([2,3,4]),r=n*m,q=ask(`${n}/${d} = ?/${d*m}. Which number is missing?`,`${n}/${d} = ?/${d*m}. Welche Zahl fehlt?`,r,[n,n+m,r+1,r-1,r+2]);
+   q.say=W(`How many parts out of ${d*m} are the same as ${n} out of ${d}?`,`Wie viele von ${d*m} Teilen sind so viel wie ${n} von ${d} Teilen?`);return q},
+  ()=>{const d=rnd(3,8),u=rnd(3,9),n=rnd(1,d-1),r=(d-n)*u;return ask(`${nm} has ${d*u} stickers and gives away ${n}/${d} of them. How many are left?`,`${nm} hat ${d*u} Sticker und verschenkt ${n}/${d} davon. Wie viele bleiben übrig?`,r,[n*u,r+u,r-u,r+1])});
+ if(code=="money")return k(
+  ()=>{const pay=pick([500,1000,2000]),c=rnd(pay/50,pay/10-3)*5+pay/2-pay/10,r=pay-c;return ask(`A book costs ${eur(c)}. You pay with €${pay/100}. How many cents do you get back?`,`Ein Buch kostet ${eur(c)}. Du bezahlst mit ${pay/100} €. Wie viele Cent bekommst du zurück?`,r,[r+100,r-100,r+10,r-10])},
+  ()=>{const c=rnd(13,39)*5,n=rnd(3,6),r=c*n;return ask(`One ice cream costs ${eur(c)}. How many cents do ${n} ice creams cost?`,`Ein Eis kostet ${eur(c)}. Wie viele Cent kosten ${n} Eis?`,r,[r-c,r+c,r+10,r-100])},
+  ()=>{const n=rnd(3,6),c=rnd(13,48)*5;return ask(`${n} drinks cost ${eur(c*n)} altogether. How many cents does one drink cost?`,`${n} Getränke kosten zusammen ${eur(c*n)}. Wie viele Cent kostet ein Getränk?`,c,[c+10,c-10,c+100,c+5])});
+ if(code=="units"){const u=pick([["km","m",1000],["kg","g",1000],["l","ml",1000],["m","cm",100],["cm","mm",10]]),a=rnd(2,9),f=u[2];
+  return k(
+   ()=>{const b=f==10?rnd(1,9):rnd(1,19)*f/20,r=a*f+b;return ask(`How many ${u[1]} are ${a} ${u[0]} and ${b} ${u[1]}?`,`Wie viele ${u[1]} sind ${a} ${u[0]} und ${b} ${u[1]}?`,r,[a+b,a*f/10+b,a*f*10+b,r+f/10,r+f])},
+   ()=>{const h=2*a+1,r=h*f/2;return ask(`How many ${u[1]} are ${dec(h/2)} ${u[0]}?`,`Wie viele ${u[1]} sind ${dec(h/2)} ${u[0]}?`,r,[r*10,r/10,a*f+5,a*f,r+f])})}
+ if(code=="time")return k(
+  ()=>{const a=rnd(16,40)*30+rnd(1,5)*5,d=rnd(8,30)*5;return ask(`A film starts at ${clock(a)} and ends at ${clock(a+d)}. How many minutes long is it?`,`Ein Film beginnt um ${clock(a)} Uhr und endet um ${clock(a+d)} Uhr. Wie viele Minuten dauert er?`,d,[d+60,d-60,d+10,d-10,d+40])},
+  ()=>{const h=rnd(2,5),m=rnd(1,11)*5,r=h*60+m;return ask(`How many minutes are ${h} hours and ${m} minutes?`,`Wie viele Minuten sind ${h} Stunden und ${m} Minuten?`,r,[h*100+m,r-60,r+60,r+10])},
+  ()=>{const w=rnd(3,8),d=rnd(1,6),r=w*7+d;return ask(`How many days are ${w} weeks and ${d} ${d>1?"days":"day"}?`,`Wie viele Tage sind ${w} Wochen und ${d} ${d>1?"Tage":"Tag"}?`,r,[r-7,r+7,w*10+d,r+1])});
+ if(code=="area2")return k(
+  ()=>{const a=rnd(6,15),b=rnd(3,a-1),r=a*b;return ask(`A garden is ${a} m long and ${b} m wide. How big is its area in m²?`,`Ein Garten ist ${a} m lang und ${b} m breit. Wie groß ist seine Fläche in m²?`,r,[2*(a+b),a+b,r+b,r-a])},
+  ()=>{const a=rnd(4,12),b=rnd(3,12);return ask(`A rectangle has an area of ${a*b} cm². It is ${a} cm long. How wide is it (in cm)?`,`Ein Rechteck hat eine Fläche von ${a*b} cm². Es ist ${a} cm lang. Wie breit ist es (in cm)?`,b,[b+1,b-1,b+2,a*b-a])},
+  ()=>{const a=rnd(6,20),b=rnd(3,a-1),r=b;return ask(`The way all around a rectangle is ${2*(a+b)} cm. It is ${a} cm long. How wide is it (in cm)?`,`Der Umfang eines Rechtecks ist ${2*(a+b)} cm. Es ist ${a} cm lang. Wie breit ist es (in cm)?`,r,[a+2*b,2*b,r+1,r-1])},
+  ()=>{const a=rnd(4,12);return ask(`A square has an area of ${a*a} cm². How long is one side (in cm)?`,`Ein Quadrat hat eine Fläche von ${a*a} cm². Wie lang ist eine Seite (in cm)?`,a,[a*a/4,a+1,a-1,a*2])});
+ if(code=="pattern"){let n;const kind=rnd(0,4);
+  if(kind==0){const a=rnd(2,30),d=rnd(6,15);n=[0,1,2,3,4].map(i=>a+d*i)}
+  else if(kind==1){const d=rnd(6,15),a=d*4+rnd(5,40);n=[0,1,2,3,4].map(i=>a-d*i)}
+  else if(kind==2){const a=rnd(2,7);n=[1,2,4,8,16].map(x=>x*a)}
+  else if(kind==3){let v=rnd(1,12);const g=rnd(1,4);n=[v];for(let i=0;i<4;i++)n.push(v+=g+i)}
+  else{let v=rnd(2,15);const u=rnd(6,12),b=rnd(2,5);n=[v];for(let i=0;i<4;i++)n.push(v+=i%2?-b:u)}
+  const r=n[4],g=n[3]-n[2];return {prompt:W("Which number comes next?","Welche Zahl kommt als Nächstes?"),expr:n.slice(0,4).join(", ")+", ?",raw:1,ans:r,near:[n[3]+g,r+1,r-1,r+2,r-2,r+10],opts:4}}
+ if(code=="round2")return k(
+  ()=>{let a=rnd(1050,9800);if(a%100==50)a+=7;const r=Math.round(a/100)*100;return ask(`Round ${a} to the nearest hundred.`,`Runde ${a} auf Hunderter.`,r,[r-100,r+100,Math.round(a/1000)*1000,Math.round(a/10)*10])},
+  ()=>{let a=rnd(1600,48000);if(a%1000==500)a+=70;const r=Math.round(a/1000)*1000;return ask(`Round ${a} to the nearest thousand.`,`Runde ${a} auf Tausender.`,r,[r-1000,r+1000,Math.round(a/100)*100,r+100])},
+  ()=>{const h=rnd(2,9),z=rnd(1,9),e=rnd(1,9),r=h*1000+z*10+e;return ask(`Which number has ${h} thousands, ${z} tens and ${e} ones?`,`Welche Zahl hat ${h} Tausender, ${z} Zehner und ${e} Einer?`,r,[h*100+z*10+e,h*1000+z*100+e,h*1000+z*100+e*10,h*10000+z*10+e])});
+ if(code=="riddle")return k(
+  ()=>{const x=rnd(3,12),a=rnd(3,9),b=rnd(4,20);return ask(`I think of a number, multiply it by ${a} and add ${b}. I get ${x*a+b}. What is my number?`,`Ich denke mir eine Zahl, nehme sie mal ${a} und addiere ${b}. Ich erhalte ${x*a+b}. Wie heißt meine Zahl?`,x,[x+1,x-1,x+2,x+b])},
+  ()=>{const x=rnd(4,12),a=rnd(3,9),b=rnd(2,x*a-1);return ask(`I think of a number, multiply it by ${a} and take away ${b}. I get ${x*a-b}. What is my number?`,`Ich denke mir eine Zahl, nehme sie mal ${a} und ziehe ${b} ab. Ich erhalte ${x*a-b}. Wie heißt meine Zahl?`,x,[x+1,x-1,x+2,x-2])},
+  ()=>{const h=rnd(8,40),b=rnd(3,h-2);return ask(`I think of a number, halve it and take away ${b}. I get ${h-b}. What is my number?`,`Ich denke mir eine Zahl, halbiere sie und ziehe ${b} ab. Ich erhalte ${h-b}. Wie heißt meine Zahl?`,2*h,[h,2*h+2,2*h-2,2*(h-b)])});
+ if(code=="divis")return k(
+  ()=>{const d=pick([3,4,6,7,8,9]),r=d*rnd(11,30),bad=[];while(bad.length<3){const v=r+rnd(-12,12);if(v%d&&!bad.includes(v))bad.push(v)}
+   return ask(`Which number can be divided by ${d} with nothing left over?`,`Welche Zahl kann man ohne Rest durch ${d} teilen?`,r,bad)},
+  ()=>{const [a,b,r]=pick([[4,6,12],[6,8,24],[6,9,18],[4,10,20],[3,5,15],[8,12,24],[5,8,40],[6,10,30],[9,12,36],[3,7,21],[4,7,28],[10,15,30]]);
+   return ask(`Which is the smallest number in both the ${a} and the ${b} times table?`,`Welche ist die kleinste Zahl, die in der ${a}er- und in der ${b}er-Reihe vorkommt?`,r,[a+b,r*2,r+a,r-a].filter(v=>v%a||v%b||v>r))});
+ return k(
+  ()=>{const a=rnd(5,9),b=rnd(6,12),c=rnd(4,18),r=a*b-c;return ask(`${a} boxes have ${b} dino eggs each. ${c} eggs break. How many eggs are still whole?`,`In ${a} Kisten sind je ${b} Dino-Eier. ${c} Eier gehen kaputt. Wie viele Eier sind noch ganz?`,r,[a*b,a*b+c,r+10,r-1])},
+  ()=>{const a=rnd(4,9),w=rnd(4,9),r=rnd(6,30);return ask(`${nm} saves €${a} every week for ${w} weeks. The new game costs €${a*w+r}. How many euros are still missing?`,`${nm} spart ${w} Wochen lang jede Woche ${a} €. Das neue Spiel kostet ${a*w+r} €. Wie viele Euro fehlen noch?`,r,[a*w,r+a,r+1,r+10])},
+  ()=>{const c=rnd(4,8),q=rnd(4,8),e=rnd(1,c-1);return ask(`${c*q+e} children go on a trip by boat. ${c} children fit in each boat. How many boats do they need?`,`${c*q+e} Kinder machen eine Bootsfahrt. In jedes Boot passen ${c} Kinder. Wie viele Boote brauchen sie?`,q+1,[q,q+2,e,q-1])},
+  ()=>{const w=rnd(8,20),d=rnd(3,9),r=3*w+d;return ask(`A win gives 3 points and a draw gives 1 point. A team has ${w} wins and ${d} draws. How many points is that?`,`Ein Sieg gibt 3 Punkte, ein Unentschieden 1 Punkt. Eine Mannschaft hat ${w} Siege und ${d} Unentschieden. Wie viele Punkte sind das?`,r,[w+d,3*(w+d),r+3,r-1])},
+  ()=>{const p=rnd(12,28),d=rnd(4,8),r=rnd(15,90);return ask(`A book has ${p*d+r} pages. ${nm} reads ${p} pages a day for ${d} days. How many pages are left?`,`Ein Buch hat ${p*d+r} Seiten. ${nm} liest ${d} Tage lang jeden Tag ${p} Seiten. Wie viele Seiten bleiben übrig?`,r,[p*d,r+p,r+10,r-1])},
+  ()=>{const a=rnd(6,14),b=a+rnd(4,12),n=rnd(2,5),m=rnd(2,3),r=n*a+m*b;return ask(`A stadium ticket costs €${a} for children and €${b} for adults. How many euros do ${n} children and ${m} adults pay?`,`Eine Stadionkarte kostet ${a} € für Kinder und ${b} € für Erwachsene. Wie viele Euro bezahlen ${n} Kinder und ${m} Erwachsene zusammen?`,r,[a+b,(n+m)*a,r+a,r-10])},
+  ()=>{const d=rnd(3,6),u=rnd(12,40),e=rnd(7,9),r=u*e;return ask(`A dinosaur eats ${d*u} kg of plants in ${d} days. How many kg does it eat in ${e} days?`,`Ein Dinosaurier frisst in ${d} Tagen ${d*u} kg Pflanzen. Wie viele kg frisst er in ${e} Tagen?`,r,[u,d*u+e,r-u,r+10])},
+  ()=>{const a=rnd(12,45),f=rnd(3,5),r=a*(f+1);return ask(`${nm} has ${a} football cards. A friend has ${f} times as many. How many cards do they have together?`,`${nm} hat ${a} Fußballkarten. Ein anderes Kind hat ${f}-mal so viele. Wie viele Karten haben sie zusammen?`,r,[a*f,a+f,r+a,r-10])},
+  ()=>{const a=rnd(8,35);return ask(`Two teams score ${3*a} points together. One team has twice as many as the other. How many points does the weaker team have?`,`Zwei Teams haben zusammen ${3*a} Punkte. Ein Team hat doppelt so viele wie das andere. Wie viele Punkte hat das schwächere Team?`,a,[2*a,a+3,a-2,a+10])});
+}
 function makeQ(age,mode){
  if(age<=4&&mode?.little)return littleQ(pick(mode.little));
+ if(mode?.hard||(age>=9&&age<=10&&!mode?.basic&&!mode?.extra&&Math.random()<.7)){const q=hardQ(pick(mode?.hard||HARD));q.say=q.say||(q.expr?`${q.prompt.replace(/ …|\?$/,"")}: ${spoken(q.raw?q.expr.replace(", ?",""):q.expr)}`:q.prompt.replace(/\d+\/\d+/g,m=>spoken(m)).replace(/ ÷ /g,` ${T[S.lang].ops["÷"]} `));return q}
  const forced=mode?.extra?.length?pick(mode.extra):null;
  if(forced||(!mode?.basic&&age>4&&Math.random()<.5)){const q=extraQ(age,forced);q.say=q.expr?`${q.prompt.replace(" …","")}: ${spoken(q.raw?q.expr.replace("?","…"):q.expr)}`:q.prompt;return q}
  const L=S.lang, tr=T[L];
@@ -392,6 +467,7 @@ function makeQ(age,mode){
 function options(q){
  if(q.list)return q.list;
  const set=new Set([q.ans]);let tries=0;
+ for(const v of shuffle([...(q.near||[])]))if(set.size<q.opts&&Number.isInteger(v)&&v>=0)set.add(v);
  while(set.size<q.opts&&tries++<200){const d=q.ans<=10?rnd(-3,3):pick([-10,-2,-1,1,2,10,rnd(-6,6)]);const v=q.ans+d;if(v>=(q.ans<0?-50:q.count?1:0)&&v!==q.ans)set.add(v)}
  return shuffle([...set])
 }
@@ -447,7 +523,9 @@ function mathCatalog(age){
  const mixed=a("math","🎲","Mixed practice","Gemischte Aufgaben");
  if(age<=7){addLittleArt();const pal=["iris","sun","berry","sky","mint"],art=["k-mix","k-add","k-sub","k-numbers","k-story"];
   return [mixed,b("addition","➕","Addition","Addition","add"),b("subtraction","➖","Subtraction","Subtraktion","sub"),x("numbers","🔢","Numbers and patterns","Zahlen und Muster","next","before","missing","double","tens","bigger"),x("word-problems","🦕","Word problems","Sachaufgaben","story")].map((x,i)=>({...x,palette:pal[i],art:art[i]}))}
- if(age<=10)return [mixed,b("addition","➕","Addition","Addition","add2"),b("subtraction","➖","Subtraction","Subtraktion","sub2"),b("multiplication","✖️","Multiplication","Multiplikation","mul"),b("division","➗","Division","Division","div"),x("missing-factor","❓","Missing factor","Fehlender Faktor","missmul"),x("place-value","🔢","Place value and rounding","Stellenwerte und Runden","round","digit"),x("halves","◐","Halves","Halbieren","half"),x("geometry","📐","Perimeter","Umfang","perim"),x("remainders","🍬","Remainders","Division mit Rest","rem"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
+ if(age<=10){const h=(id,icon,en,de,...codes)=>({...a(id,icon,en,de,"hard",codes),sub:"★ Level 2"});
+  const harder=age<9?[]:[h("champion","🏆","Champion round","Champion-Runde",...HARD),h("big-addition","➕","Adding big numbers","Große Zahlen addieren","add3"),h("big-subtraction","➖","Subtracting big numbers","Große Zahlen subtrahieren","sub3"),h("big-multiplication","✖️","Multiplying big numbers","Große Zahlen multiplizieren","mul2d"),h("big-division","➗","Dividing big numbers","Große Zahlen dividieren","div2d"),h("brackets","🧮","Brackets and order","Klammern und Punkt vor Strich","order"),h("fraction-basics","🍰","Fractions","Brüche","fracof"),h("money","💶","Money","Geld","money"),h("units","📏","Lengths, weights, litres","Längen, Gewichte, Liter","units"),h("time","⏰","Time","Zeit","time"),h("area","📐","Area and sides","Fläche und Seiten","area2"),h("patterns","🧩","Number patterns","Zahlenfolgen","pattern"),h("big-rounding","🎯","Big numbers and rounding","Große Zahlen und Runden","round2"),h("number-riddles","🕵️","Number riddles","Zahlenrätsel","riddle"),h("divisibility","🔑","Dividing without a rest","Teilbarkeit","divis"),h("two-step-problems","🦖","Tricky word problems","Knifflige Sachaufgaben","story2")];
+  return [mixed,...harder,b("addition","➕","Addition","Addition","add2"),b("subtraction","➖","Subtraction","Subtraktion","sub2"),b("multiplication","✖️","Multiplication","Multiplikation","mul"),b("division","➗","Division","Division","div"),x("missing-factor","❓","Missing factor","Fehlender Faktor","missmul"),x("place-value","🔢","Place value and rounding","Stellenwerte und Runden","round","digit"),x("halves","◐","Halves","Halbieren","half"),x("geometry","📐","Perimeter","Umfang","perim"),x("remainders","🍬","Remainders","Division mit Rest","rem"),x("word-problems","🦕","Word problems","Sachaufgaben","story")]}
  return [mixed,b("fractions","🍰","Fractions","Brüche","frac"),b("percentages","💯","Percentages","Prozentrechnung","pct"),b("equations","❓","Equations","Gleichungen","eq"),b("negative","➖","Negative numbers","Negative Zahlen","neg"),b("multiplication","✖️","Multiplication","Multiplikation","mul2"),x("powers","🔢","Squares and roots","Quadratzahlen und Wurzeln","sq","root"),x("order","➗","Order of operations","Rechenregeln","order"),x("geometry","📐","Area and angles","Flächen und Winkel","area","tri","angle"),x("averages","📊","Averages","Durchschnitt","avg"),x("ratios","⚖️","Ratios","Verhältnisse","ratio"),x("speed","🚗","Speed and distance","Tempo und Strecke","speed"),x("signed-multiplication","✖️","Multiplying signed numbers","Multiplizieren mit Vorzeichen","negmul"),x("decimals","🔢","Decimals","Dezimalzahlen","decimal"),x("equations-advanced","❓","Equations with brackets","Gleichungen mit Klammern","eq2"),x("discounts","🏷️","Discounts","Rabatte","discount"),x("word-problems","🦕","Word problems","Sachaufgaben","story")];
 }
 function stopMath(){KCAttempts.stop(round?.attempt);if(kid?.live?.game==="math"){delete kid.live;save()}round=null;window.stopTalk?.()}
@@ -472,7 +550,7 @@ function nextQ(){
  const q=makeQ(kid.age,round.mode);q.list=options(q);round.q=q;round.tries=0;bar();
  const d=DINOS.find(x=>x.id==kid.avatar);
  $("stage").innerHTML=`<div class="qtop"><div class="prompt">${esc(q.prompt)}</div><button class="speak" id="spk" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d1a14"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="#1d1a14" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
-  ${q.target?`<div class="target">${q.target}</div>`:""}${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr">${esc(q.expr)}${q.raw?"":q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
+  ${q.target?`<div class="target">${q.target}</div>`:""}${q.pics?`<div class="pics">${q.pics}</div>`:""}${q.expr?`<div class="expr"${q.expr.length>10?' style="font-size:clamp(32px,8.6vw,76px)"':""}>${esc(q.expr)}${q.raw?"":q.expr.includes("=")?"<br>x = ?":" = ?"}</div>`:""}
   ${dino(d,{cls:"mascot"})}
   <div class="cheer" id="cheer"></div>
   <div class="answers ${q.list.length==3?"three":""}">${q.list.map(v=>q.pic?`<button class="pic${q.num?" num":""}" data-a="${v}" aria-label="${esc(q.names[v])}">${q.pic[v]}</button>`:`<button data-a="${v}">${v}</button>`).join("")}</div>`;

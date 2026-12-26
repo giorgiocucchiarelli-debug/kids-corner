@@ -168,7 +168,7 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .talking .speak svg{display:none}.talking .speak::after{content:"";width:18px;height:18px;border-radius:4px;background:#1b1730}
 </style>
-<link rel="stylesheet" href="attempts.css?v=1797889478">
+<link rel="stylesheet" href="attempts.css?v=1798300000">
 </head>
 <body>
 <main>
@@ -202,11 +202,12 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
 <script src="family.js?v=1797940000"></script>
-<script src="attempts.js?v=1797927000"></script>
+<script src="attempts.js?v=1798300000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
 <script src="stories3.js?v=17"></script>
+<script src="stories4.js?v=1798300000"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -217,7 +218,7 @@ const UI={
   read:"Read the story. Tap the speaker to listen.",next:"Next",bestsum:"Which is the best summary?",game:"Choose a game",countN:"Tap {n} stars",balloon:"Pop the balloon you hear",memory:"Find the pairs",first:"Which letter does it start with?",spell:"Build the word",trace:"Trace the letter with your finger",tracew:"Trace the word with your finger",clear:"Start again",tracemore:"Follow the grey shape more closely. Try again!",
   keys:"Pick the 4 most important words for a summary",write:"Write your own summary (3 to 4 sentences)",
   tips:["Who? What? Where? Why?","Use your own words","Leave out small details and speech in quotes","Write in the present tense"],
-  words:"words",needkeys:"Important words in your text",model:"Example summary",gap:"Fill the gap",
+  words:"words",needkeys:"Important words in your text",model:"Example summary",gap:"Fill the gap",quiz:"Read closely: what is right?",plural:"What do you say for more than one?",past:"What is the past tense?",opposite:"What is the opposite?",odd:"Which word does not belong?",
   great:["Super!","Toll!","Klasse!","Richtig!","Wunderbar!"],again:"Try again!",answer:"The answer is",
   detail:"That is only a detail, not a summary.",wrongsum:"That is not what happens in the story.",
   newmove:"New dance move!",right:"right",wrongs:"wrong",playagain:"Play again",mymoves:"Dance moves",
@@ -228,7 +229,7 @@ const UI={
   read:"Lies die Geschichte. Tippe auf den Lautsprecher zum Zuhören.",next:"Weiter",bestsum:"Welche Zusammenfassung ist am besten?",game:"Wähle ein Spiel",countN:"Tippe {n} Sterne an",balloon:"Lass den richtigen Ballon platzen",memory:"Finde die Paare",first:"Mit welchem Buchstaben beginnt das Wort?",spell:"Bau das Wort",trace:"Fahr den Buchstaben mit dem Finger nach",tracew:"Fahr das Wort mit dem Finger nach",clear:"Nochmal",tracemore:"Fahr genauer auf der grauen Form. Versuch es nochmal!",
   keys:"Wähle die 4 wichtigsten Wörter für eine Zusammenfassung",write:"Schreib deine eigene Zusammenfassung (3 bis 4 Sätze)",
   tips:["Wer? Was? Wo? Warum?","Benutze eigene Worte","Keine kleinen Details und keine wörtliche Rede","Schreib im Präsens"],
-  words:"Wörter",needkeys:"Wichtige Wörter in deinem Text",model:"Beispiel-Zusammenfassung",gap:"Füll die Lücke",
+  words:"Wörter",needkeys:"Wichtige Wörter in deinem Text",model:"Beispiel-Zusammenfassung",gap:"Füll die Lücke",quiz:"Lies genau: Was stimmt?",plural:"Wie heißt die Mehrzahl?",past:"Wie heißt die Vergangenheit?",opposite:"Was ist das Gegenteil?",odd:"Welches Wort passt nicht dazu?",
   great:["Super!","Toll!","Klasse!","Richtig!","Wunderbar!"],again:"Versuch es nochmal!",answer:"Die Antwort ist",
   detail:"Das ist nur ein Detail, keine Zusammenfassung.",wrongsum:"Das passiert so nicht in der Geschichte.",
   newmove:"Neuer Tanzschritt!",right:"richtig",wrongs:"falsch",playagain:"Nochmal spielen",mymoves:"Tanzschritte",
@@ -322,6 +323,49 @@ GAP12.push(
  ["Die Fans warten seit zwei Stunden ___ dem Stadion.",["vor","nach","aus"],0],
  ["Ich rufe dich an, ___ ich zu Hause bin.",["sobald","deshalb","trotzdem"],0]
 );
+/* level 2 for ages 9 and 10: longer sentences, verb forms, cases, plurals, past tense, opposites */
+const SENT10=[["Ich bleibe heute im Bett, weil ich krank bin.","I am staying in bed today because I am ill."],["Gestern haben wir im Park Fußball gespielt.","Yesterday we played football in the park."],
+ ["Mein Bruder hat zum Geburtstag ein Fahrrad bekommen.","My brother got a bicycle for his birthday."],["Nach dem Essen putze ich mir die Zähne.","After eating I brush my teeth."],
+ ["Der Torwart hat den Ball mit einer Hand gehalten.","The goalkeeper saved the ball with one hand."],["Wenn die Sonne scheint, gehen wir ins Schwimmbad.","When the sun shines, we go to the swimming pool."],
+ ["Ich glaube, dass der T-Rex sehr laut war.","I think that the T. rex was very loud."],["Kannst du mir bitte bei den Hausaufgaben helfen?","Can you please help me with the homework?"],
+ ["Am Sonntag besuchen wir unsere Großeltern in Italien.","On Sunday we are visiting our grandparents in Italy."],["Die Forscher haben einen riesigen Knochen gefunden.","The researchers found a huge bone."],
+ ["Ich möchte später einmal Tierarzt werden.","I would like to become a vet one day."],["Weil es regnet, fällt das Spiel heute aus.","Because it is raining, the match is cancelled today."],
+ ["Meine Mutter fährt jeden Morgen mit dem Bus zur Arbeit.","My mother goes to work by bus every morning."],["Wir haben den ganzen Nachmittag ein Baumhaus gebaut.","We built a tree house all afternoon."],
+ ["Der kleine Hund versteckt sich unter dem Tisch.","The little dog is hiding under the table."],["Hast du schon das neue Buch über Dinosaurier gelesen?","Have you already read the new book about dinosaurs?"],
+ ["Unsere Mannschaft hat das letzte Spiel leider verloren.","Unfortunately our team lost the last match."],["Ich ziehe eine Jacke an, weil es draußen kalt ist.","I am putting on a jacket because it is cold outside."],
+ ["Der Zug nach Hamburg fährt um acht Uhr ab.","The train to Hamburg leaves at eight o'clock."],["Im Sommer sind wir mit dem Auto ans Meer gefahren.","In summer we drove to the sea."]];
+const GAP10=[["Er ___ jeden Tag mit dem Rad zur Schule.",["fährt","fahrt","fahre"],0],["Du ___ sehr schnell.",["läufst","laufst","läuft"],0],["Meine Schwester ___ gern Comics.",["liest","lest","lese"],0],
+ ["Wir ___ gestern Pizza gegessen.",["haben","sind","hat"],0],["Ich ___ gestern ins Kino gegangen.",["bin","habe","ist"],0],["Der Vogel ist auf den Baum ___.",["geflogen","gefliegt","fliegen"],0],
+ ["Hast du mein Heft ___?",["gesehen","geseht","sehen"],0],["Ich habe einen Brief ___.",["geschrieben","geschreibt","schreiben"],0],["Ich sehe ___ Hund im Garten.",["einen","ein","einem"],0],
+ ["Leo kauft ___ neuen Ball.",["den","der","dem"],0],["Die Katze liegt unter ___ Tisch.",["dem","den","der"],0],["Ich stelle die Tasse auf ___ Tisch.",["den","dem","der"],0],
+ ["Wir fahren mit ___ Zug.",["dem","den","der"],0],["Ich gehe zu ___ Oma.",["meiner","meine","meinem"],0],["Das Geschenk ist für ___ Bruder.",["meinen","mein","meinem"],0],
+ ["Er hilft ___ Vater in der Küche.",["seinem","seinen","sein"],0],["Kannst du ___ den Ball geben?",["mir","mich","ich"],0],["Ich rufe ___ morgen an.",["dich","dir","du"],0],
+ ["Ich esse einen Apfel, ___ ich Hunger habe.",["weil","denn","aber"],0],["Ich möchte raus, ___ es regnet.",["aber","weil","dass"],0],["Sie sagt, ___ sie müde ist.",["dass","das","weil"],0],
+ ["Ein Elefant ist ___ als ein Pferd.",["größer","groß","am größten"],0],["Der Gepard ist das ___ Tier an Land.",["schnellste","schneller","schnell"],0],["Heute ist es ___ als gestern.",["wärmer","warm","am wärmsten"],0],
+ ["Ich ___ schon gut schwimmen.",["kann","könnt","kannst"],0],["Ihr ___ jetzt leise sein.",["müsst","muss","musst"],0],["Gestern ___ ich krank.",["war","bin","wäre"],0],
+ ["Die Schule beginnt ___ acht Uhr.",["um","am","im"],0],["___ Montag habe ich Training.",["Am","Im","Um"],0],["___ Winter fahren wir Ski.",["Im","Am","Um"],0]];
+const WORDS10=[["der","Schmetterling","🦋"],["die","Schildkröte","🐢"],["das","Eichhörnchen","🐿️"],["der","Regenschirm","☂️"],["die","Brücke","🌉"],["das","Flugzeug","✈️"],["der","Schlüssel","🔑"],["die","Kerze","🕯️"],
+ ["das","Zelt","⛺"],["der","Vulkan","🌋"],["die","Brille","👓"],["das","Fahrrad","🚲"],["der","Koffer","🧳"],["die","Biene","🐝"],["das","Schiff","🚢"],["der","Schneemann","⛄"],["die","Spinne","🕷️"],["das","Geschenk","🎁"],
+ ["der","Pilz","🍄"],["die","Zitrone","🍋"],["das","Krokodil","🐊"],["der","Drachen","🪁"],["die","Trommel","🥁"],["das","Schwein","🐷"],["der","Pinsel","🖌️"],["die","Feuerwehr","🚒"],["das","Gemüse","🥦"],["der","Frosch","🐸"],
+ ["die","Eule","🦉"],["das","Mikroskop","🔬"],["der","Igel","🦔"],["die","Schere","✂️"],["das","Kamel","🐫"],["der","Handschuh","🧤"],["die","Schnecke","🐌"],["das","Schloss","🏰"]];
+/* question, right answer, wrong answers */
+const PLUR10=[["das Haus","die Häuser","die Hause","die Häusern"],["der Baum","die Bäume","die Baume","die Bäumer"],["die Maus","die Mäuse","die Mausen","die Mauses"],["das Buch","die Bücher","die Buche","die Buchs"],
+ ["der Hund","die Hunde","die Hünde","die Hunder"],["das Kind","die Kinder","die Kinde","die Kinds"],["der Ball","die Bälle","die Balle","die Bällen"],["die Blume","die Blumen","die Blümen","die Blumes"],
+ ["das Auto","die Autos","die Autoen","die Auten"],["der Vogel","die Vögel","die Vogels","die Vögeln"],["das Ei","die Eier","die Eie","die Eis"],["die Hand","die Hände","die Handen","die Händer"],
+ ["der Schuh","die Schuhe","die Schühe","die Schuhen"],["das Rad","die Räder","die Rade","die Räde"],["die Nuss","die Nüsse","die Nussen","die Nüssen"],["der Zahn","die Zähne","die Zahne","die Zähner"],
+ ["die Stadt","die Städte","die Stadten","die Städter"],["der Apfel","die Äpfel","die Apfels","die Äpfeln"],["der Bruder","die Brüder","die Bruders","die Brudern"],["das Tier","die Tiere","die Tieren","die Tierer"]];
+const PAST10=[["ich gehe","ich ging","ich gehte","ich gang"],["er läuft","er lief","er laufte","er luf"],["wir essen","wir aßen","wir essten","wir issten"],["sie schläft","sie schlief","sie schlafte","sie schluf"],
+ ["ich sehe","ich sah","ich sehte","ich soh"],["er kommt","er kam","er kommte","er kom"],["wir spielen","wir spielten","wir spielen","wir spielden"],["ich finde","ich fand","ich findete","ich fund"],
+ ["sie singt","sie sang","sie singte","sie sung"],["er schreibt","er schrieb","er schreibte","er schrab"],["ich trinke","ich trank","ich trinkte","ich trunk"],["wir fahren","wir fuhren","wir fahrten","wir fiehren"],
+ ["er fliegt","er flog","er fliegte","er flug"],["ich gebe","ich gab","ich gebte","ich gob"],["sie nimmt","sie nahm","sie nimmte","sie nehmte"],["ich bin","ich war","ich binte","ich wurde"],
+ ["er hat","er hatte","er habte","er hätte"],["wir lesen","wir lasen","wir lesten","wir losen"],["sie ruft","sie rief","sie rufte","sie rof"],["ich helfe","ich half","ich helfte","ich hilf"]];
+const OPP10=[["mutig","ängstlich","stark","lustig"],["leer","voll","klein","rund"],["laut","leise","schnell","hart"],["trocken","nass","warm","sauber"],["breit","schmal","lang","tief"],["der Anfang","das Ende","die Mitte","der Weg"],
+ ["gewinnen","verlieren","spielen","schießen"],["früh","spät","bald","schnell"],["schwer","leicht","dick","groß"],["öffnen","schließen","holen","bringen"],["stumpf","spitz","glatt","lang"],["fleißig","faul","klug","brav"],
+ ["immer","nie","oft","manchmal"],["der Sieg","die Niederlage","das Tor","das Spiel"],["vergessen","sich erinnern","verlieren","lernen"],["gerade","krumm","kurz","flach"],["kaufen","verkaufen","bezahlen","suchen"],["dunkel","hell","kalt","blau"],
+ ["die Freude","die Trauer","das Glück","die Ruhe"],["erlauben","verbieten","fragen","helfen"]];
+const ODD10=[["Hammer","Apfel","Birne","Banane"],["Hose","Hund","Katze","Pferd"],["Tisch","rennen","springen","laufen"],["Montag","Winter","Sommer","Herbst"],["Gabel","Trompete","Geige","Klavier"],["Hai","Adler","Eule","Spatz"],
+ ["Tulpe","Eiche","Tanne","Buche"],["Wal","Forelle","Hering","Karpfen"],["Pteranodon","Stegosaurus","Triceratops","Velociraptor"],["Schläger","Tor","Torwart","Elfmeter"],["schnell","Haus","Schule","Garten"],["Paris","Italien","Spanien","Frankreich"],
+ ["Knie","Nase","Auge","Mund"],["Zug","Boot","Schiff","Fähre"],["Zwiebel","Kirsche","Erdbeere","Himbeere"],["Spinne","Biene","Ameise","Käfer"]];
 const TOPICS=[{id:"mj",icon:"🎤",en:"Michael Jackson",de:"Michael Jackson"},{id:"cook",icon:"🍳",en:"Cooking",de:"Kochen"},{id:"dino",icon:"🦖",en:"Dinosaurs",de:"Dinosaurier"},{id:"soccer",icon:"⚽",en:"Football stars",de:"Fußballstars"}];
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i);
@@ -502,10 +546,21 @@ function colorTask(){const opts=sample(COLORS,3),a=rnd(0,2);return{type:"pick",p
  opts:opts.map(c=>({html:"",style:`background:${c[1]}`,cls:"sw",label:c[0]})),ans:a,reveal:opts[a][0]}}
 function numberTask(max){const opts=sample([...Array(max).keys()],3),a=rnd(0,2);return{type:"pick",pk:"number",say:NUMS[opts[a]],auto:1,
  opts:opts.map(n=>({html:`<span class="dots" style="color:#e0312b">${"<i></i>".repeat(n+1)}</span><span style="display:block;color:#000">${n+1}</span>`,cls:"pic",label:NUMS[n]})),ans:a,reveal:NUMS[opts[a]]}}
-function wordTask(n=4){const opts=sample(WORDS,n),a=rnd(0,n-1);return{type:"pick",pk:"word",say:`${opts[a][0]} ${opts[a][1]}`,auto:1,
+function wordTask(n=4,pool=WORDS,word){const a=rnd(0,n-1),opts=sample(word?pool.filter(w=>w!==word):pool,n);if(word)opts[a]=word;return{type:"pick",pk:"word",say:`${opts[a][0]} ${opts[a][1]}`,auto:1,
  opts:opts.map(w=>({html:w[2],cls:"pic",label:w[1]})),ans:a,reveal:`${opts[a][0]} ${opts[a][1]}`}}
-function articleTask(){const w=pick(WORDS),arts=["der","die","das"];return{type:"pick",pk:"article",show:`<div class="big">${w[2]}<br><span class="de">___ ${esc(w[1])}</span></div>`,
+function articleTask(w=pick(WORDS)){const arts=["der","die","das"];return{type:"pick",pk:"article",show:`<div class="big">${w[2]}<br><span class="de">___ ${esc(w[1])}</span></div>`,
  say:w[1],auto:1,opts:arts.map(x=>({html:x,label:x})),ans:arts.indexOf(w[0]),reveal:`${w[0]} ${w[1]}`,after:`${w[0]} ${w[1]}`}}
+/* one shown word, one right answer first in the list, the others are wrong */
+function choiceTask(pk,show,opts,after){const sh=shuffle(opts);return{type:"pick",pk,question:show,show:show?`<div class="big"><span class="de">${esc(show)}</span></div>`:"",say:show||"",opts:sh.map(x=>({html:esc(x),label:x})),ans:sh.indexOf(opts[0]),reveal:opts[0],after:after||opts[0]}}
+const pluralTask=p=>choiceTask("plural",p[0],p.slice(1),`${p[0]}, ${p[1]}`),pastTask=p=>choiceTask("past",p[0],p.slice(1),`${p[0]}, ${p[1]}`),oppTask=p=>choiceTask("opposite",p[0],p.slice(1),`${p[0]}, ${p[1]}`);
+const oddTask=p=>({...choiceTask("odd","",p),question:p.slice(1).join(", ")+", "+p[0]});
+/* questions about details in a longer story */
+const quizTask=(st,q)=>{const x=choiceTask("quiz",q[0],q.slice(1));
+ return {...x,story:st,long:1,opts:x.opts.map(o=>({...o,cls:"txt"})),show:`<details class="story" open><summary><b>${esc(st.t)}</b></summary><p>${esc(st.x)}</p></details><div class="prompt">${esc(q[0])}</div>`}};
+const LANG10={"sentences-2":()=>sample(SENT10,10).map(orderTask),"gaps-2":()=>sample(GAP10,12).map(gapTask),"articles-2":()=>sample(WORDS10,12).map(articleTask),
+ "vocabulary-2":()=>sample(WORDS10,12).map(w=>wordTask(6,WORDS10,w)),plurals:()=>sample(PLUR10,12).map(pluralTask),"past-tense":()=>sample(PAST10,12).map(pastTask),
+ opposites:()=>sample(OPP10,12).map(oppTask),"odd-one-out":()=>sample(ODD10,10).map(oddTask),
+ "language-mix":()=>shuffle([...sample(SENT10,3).map(orderTask),...sample(GAP10,4).map(gapTask),...sample(PLUR10,3).map(pluralTask),...sample(PAST10,3).map(pastTask),...sample(OPP10,3).map(oppTask),...sample(ODD10,2).map(oddTask),...sample(WORDS10,2).map(articleTask)])};
 function orderTask(s){const words=s[0].split(" ");return{type:"order",pk:"build",hint:s[1],parts:words,after:s[0]}}
 function gapTask(g){const o=g[1].map((x,i)=>({x,ok:i===g[2]}));const sh=shuffle(o);return{type:"pick",pk:"gap",show:`<div class="big" style="font-size:clamp(24px,5.5vw,36px)">${esc(g[0]).replace("___",'<span class="de">___</span>')}</div>`,
  opts:sh.map(v=>({html:esc(v.x),label:v.x})),ans:sh.findIndex(v=>v.ok),reveal:g[0].replace("___",g[1][g[2]]),after:g[0].replace("___",g[1][g[2]])}}
@@ -513,6 +568,7 @@ function storyTasks(st,full){
  const L=[{type:"read",story:st},
   {type:"sum",story:st,opts:shuffle(st.s)},
   {type:"order",pk:"buildev",parts:st.e,long:1,story:st}];
+ if(st.q){L.push({type:"keys",story:st},...st.q.map(q=>quizTask(st,q)))}
  if(full){L.push({type:"keys",story:st});L.push({type:"write",story:st})}
  const lang=R0.lang=="en"?"en-US":"de-DE";L.forEach(x=>x.lang=lang);
  return L}
@@ -520,7 +576,8 @@ function buildRound(age){
  if(age<=7)return littleRound(age,R0.topic||"mix");
  if(R0.lang=="en")return [...storyTasks(nextStory(),age>=11),...storyTasks(nextStory(),age>=11)];
  if(age<=10){const st=nextStory();
-  return [...storyTasks(st,false),...shuffle([...sample(SENT9,5).map(orderTask),...Array.from({length:4},articleTask),...Array.from({length:3},()=>wordTask(4))])]}
+  if(age>=9)return [...storyTasks(st,false),...shuffle([...sample(SENT10,3).map(orderTask),...sample(GAP10,4).map(gapTask),...sample(PLUR10,2).map(pluralTask),...sample(PAST10,2).map(pastTask),...sample(OPP10,2).map(oppTask),oddTask(pick(ODD10))])];
+  return [...storyTasks(st,false),...shuffle([...sample(SENT9,5).map(orderTask),...Array.from({length:4},()=>articleTask()),...Array.from({length:3},()=>wordTask(4))])]}
  const st=nextStory();
  return [...storyTasks(st,true),...shuffle([...sample(SENT12,5).map(orderTask),...sample(GAP12,6).map(gapTask)])]
 }
@@ -619,11 +676,13 @@ function deCatalog(age,lang){
  const lib=(lang==="en"?window.STORIES_EN:window.STORIES)||{}, acts=[];
  for(const tp of TOPICS.filter(x=>age>=11?["mj","cook"].includes(x.id):["dino","soccer"].includes(x.id))){
   const list=lib[tp.id]||[];if(!list.length)continue;
-  acts.push(...list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...storyLook(tp.id,story.t,i)})));
+  acts.push(...list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...(story.q?{sub:"★ Level 2"}:{}),...storyLook(tp.id,story.t,i)})));
   acts.push({id:tp.id,topic:tp.id,icon:"🎲",palette:"iris",title:S.lang==="de"?"Gemischte Runde":"Mixed round",sub:S.lang==="de"?"Geschichte und Übungen":"Story and practice"});
  }
  if(lang==="de"){
   const en=S.lang==="en";
+  if(age===9||age===10)acts.push(...[["language-mix","🏆","Champion round","Champion-Runde"],["sentences-2","🔤","Longer sentences","Lange Sätze bauen"],["gaps-2","🧩","Fill in the gaps","Lückensätze"],["past-tense","⏳","Past tense","Vergangenheit"],["plurals","👯","One and many","Einzahl und Mehrzahl"],["opposites","↔️","Opposites","Gegenteile"],["odd-one-out","🕵️","Odd one out","Welches Wort passt nicht?"],["articles-2","📝","Articles","Artikel"],["vocabulary-2","🎧","Harder words","Schwierige Wörter"]]
+   .map((x,i)=>({id:x[0],topic:"language",icon:x[1],palette:["sun","iris","mint","sky","berry"][i%5],title:en?x[2]:x[3],sub:"★ Level 2"})));
   acts.push({id:"sentences",topic:"language",icon:"🔤",palette:"iris",title:en?"Build sentences":"Sätze bauen"});
   if(age<=10)acts.push({id:"articles",topic:"language",icon:"📝",palette:"peach",title:en?"Articles":"Artikel"},{id:"vocabulary",topic:"language",icon:"🎧",palette:"sky",title:en?"Vocabulary":"Wortschatz"});
   else acts.push({id:"gaps",topic:"language",icon:"📝",palette:"mint",title:en?"Fill in the gaps":"Lückensätze"});
@@ -669,8 +728,9 @@ function begin(activity){
  if(activity.id==="watch"){R=null;deWatching=true;watchAttempt=KCAttempts.start(S.kids.indexOf(kid),"de","watch",lang,0);return watchShow()}
  const age=kid.age;
  const tasks=activity.story?storyTasks(activity.story,age>=11):
+  LANG10[activity.id]?LANG10[activity.id]():
   activity.id==="sentences"?sample(age>=11?SENT12:SENT9,8).map(orderTask):
-  activity.id==="articles"?Array.from({length:8},articleTask):
+  activity.id==="articles"?Array.from({length:8},()=>articleTask()):
   activity.id==="vocabulary"?Array.from({length:8},()=>wordTask(4)):
   activity.id==="gaps"?sample(GAP12,8).map(gapTask):buildRound(age);
  const t0=Date.now();R={t0,tasks,i:0,ok:0,ko:0,attempt:KCAttempts.start(S.kids.indexOf(kid),"de",activity.id,lang,tasks.filter(x=>x.type!=="read").length,t0)};
@@ -701,8 +761,8 @@ function render(){
  if(pk&&!task.spell)window.__tg=setTimeout(()=>say(t(pk),.9,ui),150);
  if(task.type=="pick"){
   const n=task.opts.length;
-  st.innerHTML=head(task,task.say,!task.show)+(task.show||`<div class="mid">${star()}</div>`)+`<div class="cheer" id="cheer"></div>
-   <div class="opts ${n==3?"three":""}">${task.opts.map((o,j)=>`<button class="opt ${o.cls||""}" data-pick="${j}" style="${o.style||""}" aria-label="${esc(o.label)}">${o.html}</button>`).join("")}</div>`;
+  st.innerHTML=head(task,task.say,!task.show||!!task.story,task.lang)+(task.show||`<div class="mid">${star()}</div>`)+`<div class="cheer" id="cheer"></div>
+   <div class="opts ${task.long?"one":n==3||n==6?"three":""}">${task.opts.map((o,j)=>`<button class="opt ${o.cls||""}" data-pick="${j}" style="${o.style||""}" aria-label="${esc(o.label)}">${o.html}</button>`).join("")}</div>`;
   if(task.auto&&task.say)say(task.say);
  }
  else if(task.type=="sum"){
@@ -746,8 +806,8 @@ function wrongOnce(task,msg){task.tries++;beep(false);const c=$("cheer");c.class
  mark(task,false);c.textContent=msg||t("again");return false}
 
 function onPick(b){const task=R.tasks[R.i],j=+b.dataset.pick;if(j!==task.ans&&task.given===undefined)task.given=task.opts[j]?.label;
- if(j===task.ans){b.classList.add("right");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);mark(task,true);const g=praise();$("cheer").className="cheer";$("cheer").textContent=g;say(task.after||task.reveal||g);nextTask(1500)}
- else{b.classList.add("wrong");b.disabled=true;if(wrongOnce(task)){$("cheer").textContent=`${t("answer")}: ${task.reveal}`;say(task.reveal);document.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===task.ans)x.classList.add("right")});nextTask(2400)}}}
+ if(j===task.ans){b.classList.add("right");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);mark(task,true);const g=praise();$("cheer").className="cheer";$("cheer").textContent=g;say(task.after||task.reveal||g,.85,task.lang);nextTask(1500)}
+ else{b.classList.add("wrong");b.disabled=true;if(wrongOnce(task)){$("cheer").textContent=`${t("answer")}: ${task.reveal}`;say(task.reveal,.85,task.lang);document.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===task.ans)x.classList.add("right")});nextTask(2400)}}}
 function onSum(b){const task=R.tasks[R.i],o=task.opts[+b.dataset.sum];if(o[1]!="ok"&&task.given===undefined)task.given=o[0];
  if(o[1]=="ok"){b.classList.add("right");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);mark(task,true);$("cheer").className="cheer";$("cheer").textContent=praise();say(o[0],.9,task.lang);nextTask(3500)}
  else{b.classList.add("wrong");b.disabled=true;const msg=o[1]=="detail"?t("detail"):t("wrongsum");
@@ -780,6 +840,7 @@ function itemOf(x){const st=x.story,best=st?.s?.find(s=>s[1]=="ok")?.[0];
   x.type=="sum"?`Best summary – ${st.t}`:x.type=="keys"?`Key words – ${st.t}`:x.type=="write"?`Write a summary – ${st.t}`:
   x.type=="order"?(x.pk=="buildev"?`Put the events in order – ${st.t}`:x.spell?`Build the word: ${x.after}`:`Build the sentence${x.hint?" ("+x.hint+")":""}`):
   x.type=="trace"?`Trace: ${x.text}`:x.type=="memory"?"Memory pairs":x.type=="count"?`Tap ${x.n} stars`:
+  x.type=="pick"&&x.question?`${P[x.pk]} – ${x.story?x.story.t+": ":""}${x.question}`:
   x.type=="pick"?(x.pk=="gap"||x.pk=="article"||x.pk=="first"?strip(x.show):(P[x.pk]||x.pk)+(x.say?` – “${x.say}”`:"")):(P[x.pk]||x.type)+(x.say?` – “${x.say}”`:"");
  const a=x.type=="sum"?best:x.type=="keys"?st.k.join(", "):x.type=="write"?best:x.type=="order"?(x.spell?x.after:x.parts.join(x.long?" | ":" ")):x.reveal||x.after||"";
  const it={t:x.type,q:String(q).slice(0,300),a:String(a||"").slice(0,600),ok:x.res===1?1:0};if(x.given!==undefined&&x.given!==null)it.g=String(x.given).slice(0,1500);return it}

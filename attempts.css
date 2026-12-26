@@ -32,10 +32,10 @@
 @media (max-width:410px){.kc-chapter{min-height:78px;gap:0 4px;padding:5px 6px}.kc-de-catalog .kc-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kc-de-catalog .kc-activity-tile button{font-size:.88rem}}
 
 /* Match the dark story menu while keeping tile text on light cards. */
-.kc-de-catalog{color:#f6eedc}
-.kc-de-header .slang{align-items:center;flex-wrap:wrap;gap:4px;font-size:.85rem;color:#f6eedc}
+.kc-de-catalog{color:var(--ink,#1b1730)}
+.kc-de-header .slang{align-items:center;flex-wrap:wrap;gap:4px;font-size:.85rem;color:inherit}
 .kc-de-header .slang span{padding:0 6px}
-.kc-de-header .slang button{color:#f6eedc;background:#ffffff17}
+.kc-de-header .slang button{color:inherit;background:#8883}
 .kc-de-header .slang button[aria-pressed=true]{background:#ffcf55;color:#241936}
 .kc-played-jump{display:inline-block;margin:10px 0 0;padding:7px 11px;border-radius:999px;background:#e7f6e9;color:#155836;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .kc-story-lang{border-radius:999px;background:#f1ebff;padding:3px 8px}

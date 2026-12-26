@@ -199,7 +199,9 @@
     return lib[topic]?.[Number(i)-1]?.t||((labels[topic]||topic)+" · Story "+i);}
   const names={watch:"Watch letters",sentences:"Build sentences",articles:"Articles",vocabulary:"Vocabulary",gaps:"Fill in the gaps",
    numbers:"Numbers and patterns","word-problems":"Word problems","missing-factor":"Missing factor","place-value":"Place value and rounding",
-   order:"Order of operations","signed-multiplication":"Multiplying signed numbers","equations-advanced":"Equations with brackets"};
+   order:"Order of operations","signed-multiplication":"Multiplying signed numbers","equations-advanced":"Equations with brackets",
+   champion:"Champion round","fraction-basics":"Fractions","big-rounding":"Big numbers and rounding",area:"Area and sides",divisibility:"Dividing without a rest","two-step-problems":"Tricky word problems",brackets:"Brackets and order",patterns:"Number patterns",units:"Lengths, weights, litres",
+   "language-mix":"Champion round","sentences-2":"Longer sentences","gaps-2":"Fill in the gaps, level 2","articles-2":"Articles, level 2","vocabulary-2":"Harder words","odd-one-out":"Odd one out"};
   return labels[act]||names[act]||(act?act.charAt(0).toUpperCase()+act.slice(1).replaceAll("-"," "):"—");
  }
  window.KCAttempts={start,stop,record,resume,tick,progress,catalog,flush,activityLabel,practiceSeconds,art};
