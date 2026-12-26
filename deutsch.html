@@ -66,7 +66,7 @@ header h1{font-size:clamp(20px,5.4vw,44px);line-height:1.05;margin:0;font-weight
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:auto}
 .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opts.one{grid-template-columns:1fr}
-.opt{background:#3550c8;color:#fff;border-radius:18px;min-height:80px;font-size:clamp(22px,5vw,32px);font-weight:800;box-shadow:0 6px 0 #22357f;padding:8px 12px;line-height:1.2}
+.opt{background:#3550c8;color:#fff;border-radius:18px;min-height:80px;font-size:clamp(22px,5vw,32px);font-weight:800;box-shadow:0 6px 0 #22357f;padding:8px 12px;line-height:1.2;overflow-wrap:anywhere}
 .opt.txt{font-size:clamp(17px,3.6vw,21px);font-weight:600;text-align:left;min-height:64px}
 .opt.pic{background:#fff;box-shadow:0 6px 0 #0002;font-size:clamp(44px,12vw,72px);color:#000}
 .opt.sw{box-shadow:0 6px 0 #0003;border:3px solid #0002}
@@ -762,7 +762,7 @@ function render(){
  if(task.type=="pick"){
   const n=task.opts.length;
   st.innerHTML=head(task,task.say,!task.show||!!task.story,task.lang)+(task.show||`<div class="mid">${star()}</div>`)+`<div class="cheer" id="cheer"></div>
-   <div class="opts ${task.long?"one":n==3||n==6?"three":""}">${task.opts.map((o,j)=>`<button class="opt ${o.cls||""}" data-pick="${j}" style="${o.style||""}" aria-label="${esc(o.label)}">${o.html}</button>`).join("")}</div>`;
+   <div class="opts ${task.long||task.opts.some(o=>!o.cls&&(n==3?/\S{6}/:/\S{11}/).test(o.label))?"one":n==3||n==6?"three":""}">${task.opts.map((o,j)=>`<button class="opt ${o.cls||""}" data-pick="${j}" style="${o.style||""}" aria-label="${esc(o.label)}">${o.html}</button>`).join("")}</div>`;
   if(task.auto&&task.say)say(task.say);
  }
  else if(task.type=="sum"){
