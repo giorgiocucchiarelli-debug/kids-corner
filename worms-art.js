@@ -1,5 +1,5 @@
 /* Wiggle Worms: everything that is drawn. All pictures are made in code once and then copied, which keeps old iPads fast. */
-import {radius,bodyLen,at,RUSH} from "./worms-sim.js?v=1798358400";
+import {radius,bodyLen,at} from "./worms-sim.js?v=1798370000";
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const canvas=(w,h=w)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
 
@@ -86,9 +86,9 @@ export function head(x,s,px,py,r,ang,o={}){x.save();x.translate(px,py);x.rotate(
   x.fillStyle="#15121c";x.beginPath();x.arc(.3+lx,k*.47+ly,.21,0,TAU);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(.36+lx,k*.47+ly-.07,.075,0,TAU);x.fill()}
  x.restore()}
 
-const P={x:0,y:0},pts=new Float32Array(1200);
+const P={x:0,y:0},pts=new Float32Array(4400);
 function drawWorm(x,w,V,lead,t){const r=radius(w.mass),L=bodyLen(w.mass),s=SKINS[w.skin],gap=r*.42;let n=0;
- for(let d=gap;d<L&&n<600;d+=gap){at(w,d,P);pts[n*2]=P.x;pts[n*2+1]=P.y;n++}
+ for(let d=gap;d<L&&n<2200;d+=gap){at(w,d,P);pts[n*2]=P.x;pts[n*2+1]=P.y;n++}
  const see=(a,b)=>a>V.x0-r*2&&a<V.x1+r*2&&b>V.y0-r*2&&b<V.y1+r*2;
  const size=i=>{const e=n-1-i;return r*(e<9?.42+.58*e/9:1)};
  for(let i=n-1;i>=0;i-=2){const a=pts[i*2],b=pts[i*2+1];if(see(a,b)){const q=size(i)*1.25;x.drawImage(shadow,a-q+r*.18,b-q+r*.32,q*2,q*2)}}
@@ -131,4 +131,3 @@ export function minimap(c,W){const x=c.getContext("2d"),s=c.width,k=(s/2-6)/W.lv
 
 /* a small curled worm for the menu */
 export function portrait(s,W=220,H=150){const c=canvas(W,H),x=c.getContext("2d"),n=30;x.save();for(let i=n;i>0;i--){const u=i/n,px=W*.72-u*W*.6,py=H*.5+Math.sin(u*7.2)*H*.22*Math.min(1,u*3),q=H*.17*(i>n-7?.45+.55*(n-i)/7:1);x.drawImage(s.balls[Math.floor(i/s.run)%s.balls.length],px-q,py-q,q*2,q*2)}head(x,s,W*.74,H*.5,H*.18,0,{});x.restore();return c.toDataURL()}
-export {RUSH};
