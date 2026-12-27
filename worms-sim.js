@@ -6,26 +6,27 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.r
 export const turnTo=(a,b)=>{const d=(b-a)%TAU;return d>Math.PI?d-TAU:d<-Math.PI?d+TAU:d};
 
 /* ================= difficulty =================
-   time seconds per round, lives, R size of the garden, bots, v speed, safe = the child only bounces and never turns into food,
+   time seconds per round (0 = no clock, the round lasts until the lives are gone), lives, R size of the garden, bots, v speed, safe = the child only bounces and never turns into food,
    auto = the worm looks for food by itself while nobody steers, wall = the hedge is dangerous, look = how far ahead (s) the
    others see trouble, slip = how often they miss it, bold = share of worms that try to cut you off, calm = they stay out of your way,
    big = the largest worm at the start, coins = candy multiplier */
 export const LEVELS=[
  {id:"mini",icon:"🐣",time:150,lives:0,R:900,bots:5,v:105,safe:1,auto:1,look:.5,slip:.4,bold:0,calm:1,big:25,coins:1},
- {id:"easy",icon:"🐛",time:210,lives:5,R:1250,bots:7,v:128,look:.65,slip:.2,bold:0,calm:1,big:50,coins:1.2},
- {id:"normal",icon:"🐍",time:240,lives:3,R:1600,bots:10,v:150,look:.8,slip:.1,bold:.25,big:120,coins:1.6},
- {id:"hard",icon:"🔥",time:240,lives:3,R:1800,bots:13,v:170,wall:1,look:.95,slip:.05,bold:.3,big:170,coins:2.2},
- {id:"champ",icon:"🏆",time:240,lives:2,R:1900,bots:16,v:188,wall:1,look:1.1,slip:.02,bold:.6,big:300,coins:3}];
+ {id:"easy",icon:"🐛",time:0,lives:5,R:1250,bots:7,v:128,look:.65,slip:.2,bold:0,calm:1,big:50,coins:1.2},
+ {id:"normal",icon:"🐍",time:0,lives:3,R:1600,bots:10,v:150,look:.8,slip:.1,bold:.25,big:120,coins:1.6},
+ {id:"hard",icon:"🔥",time:0,lives:3,R:1800,bots:13,v:170,wall:1,look:.95,slip:.05,bold:.3,big:170,coins:2.2},
+ {id:"champ",icon:"🏆",time:0,lives:2,R:1900,bots:16,v:188,wall:1,look:1.1,slip:.02,bold:.6,big:300,coins:3}];
 export const NAMES=["Wilma","Schnuffi","Noodle","Zappel","Spaghetti","Rudi","Wobble","Krümel","Pickle","Lotte","Jelly","Flitzi","Biscuit","Kringel","Zigzag","Mimi","Turbo","Brezel","Pudding","Socke"];
 export const POWERS={magnet:10,shield:7,double:12};
-export const RUSH=30; /* candy rain in the last seconds */
+export const RUSH=30; /* candy rain in the last seconds of a round with a clock … */
+export const RAIN={every:120,lasts:20}; /* … and now and then in a round without one */
 
 export const radius=m=>10+Math.min(26,Math.sqrt(m)*.9);
 export const bodyLen=m=>70+4.4*Math.pow(m,.84);
 
 /* ================= the world ================= */
 export function makeWorld(lv,{skins=8,mySkin=0}={}){
- const W={lv,t:0,left:lv.time,lives:lv.lives,food:[],pow:[],worms:[],ev:[],me:null,kills:0,peak:0,over:false,nextPow:6,wait:0,
+ const W={lv,t:0,left:lv.time||Infinity,rain:false,lives:lv.lives,food:[],pow:[],worms:[],ev:[],me:null,kills:0,peak:0,over:false,nextPow:6,wait:0,
   max:Math.min(900,Math.round(Math.PI*lv.R*lv.R/13500)),names:[...NAMES].sort(()=>Math.random()-.5),grid:makeGrid(lv.R)};
  W.me=worm(W,{me:true,skin:mySkin,mass:12,x:0,y:0,ang:-Math.PI/2});W.worms.push(W.me);W.me.shield=3;
  for(let i=0;i<lv.bots;i++){const s=place(W,320);W.worms.push(worm(W,{name:W.names[i%W.names.length],skin:(mySkin+1+i%(skins-1))%skins,mass:rnd(10,12+lv.big*Math.pow(Math.random(),1.6)),...s}))}
@@ -74,8 +75,8 @@ function brain(W,w){const lv=W.lv,me=W.me;let goal=null,fast=false;
  w.want=goal;w.boost=fast&&w.mass>24}
 
 /* ================= one step ================= */
-export function step(W,dt,input={}){if(W.over)return;const lv=W.lv,me=W.me;W.t+=dt;const was=W.left;W.left=Math.max(0,W.left-dt);
- if(was>RUSH&&W.left<=RUSH)W.ev.push({k:"rush"});
+export function step(W,dt,input={}){if(W.over)return;const lv=W.lv,me=W.me;W.t+=dt;W.left=Math.max(0,W.left-dt);
+ const rained=W.rain;W.rain=lv.time?W.left<=RUSH:W.t>=RAIN.every&&W.t%RAIN.every<RAIN.lasts;if(W.rain!==rained)W.ev.push({k:W.rain?"rush":"dry"});
  for(const w of W.worms){
   if(!w.alive){if(w.me)continue;w.back-=dt;if(w.back<=0){const s=place(W,750),i=W.worms.indexOf(w);W.worms[i]=worm(W,{name:w.name,skin:w.skin,mass:rnd(10,14+lv.big*.35),...s});W.worms[i].shield=1}continue}
   w.age+=dt;w.shield=Math.max(0,w.shield-dt);w.magnet=Math.max(0,w.magnet-dt);w.double=Math.max(0,w.double-dt);w.bump=Math.max(0,w.bump-dt);w.chew=Math.max(0,w.chew-dt);
@@ -107,7 +108,7 @@ export function step(W,dt,input={}){if(W.over)return;const lv=W.lv,me=W.me;W.t+=
   if(d<r+6){const v=f.v*(eater.double>0?2:1);eater.mass+=v;eater.chew=.18;if(eater.me)W.ev.push({k:"eat",v,x:f.x,y:f.y});W.food[i]=W.food[W.food.length-1];W.food.pop()}
   else{const p=Math.min(d,(lv.v*2+260)*dt)/d;f.x+=(eater.x-f.x)*p;f.y+=(eater.y-f.y)*p}}
  for(let i=0;i<4&&W.food.length<W.max;i++)addFood(W);
- if(W.left<RUSH&&W.food.length<W.max*1.5&&me.alive&&Math.random()<dt*14){const a=rnd(0,TAU),q=rnd(120,520),x=me.x+Math.cos(a)*q,y=me.y+Math.sin(a)*q;if(Math.hypot(x,y)<lv.R-30)addFood(W,{x,y,v:3,r:14,s:8,fall:1})}
+ if(W.rain&&W.food.length<W.max*1.5&&me.alive&&Math.random()<dt*14){const a=rnd(0,TAU),q=rnd(120,520),x=me.x+Math.cos(a)*q,y=me.y+Math.sin(a)*q;if(Math.hypot(x,y)<lv.R-30)addFood(W,{x,y,v:3,r:14,s:8,fall:1})}
  /* helpers: magnet, shield, double */
  W.nextPow-=dt;if(W.nextPow<=0){W.nextPow=rnd(9,15);if(W.pow.length<4){const a=rnd(0,TAU),q=Math.sqrt(Math.random())*(lv.R-120);W.pow.push({x:Math.cos(a)*q,y:Math.sin(a)*q,k:pick(Object.keys(POWERS)),age:0})}}
  for(let i=W.pow.length-1;i>=0;i--){const p=W.pow[i];p.age+=dt;if(me.alive&&Math.hypot(p.x-me.x,p.y-me.y)<radius(me.mass)+30){me[p.k]=POWERS[p.k];W.ev.push({k:"power",p:p.k});W.pow.splice(i,1)}}
