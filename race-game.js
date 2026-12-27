@@ -1,9 +1,9 @@
 /* Turbo Racers: rules, driving, rivals, camera and menus. Models are in race-cars.js, circuits in race-tracks.js and race-world.js.
    Every car is kept as s (metres along the circuit), d (metres right of the centre line) and rel (heading against the road). */
 import * as THREE from "./vendor/three-0.187.0.min.js";
-import {CARS,RIVAL_PAINT,carModel,freeCar,poseCar} from "./race-cars.js?v=1797932400";
-import {TRACKS} from "./race-tracks.js?v=1797932400";
-import {makeLine,buildWorld,makeSky,canvasTex,hash2,ROAD,WALL} from "./race-world.js?v=1797932400";
+import {CARS,RIVAL_PAINT,carModel,freeCar,poseCar} from "./race-cars.js?v=1798359196";
+import {TRACKS} from "./race-tracks.js?v=1798359196";
+import {makeLine,buildWorld,makeSky,canvasTex,hash2,ROAD,WALL} from "./race-world.js?v=1798359196";
 if(window.NO3D)throw new Error("no WebGL 2");
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 const {saveKid,readKid,limit,flownToday,canFly,fly,bonusLeft,wallet}=KCReward;
@@ -61,7 +61,12 @@ const sfx={coin:()=>{tone(1050,.07,"triangle",.1);tone(1570,.11,"triangle",.09,0
 /* ================= renderer ================= */
 const cv=$("gl"),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
-let ratio=Math.min(devicePixelRatio||1,1.75),low=LS("kc-race-low")==="1";if(low)ratio=1;renderer.setPixelRatio(ratio);
+/* RUN is set while a race is on. Still there when the page opens = the last race froze or crashed, so use the light version from now on */
+const RUN="kc-race-run",running=on=>{try{on?localStorage.setItem(RUN,"1"):localStorage.removeItem(RUN)}catch(e){}};
+if(LS(RUN)==="1"){LS("kc-race-low","1");running(false)}
+/* tablets and phones have sharp screens but less power than a computer: draw fewer pixels there */
+const touchOnly=matchMedia("(hover:none) and (pointer:coarse)").matches;
+let ratio=Math.min(devicePixelRatio||1,touchOnly?1.25:1.75),low=LS("kc-race-low")==="1";if(low)ratio=1;renderer.setPixelRatio(ratio);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,1,.3,2200);
 const sun=new THREE.DirectionalLight("#fff",3);sun.castShadow=!low;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:10,far:220});sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;scene.add(sun,sun.target);
 const hemi=new THREE.HemisphereLight("#fff","#888",1);scene.add(hemi);
@@ -203,7 +208,7 @@ function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.08;set("hpos",G.pos+".");set("h
 function big(s){const b=$("big");b.textContent=s;b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
 
 /* ================= loop ================= */
-let last=0,fN=0,fT=0,slowSteps=0;
+let last=0,fN=0,fT=0,fMax=0,slowSteps=0;
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();pm.uniforms.pr.value=renderer.getPixelRatio()*innerHeight/900}
 addEventListener("resize",resize);
 function world1(dt){clock+=dt;
@@ -214,8 +219,15 @@ function world1(dt){clock+=dt;
  if(mode==="play"){hud(dt);engine(true,me.v,me.boost>0?1:0,G.drift||me.spin>0?1:G.off?.3:0)}}
 function frame(ts){if(!window.__raceHold)requestAnimationFrame(frame);const now=ts/1000,raw=now-(last||now),dt=Math.min(.05,raw);last=now;
  if(mode==="pause"||document.hidden)return;world1(dt);renderer.render(scene,camera);
- /* slow device: sharper is less important than smooth, so lower the resolution, then the shadows */
- if(mode==="play"&&G.t>1&&raw<.5){fT+=raw;if(++fN>=100){if(fT/fN>1/42&&slowSteps<3){slowSteps++;if(slowSteps===1)renderer.setPixelRatio(Math.min(ratio,1.15));else if(slowSteps===2){sun.castShadow=false;LS("kc-race-low","1")}else renderer.setPixelRatio(.8);resize()}fN=fT=0}}}
+ if(mode==="play"&&G.t>1)pace(raw)}
+/* slow device: sharper is less important than smooth, so lower the resolution, then the shadows, then the plants.
+   Judged every 100 frames or 2.5 seconds, without the slowest frame (one hiccup is not a slow device); a very slow device gets everything at once */
+function pace(raw){fT+=raw;fN++;fMax=Math.max(fMax,raw);if(fN<100&&(fT<2.5||fN<4))return;
+ const avg=(fT-fMax)/(fN-1);fN=fT=fMax=0;if(avg<=1/42||slowSteps>=3)return;
+ slowSteps=avg>1/15?3:slowSteps+1;
+ if(slowSteps>=2){sun.castShadow=false;LS("kc-race-low","1")}
+ if(slowSteps===3)world.lighten();
+ renderer.setPixelRatio(slowSteps===3?.8:Math.min(ratio,1.15));resize()}
 
 /* ================= touch and keys ================= */
 /* the arrows on the left; touching the free left or right half of the picture steers too */
@@ -252,7 +264,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.environment=env.texture;ts.e
 function words(){document.documentElement.lang=lang;$("lang").textContent=lang==="en"?"DE":"EN";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t))}
 function chip(box,on,html,fn,cls=""){const b=document.createElement("button");b.type="button";b.className=(on?"on ":"")+cls;b.setAttribute("aria-pressed",on);b.innerHTML=html;b.onclick=fn;box.appendChild(b);return b}
 let shownCar=null;
-function menu(){mode="menu";engine(false);letGo();const s=saved(),w=wallet();words();
+function menu(){mode="menu";running(false);engine(false);letGo();const s=saved(),w=wallet();words();
  loadTrack(s.track);
  if(shownCar!==s.car.id||cars.length!==1){clearCars();me=mkCar(s.car,{me:true,s:14,d:1.5,lane:1.5,v:12});cars=[me];shownCar=s.car.id}
  layThings({oil:0});$("speedl").style.opacity=0;
@@ -268,10 +280,10 @@ function menu(){mode="menu";engine(false);letGo();const s=saved(),w=wallet();wor
  if(keep)$(keep[0]).children[keep[1]]?.focus({preventScroll:true});
  show("menu")}
 function start(){if(!fly()){menu();return}ac();const s=saved();loadTrack(s.track);setCars(s.level,s.car);shownCar=null;layThings(s.level);parts.length=0;
- G={lv:s.level,t:-3.6,cd:-1,coins:0,turbo:s.level.help>.8?0:40,fin:0,pos:cars.indexOf(me)+1,order:[],off:false,drift:false};clock=0;for(const c of coins)c.back=0;snap=true;camera.fov=60;fN=fT=0;letGo();mode="play";show(null)}
-function pause(){if(mode!=="play"||me.done)return;mode="pause";letGo();engine(false);show("paused")}
-function resume(){mode="play";last=0;show(null)}
-function finish(){const s=saved(),lv=G.lv,pos=me.fin,ms=Math.round(me.done*1000),id=def.id+"-"+lv.id,rec=!s.best[id]||ms<s.best[id],won=Math.round((G.coins*.5+[20,14,10][pos-1]||G.coins*.5+6)*lv.coins/2),total=s.coins+won;
+ G={lv:s.level,t:-3.6,cd:-1,coins:0,turbo:s.level.help>.8?0:40,fin:0,pos:cars.indexOf(me)+1,order:[],off:false,drift:false};clock=0;for(const c of coins)c.back=0;snap=true;camera.fov=60;fN=fT=fMax=0;letGo();mode="play";running(true);show(null)}
+function pause(){if(mode!=="play"||me.done)return;mode="pause";running(false);letGo();engine(false);show("paused")}
+function resume(){mode="play";running(true);last=0;show(null)}
+function finish(){running(false);const s=saved(),lv=G.lv,pos=me.fin,ms=Math.round(me.done*1000),id=def.id+"-"+lv.id,rec=!s.best[id]||ms<s.best[id],won=Math.round((G.coins*.5+[20,14,10][pos-1]||G.coins*.5+6)*lv.coins/2),total=s.coins+won;
  if(rec)store({coins:total,best:{...s.best,[id]:ms},cup:{...s.cup,[id]:Math.min(pos,s.cup[id]||9)}});else store({coins:total,cup:{...s.cup,[id]:Math.min(pos,s.cup[id]||9)}});
  const fresh=CARS.filter(c=>c.need>s.coins&&c.need<=total);engine(false);letGo();pos<=3?sfx.win():sfx.end();big(pos===1?t("win"):pos+".");
  const race=G;setTimeout(()=>{if(G!==race)return;mode="over";$("speedl").style.opacity=0;
@@ -288,6 +300,9 @@ resize();
 FAM.ready().then(()=>{const i=FAM.me();KCReward.setMe(i);if(i===null){location.replace("index.html");return}FAM.track(i);
  FAM.watchRules(()=>{if(mode==="menu")FAM.gameGuard()||menu();else if(mode==="over")$("again").disabled=!canFly(wallet())});
  loadTrack(saved().track);makeThumbs();menu();$("loading").remove();requestAnimationFrame(frame)});
+addEventListener("pagehide",()=>running(false));
+/* the graphics chip gave up in a race: without this the picture stays frozen for good */
+cv.addEventListener("webglcontextlost",()=>{if(mode==="play"){LS("kc-race-low","1");running(false);location.reload()}});
 addEventListener("pageshow",e=>{if(e.persisted&&mode==="menu")menu()});
 /* for the tests */
-window.__race={get mode(){return mode},get G(){return G},get me(){return me},get cars(){return cars},get L(){return L},input,world1,render:()=>renderer.render(scene,camera),info:renderer.info,start,useTurbo};
+window.__race={get mode(){return mode},get G(){return G},get me(){return me},get cars(){return cars},get L(){return L},input,world1,render:()=>renderer.render(scene,camera),pace,get slowSteps(){return slowSteps},info:renderer.info,start,useTurbo};

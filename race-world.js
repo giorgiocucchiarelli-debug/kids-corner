@@ -1,6 +1,6 @@
 /* Turbo Racers: builds one circuit (road, kerbs, rails, land, trees or towers, sky) from race-tracks.js. */
 import * as THREE from "./vendor/three-0.187.0.min.js";
-import {merge} from "./race-cars.js?v=1797932400";
+import {merge} from "./race-cars.js?v=1798359196";
 
 export const ROAD=7.6,WALL=12.4; /* half width of the road, distance of the rail from the centre line */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -119,7 +119,10 @@ export function buildWorld(def,L,{low=false}={}){
  const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e4=new THREE.Euler(),p4=new THREE.Vector3(),s4=new THREE.Vector3(),kol=new THREE.Color();
  const plant=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide});
  let seed=11;const spots=(n,lo,hi,fn)=>{let k=0;for(let i=0;i<n*4&&k<n;i++){seed++;const q=Math.floor(hash2(seed,1)*L.N),sd=hash2(seed,2)<.5?-1:1,d=lo+Math.pow(hash2(seed,3),1.7)*(hi-lo),x=L.p[q].x+L.R[q].x*sd*d,z=L.p[q].z+L.R[q].z*sd*d;if(dist(x,z)<lo-1)continue;if((q*L.step<46||L.len-q*L.step<46)&&d<42)continue;const y=height(x,z);if(def.sea&&y<.4)continue;fn(k++,x,y,z,seed,q)}return k};
- const many=(geo,mat,n,lo,hi,size,cast,tone=true)=>{const im=new THREE.InstancedMesh(geo,mat,n);const k=spots(n,lo,hi,(i,x,y,z,sd)=>{const s=size(sd);e4.set(0,hash2(sd,5)*6.28,0);q4.setFromEuler(e4);p4.set(x,y-.12*s,z);s4.set(s,s*(.85+hash2(sd,6)*.35),s);im.setMatrixAt(i,m4.compose(p4,q4,s4));if(tone)im.setColorAt(i,kol.setHSL(0,0,.78+hash2(sd,8)*.4))});im.count=k;im.castShadow=cast&&!low;im.receiveShadow=true;im.frustumCulled=false;g.add(im);return im};
+ /* sorted into squares of land, so that the squares out of view (and out of the shadow area) are never drawn */
+ const CELL=180,crowds=[];
+ const many=(geo,mat,n,lo,hi,size,cast,tone=true)=>{const cells=new Map();spots(n,lo,hi,(i,x,y,z,sd)=>{const s=size(sd);e4.set(0,hash2(sd,5)*6.28,0);q4.setFromEuler(e4);p4.set(x,y-.12*s,z);s4.set(s,s*(.85+hash2(sd,6)*.35),s);const id=Math.floor(x/CELL)+"|"+Math.floor(z/CELL);if(!cells.has(id))cells.set(id,[]);cells.get(id).push([m4.compose(p4,q4,s4).clone(),.78+hash2(sd,8)*.4])});
+  for(const list of cells.values()){const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([m,l],i)=>{im.setMatrixAt(i,m);if(tone)im.setColorAt(i,kol.setHSL(0,0,l))});im.castShadow=cast&&!low;im.receiveShadow=true;g.add(im);crowds.push(im)}};
  const T=def.trees,cut=low?.6:1,R=(a,b)=>s=>a+hash2(s,4)*(b-a);
  for(const [k,lo,hi,a,b] of [["pine",16,170,.9,1.8],["snowpine",16,190,1,2.3],["round",17,170,.9,1.9],["bush",15,80,.7,1.5],["palm",15.5,60,.9,1.4],["cactus",15.5,120,.7,1.6],["rock",15.5,150,.5,2.6],["snowrock",16,130,.5,2.4]])if(T[k])many(GEO[k](def),plant,Math.round(T[k]*cut),lo,hi,R(a,b),true);
  if(T.mesa)many(GEO.mesa(),plant,T.mesa,62,300,R(.8,1.9),false,false);
@@ -167,6 +170,8 @@ export function buildWorld(def,L,{low=false}={}){
   const cmt=new THREE.SpriteMaterial({map:ct,color:def.id==="desert"?"#ffe6cf":"#fff",depthWrite:false,fog:false,opacity:.92});for(let i=0;i<22;i++){const s=new THREE.Sprite(cmt),a=hash2(i,4)*6.28,r=420+hash2(i,5)*420,sc=130+hash2(i,6)*170;s.position.set(cx+Math.cos(a)*r,130+hash2(i,7)*170,cz+Math.sin(a)*r);s.scale.set(sc,sc*.42,1);g.add(s)}}
  let flakes=null;if(def.snow){const n=low?500:1100,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=hash2(i,8)*60;const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(p,3));flakes=new THREE.Points(fg,new THREE.PointsMaterial({color:"#fff",size:.22,transparent:true,opacity:.85,depthWrite:false}));flakes.frustumCulled=false;g.add(flakes)}
  const mod=(a,b)=>((a%b)+b)%b;
- return {group:g,sky,height,update(t,dt,cam){sky.position.copy(cam.position);for(const f of anim)f(t);
+ /* fewer plants, for a device that turns out to be too slow in the middle of a race */
+ let thin=low;const lighten=()=>{if(thin)return;thin=true;for(const im of crowds)im.count=Math.ceil(im.count*.6);if(flakes)flakes.geometry.setDrawRange(0,500)};
+ return {group:g,sky,height,lighten,update(t,dt,cam){sky.position.copy(cam.position);for(const f of anim)f(t);
    if(flakes){const p=flakes.geometry.getAttribute("position");flakes.position.set(cam.position.x-30,cam.position.y-20,cam.position.z-30);const ox=cam.position.x,oy=cam.position.y,oz=cam.position.z;for(let i=0;i<p.count;i++){const a=hash2(i*3,8)*60,b=hash2(i*3+1,8)*60,c=hash2(i*3+2,8)*60;p.setXYZ(i,mod(a+Math.sin(t+i)*1.2-ox,60),mod(b-t*5-oy,60),mod(c-oz,60))}p.needsUpdate=true}},
   dispose(){g.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[])){for(const k of ["map","emissiveMap","normalMap"])m[k]?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})}}}
