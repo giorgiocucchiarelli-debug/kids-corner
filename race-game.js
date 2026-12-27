@@ -225,7 +225,8 @@ function frame(ts){if(!window.__raceHold)requestAnimationFrame(frame);const now=
 function pace(raw){fT+=raw;fN++;fMax=Math.max(fMax,raw);if(fN<100&&(fT<2.5||fN<4))return;
  const avg=(fT-fMax)/(fN-1);fN=fT=fMax=0;if(avg<=1/42||slowSteps>=3)return;
  slowSteps=avg>1/15?3:slowSteps+1;
- if(slowSteps>=2){sun.castShadow=false;LS("kc-race-low","1")}
+ /* switching castShadow off would rebuild every shader, so only the drawing of the shadows stops */
+ if(slowSteps>=2){sun.shadow.intensity=0;sun.shadow.autoUpdate=false;LS("kc-race-low","1")}
  if(slowSteps===3)world.lighten();
  renderer.setPixelRatio(slowSteps===3?.8:Math.min(ratio,1.15));resize()}
 

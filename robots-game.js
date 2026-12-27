@@ -2,10 +2,10 @@
    Robots and blasters are in robots-models.js, arenas in robots-world.js, sparks in robots-fx.js, sound and music in robots-sound.js.
    No blood: robots burst into sparks and parts; the player's suit loses energy and switches off. */
 import * as THREE from "./vendor/three-0.187.0.min.js";
-import {SKINS,KIND,robot,pose,blaster} from "./robots-models.js?v=1797940000";
-import {ARENAS,HALF,buildArena} from "./robots-world.js?v=1797940000";
-import {makeFX} from "./robots-fx.js?v=1797940000";
-import {sfx,music,wake,isMuted,setMuted} from "./robots-sound.js?v=1797940000";
+import {SKINS,KIND,robot,pose,blaster} from "./robots-models.js?v=1798370172";
+import {ARENAS,HALF,buildArena} from "./robots-world.js?v=1798370172";
+import {makeFX} from "./robots-fx.js?v=1798370172";
+import {sfx,music,wake,isMuted,setMuted} from "./robots-sound.js?v=1798370172";
 if(window.NO3D)throw new Error("no WebGL 2");
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
 const wrap=a=>{a=(a+Math.PI)%TAU;return (a<0?a+TAU:a)-Math.PI};
@@ -62,9 +62,14 @@ const autoFire=lv=>opt.auto===null?coarse&&lv.id==="easy":opt.auto==="1";
 /* ================= renderer ================= */
 const cv=$("gl"),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.autoClear=false;
-let low=LS("kc-bots-low")==="1",ratio=low?1:Math.min(devicePixelRatio||1,1.75);renderer.setPixelRatio(ratio);
+/* RUN is set while a fight is on. Still there when the page opens = the last one froze or crashed, so use the light version from now on */
+const RUN="kc-bots-run",running=on=>{try{on?localStorage.setItem(RUN,"1"):localStorage.removeItem(RUN)}catch(e){}};
+if(LS(RUN)==="1"){LS("kc-bots-low","1");running(false)}
+/* tablets and phones have sharp screens but less power than a computer: draw fewer pixels there */
+const touchOnly=matchMedia("(hover:none) and (pointer:coarse)").matches;
+let low=LS("kc-bots-low")==="1",ratio=low?1:Math.min(devicePixelRatio||1,touchOnly?1.25:1.75);renderer.setPixelRatio(ratio);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(72,1,.08,900);camera.rotation.order="YXZ";
-const sun=new THREE.DirectionalLight("#fff",3);sun.castShadow=!low;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:5,far:140});sun.shadow.bias=-.0005;sun.shadow.normalBias=.07;
+const sun=new THREE.DirectionalLight("#fff",3);sun.castShadow=!low;sun.shadow.mapSize.setScalar(touchOnly?1024:2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:5,far:140});sun.shadow.bias=-.0005;sun.shadow.normalBias=.07;
 const hemi=new THREE.HemisphereLight("#fff","#888",1);scene.add(sun,sun.target,hemi);scene.fog=new THREE.Fog("#fff",40,200);
 /* the blaster in the child's hand is drawn after the arena, so it never sticks into a wall */
 const hand=new THREE.Scene(),hcam=new THREE.PerspectiveCamera(50,1,.01,10),hsun=new THREE.DirectionalLight("#fff",2.4),hhemi=new THREE.HemisphereLight("#fff","#667",1.1),muzzle=new THREE.PointLight("#fff",0,3);hsun.position.set(-.6,1.2,.8);muzzle.position.set(.2,-.1,-1);hand.add(hsun,hhemi,muzzle);
@@ -271,8 +276,9 @@ function nextPhase(){const lv=G.lv;
 function toReady(sec){G.phase="ready";G.tm=sec;G.cd=99;music(1)}
 let portal=null;
 function openGate(){const p=GATES.map(p=>[p,Math.hypot(p[0]-P.x,p[1]-P.z)]).sort((a,b)=>b[1]-a[1])[0][0];G.phase="escape";G.tm=G.lv.esc;G.cd=99;G.boomT=.5;big(t("esc"),1);music(3);sfx.alarm();
- if(!portal){portal=new THREE.Group();const m=o=>new THREE.MeshBasicMaterial({color:"#3dff9a",transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,fog:false});portal.add(new THREE.Mesh(new THREE.TorusGeometry(2,.14,10,48).translate(0,2,0),m(1)),new THREE.Mesh(new THREE.CircleGeometry(1.95,40).translate(0,2,0),m(.45)),new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,60,20,1,true).translate(0,30,0),m(.22)))}
+ makePortal();
  portal.position.set(p[0],0,p[1]);portal.rotation.y=p[0]?Math.PI/2:0;scene.add(portal)}
+function makePortal(){if(!portal){portal=new THREE.Group();const m=o=>new THREE.MeshBasicMaterial({color:"#3dff9a",transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,fog:false});portal.add(new THREE.Mesh(new THREE.TorusGeometry(2,.14,10,48).translate(0,2,0),m(1)),new THREE.Mesh(new THREE.CircleGeometry(1.95,40).translate(0,2,0),m(.45)),new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,60,20,1,true).translate(0,30,0),m(.22)))}}
 function runWaves(dt){for(const o of G.later)o.t-=dt;const due=G.later.filter(o=>o.t<=0);G.later=G.later.filter(o=>o.t>0);for(const o of due)o.f();
  for(const w of G.waves){w.r+=w.v*dt;w.p=(w.p||0)-dt;if(w.p<=0){w.p=.02;for(let i=0;i<16;i++){const a=rnd(0,TAU);fx.emit(w.x+Math.sin(a)*w.r,.2,w.z+Math.cos(a)*w.r,Math.sin(a)*3,rnd(.5,3),Math.cos(a)*3,i%2?"#ff2f6d":"#ffb0c8",.42,.28)}}const d=Math.hypot(P.x-w.x,P.z-w.z);if(!w.done&&Math.abs(d-w.r)<.6){if(P.y<.55){w.done=true;if(P.inv<=0){hurt(20,w.x,w.z);P.vy=5}}else if(!w.ok){w.ok=true;G.score+=100;note(t("dodge"));sfx.dodge()}}}G.waves=G.waves.filter(w=>w.r<34);
  if(G.end)return;
@@ -336,7 +342,7 @@ function hud(dt){G.flash=Math.max(0,(G.flash||0)-dt*2.6);G.mark=Math.max(0,(G.ma
  const dot=(x,z,r,c)=>{let a=(x-P.x)*k,b=(z-P.z)*k;const l=Math.hypot(a,b),L=R-6;if(l>L){a*=L/l;b*=L/l}rc.fillStyle=c;rc.beginPath();rc.arc(a,b,r,0,7);rc.fill()};for(const o of drops)dot(o.x,o.z,3.5,DCOL[o.k]);for(const e of bots)dot(e.x,e.z,e.type==="boss"?9:e.type==="tank"?6:4.5,e.at>.05?"#ffffff":"#ff4a4a");if(esc)dot(portal.position.x,portal.position.z,8,"#3dff9a");rc.restore();rc.fillStyle="#ffd34c";rc.beginPath();rc.moveTo(R,R-8);rc.lineTo(R+6,R+6);rc.lineTo(R-6,R+6);rc.fill()}
 
 /* ================= loop ================= */
-let last=0,fN=0,fT=0,slowSteps=0;
+let last=0,fN=0,fT=0,fMax=0,slowSteps=0;
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=hcam.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();hcam.fov=innerHeight>innerWidth?62:50;hcam.updateProjectionMatrix();fx.mat.uniforms.pr.value=renderer.getPixelRatio()*innerHeight/900}
 addEventListener("resize",resize);
 let parade=[];
@@ -346,8 +352,15 @@ function world1(raw,quiet){const f=slow>0&&mode==="play"?.32:1;slow=Math.max(0,s
  if(quiet)return;for(const e of mode==="menu"?parade:bots)if(!e.dead)drawBot(e,dt);if(mode!=="menu"){fx.drawShots([...shots,...mine]);handStep(dt)}fx.step(dt,topAt,camera.position);world.update(clock,dt);viewStep(dt,raw);if(mode==="play")hud(raw)}
 function draw(){renderer.clear();renderer.render(scene,camera);if((mode==="play"||mode==="pause")&&!(G?.end==="lose")){renderer.clearDepth();renderer.render(hand,hcam)}}
 function frame(ts){if(!window.__botsHold)requestAnimationFrame(frame);const now=ts/1000,raw=now-(last||now),dt=Math.min(.05,raw);last=now;if(mode==="pause"||document.hidden)return;world1(dt);draw();
- /* slow device: smooth matters more than sharp, so lower the resolution, then the shadows */
- if(mode==="play"&&G.t>2&&raw<.5){fT+=raw;if(++fN>=100){if(fT/fN>1/42&&slowSteps<3){slowSteps++;if(slowSteps===1)renderer.setPixelRatio(Math.min(ratio,1.15));else if(slowSteps===2){sun.castShadow=false;LS("kc-bots-low","1")}else renderer.setPixelRatio(.8);resize()}fN=fT=0}}}
+ if(mode==="play"&&G.t>2)pace(raw)}
+/* slow device: smooth matters more than sharp, so lower the resolution, then the shadows.
+   Judged every 100 frames or 2.5 seconds, without the slowest frame (one hiccup is not a slow device); a very slow device gets everything at once */
+function pace(raw){fT+=raw;fN++;fMax=Math.max(fMax,raw);if(fN<100&&(fT<2.5||fN<4))return;
+ const avg=(fT-fMax)/(fN-1);fN=fT=fMax=0;if(avg<=1/42||slowSteps>=3)return;
+ slowSteps=avg>1/15?3:slowSteps+1;
+ /* switching the lamp's castShadow off would rebuild every shader, so only the drawing of the shadows stops */
+ if(slowSteps>=2){sun.shadow.intensity=0;sun.shadow.autoUpdate=false;LS("kc-bots-low","1")}
+ renderer.setPixelRatio(slowSteps===3?.8:Math.min(ratio,1.15));resize()}
 
 /* ================= touch, mouse and keys ================= */
 /* left half: a stick appears under the thumb. right half and the fire button: slide to aim */
@@ -386,7 +399,7 @@ function chip(box,on,html,fn,cls=""){const b=document.createElement("button");b.
 /* aiming choices, on the menu and on the pause screen */
 function settings(box,lv,again){box.innerHTML="";const row=(n,list,cur,f)=>{const d=document.createElement("div");d.className="set";d.innerHTML=`<span>${n}</span>`;const p=document.createElement("div");p.className="pick mini";p.setAttribute("role","group");p.setAttribute("aria-label",n);list.forEach((w,i)=>chip(p,i===cur,w,()=>{f(i);sfx.click();again()}));d.appendChild(p);box.appendChild(d)};
  row(t("auto"),t("autoN"),autoFire(lv)?1:0,i=>{opt.auto=String(i);LS("kc-bots-auto",opt.auto);if(G)G.auto=!!i});row(t("look"),t("lookN"),opt.look,i=>{opt.look=i;LS("kc-bots-look",String(i))})}
-function menu(){mode="menu";music(AC0()?0:-1);letGo();if(document.pointerLockElement)document.exitPointerLock();const s=saved(),w=wallet();words();clearBots();clearDrops();shots=[];mine=[];boss=null;fx.clear();if(portal)scene.remove(portal);G=null;
+function menu(){mode="menu";running(false);music(AC0()?0:-1);letGo();if(document.pointerLockElement)document.exitPointerLock();const s=saved(),w=wallet();words();clearBots();clearDrops();shots=[];mine=[];boss=null;fx.clear();if(portal)scene.remove(portal);G=null;
  loadArena(s.arena);setSkin(s.skin);if(!parade.length)parade=["gunner","runner","tank","drone"].map((k,i)=>{const m=robot(k,{shadows:!low});return {type:k,K:KIND[k],m,x:0,y:0,z:0,yaw:0,ph:i,mv:0,at:0,hit:0,stun:0,born:0,hp:1,max:1,id:i/4,side:1,d:9}});parade.forEach(e=>scene.add(e.m.root));P.x=P.z=0;P.y=0;
  const M=limit(),f=flownToday(w.r),rest=M>0&&f>=M,b=bonusLeft(w.r);
  $("tix").textContent=w.tickets;$("bolts").textContent=s.bolts;$("play").textContent=t("play");$("play").disabled=!canFly(w);
@@ -398,14 +411,20 @@ function menu(){mode="menu";music(AC0()?0:-1);letGo();if(document.pointerLockEle
  settings($("setm"),s.level,menu);if(keep)$(keep[0]).children[keep[1]]?.focus({preventScroll:true});show("menu")}
 let woke=false;const AC0=()=>woke;
 document.addEventListener("pointerdown",()=>{if(!woke){woke=true;wake();if(mode==="menu")music(0)}},{capture:true});
+/* draws one of everything that turns up later (every robot, pick-ups, rings, the gate), far too small to see, so that its shaders are ready
+   before the fight; on a tablet each new shader stops the picture for a moment */
+let warm=null;
+function warmUp(){makePortal();if(!warm){warm=new THREE.Group();for(const k in KIND)warm.add(robot(k,{shadows:!low}).root);for(const k in dropG)warm.add(dropG[k].clone());warm.scale.setScalar(1e-4)}
+ fx.ring(P.x,.1,P.z,.01,.01,"#000000",.01);fx.mark(P.x,P.z,.01,.01);fx.tracer({x:P.x,y:.1,z:P.z},{x:P.x,y:.11,z:P.z},"#000000",1e-4,.01);fx.emit(P.x,1,P.z,0,0,0,"#000000",1e-4,.01);fx.step(0,topAt);const at=portal.scale.clone();portal.scale.setScalar(1e-4);viewStep(0,0);warm.position.copy(camera.position).add(camera.getWorldDirection(v1));portal.position.copy(warm.position);gunM.forEach(g=>g.visible=true);
+ scene.add(warm,portal);draw();scene.remove(warm,portal);portal.scale.copy(at)}
 function begin(s){parade.forEach(e=>scene.remove(e.m.root));clearBots();clearDrops();fx.clear();if(portal)scene.remove(portal);loadArena(s.arena);setSkin(s.skin);shots=[];mine=[];boss=null;shake=slow=0;
  Object.assign(P,{x:0,z:6,y:0,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,sh:50,calm:9,inv:0,dash:2,dashT:0,ground:true,air:0,gun:0,last:0,swap:0,cool:0,heat:0,hot:0,over:0,emp:40,kick:0,rise:0,dip:0,step:0,tilt:0,ammo:[0,GUNS[1].start,GUNS[2].start]});swayV.py=swayV.pp=0;
- G={lv:s.level,arena:s.arena.id,auto:autoFire(s.level),t:0,wave:0,phase:"ready",tm:3.7,cd:99,queue:[],later:[],waves:[],dirs:[],left:0,spawnT:0,lives:s.level.lives,score:0,kills:0,combo:0,comboT:0,bestCombo:0,shots:0,hits:0,took:0,end:null};flowT=0;fN=fT=0;letGo();mode="play"}
+ G={lv:s.level,arena:s.arena.id,auto:autoFire(s.level),t:0,wave:0,phase:"ready",tm:3.7,cd:99,queue:[],later:[],waves:[],dirs:[],left:0,spawnT:0,lives:s.level.lives,score:0,kills:0,combo:0,comboT:0,bestCombo:0,shots:0,hits:0,took:0,end:null};flowT=0;fN=fT=fMax=0;letGo();mode="play";running(true);warmUp()}
 function start(){if(!fly()){menu();return}wake();begin(saved());music(1);show(null);grab();note(t("tip")[Math.floor(Math.random()*6)]);$("note").classList.add("tip");setTimeout(()=>$("note").classList.remove("tip"),3400)}
-function pause(){if(!live())return;mode="pause";letGo();music(-1);pauseSet();show("paused");if(document.pointerLockElement)document.exitPointerLock()}
+function pause(){if(!live())return;mode="pause";running(false);letGo();music(-1);pauseSet();show("paused");if(document.pointerLockElement)document.exitPointerLock()}
 function pauseSet(){settings($("setp"),G.lv,pauseSet)}
-function resume(){mode="play";last=0;music(G.phase==="fight"?2:G.phase==="ready"?1:3);show(null);grab()}
-function finish(){const s=saved(),lv=G.lv,won=G.end==="win",id=G.arena+"-"+lv.id,rec=G.score>(s.best[id]||0),gain=Math.max(1,Math.round((G.kills*.35+G.wave*2+(won?12:0)+(G.escaped?6:0))*lv.bolts)),total=s.bolts+gain,best={...s.best};if(rec)best[id]=G.score;if(won)best[id+"-w"]=1;store({bolts:total,best});
+function resume(){mode="play";running(true);last=0;music(G.phase==="fight"?2:G.phase==="ready"?1:3);show(null);grab()}
+function finish(){running(false);const s=saved(),lv=G.lv,won=G.end==="win",id=G.arena+"-"+lv.id,rec=G.score>(s.best[id]||0),gain=Math.max(1,Math.round((G.kills*.35+G.wave*2+(won?12:0)+(G.escaped?6:0))*lv.bolts)),total=s.bolts+gain,best={...s.best};if(rec)best[id]=G.score;if(won)best[id+"-w"]=1;store({bolts:total,best});
  const fresh=SKINS.filter(k=>k.need>s.bolts&&k.need<=total);letGo();music(-1);mode="over";if(document.pointerLockElement)document.exitPointerLock();won?sfx.win():sfx.lose();for(const i of ["hurtv","overv","whitev"])$(i).style.opacity=0;
  $("otitle").textContent=won?t("win"):t("lose");$("oplace").textContent=(won?"🏆 ":"")+G.score.toLocaleString(lang);$("onew").innerHTML=(rec&&s.best[id]?`<span class="new">⭐ ${t("record")}</span>`:"")+fresh.map(k=>`<span class="new">✨ ${t("newskin").replace("{n}",k[lang])}</span>`).join("");
  const m=Math.floor(G.t/60),sec=String(Math.floor(G.t%60)).padStart(2,"0");$("ostats").innerHTML=`<span>🤖 ${t("kills")}: ${G.kills}</span><span>🔥 ${t("comb")}: ${G.bestCombo}</span><span>🌊 ${t("wv")}: ${Math.min(G.wave,lv.waves)}/${lv.waves}</span><span>⏱ ${m}:${sec}</span><span>🔩 +${gain} (${total})</span><span>🎟 ${wallet().tickets}</span>`;
@@ -417,6 +436,9 @@ resize();
 FAM.ready().then(()=>{const i=FAM.me();KCReward.setMe(i);if(i===null){location.replace("index.html");return}if(FAM.gameGuard())return;FAM.track(i);
  FAM.watchRules(()=>{if(mode==="menu")FAM.gameGuard()||menu();else if(mode==="over")$("again").disabled=!canFly(wallet())});
  loadArena(saved().arena);makeThumbs();menu();$("loading").remove();requestAnimationFrame(frame)});
+addEventListener("pagehide",()=>running(false));
+/* the graphics chip gave up in a fight: without this the picture stays frozen for good */
+cv.addEventListener("webglcontextlost",()=>{if(mode==="play"){LS("kc-bots-low","1");running(false);location.reload()}});
 addEventListener("pageshow",e=>{if(e.persisted&&mode==="menu")menu()});
 /* for the tests */
-window.__bots={P,input,LEVELS,ARENAS,boxes:()=>boxes,grid:()=>grid,get mode(){return mode},get G(){return G},get bots(){return bots},get shots(){return shots},get boss(){return boss},get portal(){return portal},get target(){return target},world1,draw,begin,start,dash,jump,blast,pickGun,sees,spread,addBot,loadArena,info:renderer.info,show,camera,hurt};
+window.__bots={P,input,LEVELS,ARENAS,boxes:()=>boxes,grid:()=>grid,get mode(){return mode},get G(){return G},get bots(){return bots},get shots(){return shots},get boss(){return boss},get portal(){return portal},get target(){return target},world1,draw,begin,start,dash,jump,blast,pickGun,sees,spread,addBot,loadArena,info:renderer.info,pace,get slowSteps(){return slowSteps},show,camera,hurt};
