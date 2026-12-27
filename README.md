@@ -55,6 +55,8 @@ parts, and the player's suit runs out of energy. `robots-game.js` holds the rule
 robots' behaviour; `robots-models.js` the robots and blasters, `robots-world.js` the three arenas, `robots-fx.js` sparks and
 explosions, `robots-sound.js` sounds and music. A game costs one ticket and counts towards the same daily limit as the other
 reward games. Bolts and best scores are kept in the child's Dino Math save as `reward.bots` and merged in `FAM.mergeReward`.
+Slow devices: `pace()`, `kc-bots-low` and `kc-bots-run` work as in Turbo Racers. `warmUp()` draws everything once before a fight, so that
+no shader has to be built in the middle of it; add new kinds of robots, pick-ups or effects there.
 Change the `?v=` numbers in robots.html and in the imports of the robots-*.js files together.
 
 ## Wiggle Worms (worms.html)

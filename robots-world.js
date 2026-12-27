@@ -2,7 +2,7 @@
 import * as THREE from "./vendor/three-0.187.0.min.js";
 import {merge} from "./race-cars.js?v=1797932400";
 import {canvasTex,hash2} from "./race-world.js?v=1797932400";
-import {bx,cy} from "./robots-models.js?v=1797940000";
+import {bx,cy} from "./robots-models.js?v=1798370172";
 
 export const HALF=27; /* the arena reaches from -27 to 27 metres */
 /* cover: [kind, x, z, turned]; everything is repeated on the opposite side, so both halves are the same */
