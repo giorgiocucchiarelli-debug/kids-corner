@@ -1,7 +1,7 @@
 /* Wiggle Worms: controls, camera, menus and saving. The rules are in worms-sim.js, the pictures in worms-art.js, sounds in worms-sound.js. */
-import {LEVELS,RUSH,makeWorld,step,ranking,radius} from "./worms-sim.js?v=1798358400";
-import {SKINS,MAPS,draw,minimap,makeFX,portrait} from "./worms-art.js?v=1798358400";
-import {sfx,music,wake,isMuted,setMuted} from "./worms-sound.js?v=1798358400";
+import {LEVELS,makeWorld,step,ranking,radius} from "./worms-sim.js?v=1798370000";
+import {SKINS,MAPS,draw,minimap,makeFX,portrait} from "./worms-art.js?v=1798370000";
+import {sfx,music,wake,isMuted,setMuted} from "./worms-sound.js?v=1798370000";
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const {saveKid,readKid,limit,flownToday,canFly,fly,bonusLeft,wallet}=KCReward;
 
@@ -82,10 +82,11 @@ function events(){for(const e of W.ev){const me=W.me;
   else if(e.k==="bump"){sfx.bump();fx.pop(me.x,me.y,-1,8)}
   else if(e.k==="power"){sfx.power();fx.pop(me.x,me.y,-1,20);big(t(e.p))}
   else if(e.k==="rush"){sfx.rush();big("🍬 "+t("rush"));music(true,true)}
+  else if(e.k==="dry"){if(!W.over)music(true)}
   else if(e.k==="over")finish()}
  W.ev.length=0}
 const PI={magnet:"🧲",shield:"🛡️",double:"2×"};
-function hud(){const me=W.me,R=ranking(W);lead=R.find(w=>w.alive)||null;$("hlen").textContent=me.alive?Math.round(me.mass):0;$("hlives").textContent=W.lv.safe?"":"❤️".repeat(Math.max(0,W.lives));$("htime").textContent=clock(W.left);$("mid").classList.toggle("rush",W.left<=RUSH);
+function hud(){const me=W.me,R=ranking(W);lead=R.find(w=>w.alive)||null;$("hlen").textContent=me.alive?Math.round(me.mass):0;$("hlives").textContent=W.lv.safe?"":"❤️".repeat(Math.max(0,W.lives));$("htime").textContent=W.lv.time?clock(W.left):"";$("mid").classList.toggle("rush",W.rain);
  $("pows").innerHTML=Object.keys(PI).filter(k=>me[k]>0).map(k=>`<span>${PI[k]} ${Math.ceil(me[k])}</span>`).join("");
  const i=R.indexOf(me),show=R.slice(0,5);if(i>4)show[4]=me;$("rank").innerHTML=show.map(w=>`<li${w.me?' class="me"':""}><b>${R.indexOf(w)+1}</b><span>${w.me?t("you"):w.name}</span><b>${Math.round(w.mass)}</b></li>`).join("");
  if(W.left<=5&&Math.ceil(W.left)!==tick&&!W.over){tick=Math.ceil(W.left);if(tick)sfx.tick()}}
@@ -120,15 +121,19 @@ function menu(){const was=S?.skin;mode="menu";ended=false;letGo();music(false);S
  if(keep)$(keep[0]).children[keep[1]]?.focus({preventScroll:true});
  show("menu")}
 function start(){if(mode==="play"||mode==="pause")return;if(!fly()){menu();return}wake();S=saved();W=makeWorld(S.level,{skins:SKINS.length,mySkin:SKINS.indexOf(S.skin)});ended=false;tick=0;eaten=eatT=0;hudT=mapT=0;fx.clear();letGo();follow(0,true);mode="play";music(true);show(null);big(t("go"))}
-function pause(){if(mode!=="play"||ended)return;mode="pause";letGo();music(false);show("paused")}
-function resume(){wake();mode="play";music(true,W.left<=RUSH);show(null)}
+function pause(){if(mode!=="play"||ended)return;mode="pause";bank();letGo();music(false);show("paused")}
+function resume(){wake();mode="play";music(true,W.rain);show(null)}
+/* what the round is worth so far; a very long worm earns more slowly. Saved at every pause as well, since a round can be long
+   and an iPad may close a page that is in the background */
+function bank(){const lv=W.lv,s=saved(),pos=ranking(W).indexOf(W.me)+1,len=Math.round(W.peak),
+  won=Math.max(1,W.banked||0,Math.round((Math.min(len,640)/16+Math.max(0,len-640)/48+W.kills*2+([14,9,6][pos-1]||0)*Math.min(1,W.t/60))*lv.coins)),total=s.coins+won-(W.banked||0);
+ W.banked=won;store({coins:total,best:{...s.best,[lv.id]:Math.max(len,Number(s.best[lv.id])||0)}});return {won,total,len,pos}}
 /* stopping early still keeps what the worm has eaten */
-function finish(){if(ended)return;ended=true;const lv=W.lv,s=saved(),R=ranking(W),pos=R.indexOf(W.me)+1,len=Math.round(W.peak),rec=len>(Number(s.best[lv.id])||0),won=Math.max(1,Math.round((len/16+W.kills*2+([14,9,6][pos-1]||0)*Math.min(1,W.t/60))*lv.coins)),total=s.coins+won;
- store({coins:total,best:rec?{...s.best,[lv.id]:len}:s.best});letGo();music(false);pos<=3?sfx.win():sfx.end();
- const fresh=SKINS.filter(k=>k.need>s.coins&&k.need<=total);
+function finish(){if(ended)return;ended=true;const lv=W.lv,before=S,R=ranking(W),{won,total,len,pos}=bank(),rec=len>(Number(before.best[lv.id])||0);letGo();music(false);pos<=3?sfx.win():sfx.end();
+ const fresh=SKINS.filter(k=>k.need>before.coins&&k.need<=total);
  $("otitle").textContent=pos===1?t("first"):pos<=3?t("top"):t("done");$("oplace").textContent=(["🥇","🥈","🥉"][pos-1]||"🐛")+" "+pos+".";
- $("onew").innerHTML=(rec&&s.best[lv.id]?`<span class="new">🏅 ${t("record")}</span>`:"")+fresh.map(k=>`<span class="new">✨ ${t("newskin",k[lang])}</span>`).join("");
- $("ostats").innerHTML=`<span>📏 ${t("best")}: ${len}</span><span>😋 ${t("kills")}: ${W.kills}</span><span>🍬 +${won} (${total})</span><span>🎟 ${wallet().tickets}</span>`;
+ $("onew").innerHTML=(rec&&before.best[lv.id]?`<span class="new">🏅 ${t("record")}</span>`:"")+fresh.map(k=>`<span class="new">✨ ${t("newskin",k[lang])}</span>`).join("");
+ $("ostats").innerHTML=`<span>📏 ${t("best")}: ${len}</span><span>😋 ${t("kills")}: ${W.kills}</span><span>🍬 +${won} (${total})</span><span>⏱ ${clock(Math.floor(W.t))}</span><span>🎟 ${wallet().tickets}</span>`;
  const show5=R.slice(0,5);if(pos>5)show5[4]=W.me;$("orank").innerHTML=show5.map(w=>`<li${w.me?' class="me"':""}><b>${R.indexOf(w)+1}.</b><span>${w.me?t("you"):w.name}</span><b>${Math.round(w.mass)}</b></li>`).join("");
  $("again").textContent=t("again");$("again").disabled=!canFly(wallet());S=saved();mode="over";show("over")}
 $("play").onclick=$("again").onclick=start;$("tomenu").onclick=menu;$("quit").onclick=finish;$("resume").onclick=resume;$("pause").onclick=pause;
