@@ -31,7 +31,7 @@ Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.
   API, not by directly deleting `storage.objects` rows.
 
 ## Pop Star Puzzle
-`puzzle.html` is a jigsaw (24 to 192 pieces) shown on Giulio's home page. The pictures are drawn in code in
+`puzzle.html` is a jigsaw (24 to 192 pieces) shown on eligible profiles. The pictures are drawn in code in
 `puzzle-art.js` and show Leo, the site's own character. Rounds are saved as game `puzzle`, activity
 `<picture>-<pieces>`, with playing time but no right or wrong answers. Half-finished puzzles stay on the device.
 
