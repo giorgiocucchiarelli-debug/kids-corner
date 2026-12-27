@@ -137,7 +137,7 @@ $("login").addEventListener("submit",async e=>{e.preventDefault();
  if(srv==="no"||srv==="wait"){$("lmsg").textContent=srv==="wait"?"Too many tries. Wait 15 minutes. / Zu viele Versuche. Warte 15 Minuten.":"Name or PIN not right. Try again! / Name oder PIN falsch.";$("pn").value="";const l=$("login");l.classList.remove("shake");void l.offsetWidth;l.classList.add("shake");return}
  const ids=f.kids.map((k,i)=>i).filter(i=>FAM.allowed(i));
  let c=ids.filter(i=>norm(f.kids[i].name)===n);
- /* a device that isn't connected yet only knows the initials (G, P, A, D): "Giulio" matches "G" */
+ /* An unconnected device matches a profile name by its initial. */
  if(!c.length)c=ids.filter(i=>{const m=norm(f.kids[i].name);return m.length==1&&m===n[0]});
  if(!c.length&&n.length==1)c=ids.filter(i=>norm(f.kids[i].name)[0]===n);
  /* a PIN is only checked when that child has one; a child without a PIN gets in whatever was typed */
