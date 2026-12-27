@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Wiggle Worms</title>
+<meta name="claude:search" content="A worm arena game for children aged 3 to 12: eat sweets to grow, do not bump into the other worms, and eat them when they bump into you. Computer worms only, five difficulty levels, three gardens, eight worms to unlock. Touch-first, for iPad and phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2f6b2a;color:#fff;font:17px/1.4 "Baloo 2",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hidden{display:none!important}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 68px) 12px calc(env(safe-area-inset-bottom) + 12px);overflow:auto;z-index:4}
+.card{width:min(680px,100%);background:#1b2a4aee;border:3px solid #ffffff26;border-radius:28px;padding:16px 16px 18px;box-shadow:0 12px 0 #0004;text-align:center}
+h1{margin:0;font-size:clamp(34px,8vw,52px);line-height:1;color:#b6f36b;text-shadow:0 4px 0 #1f7a3a}
+h2{margin:14px 0 6px;font-size:18px;line-height:1.1;font-weight:800}
+.go{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0 0}
+.tix{display:inline-flex;align-items:center;gap:8px;background:#ffd34c;color:#4a2a00;border-radius:999px;padding:4px 16px;font-weight:800;font-size:22px}
+.btn{font:inherit;font-weight:800;font-size:26px;min-height:64px;padding:0 30px;border:0;border-radius:22px;background:#2fae74;color:#fff;cursor:pointer;box-shadow:0 6px 0 #1a6b47;margin:4px 6px;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1a6b47}
+.btn:disabled{background:#5d6b80;box-shadow:0 6px 0 #3b4657;cursor:default}
+.btn.alt{background:#3b82f6;box-shadow:0 6px 0 #1f4fa8;font-size:20px;min-height:54px;padding:0 20px}
+button:focus-visible,a:focus-visible{outline:5px solid #ffd34c;outline-offset:3px}
+.pick{display:grid;gap:8px}
+#levels{grid-template-columns:repeat(5,minmax(0,1fr))}#maps{grid-template-columns:repeat(3,minmax(0,1fr))}#skins{grid-template-columns:repeat(4,minmax(0,1fr))}#steer{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pick button{font:inherit;font-weight:800;font-size:15px;line-height:1.1;color:#fff;background:#ffffff17;border:3px solid transparent;border-radius:16px;min-height:60px;padding:6px 3px;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow-wrap:anywhere}
+.pick button i{font-style:normal;font-size:26px;line-height:1}
+.pick button.on{background:#ffd34c;color:#3a2200;border-color:#fff}
+.pick img{width:100%;max-width:120px;height:auto;aspect-ratio:22/15;object-fit:contain}.lock img{filter:brightness(.25)}
+.note{margin:8px 0 0;font-size:16px;min-height:22px}
+.earn{background:#0003;border-radius:16px;padding:8px 12px;margin:12px 0 0;font-size:16px}.earn a{color:#ffd34c;font-weight:800}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.top>*{pointer-events:auto}.top>span{margin-left:auto}
+.icon{font:inherit;font-weight:800;font-size:20px;min-width:52px;min-height:52px;padding:0 12px;border:0;border-radius:18px;background:#0b1020a8;color:#fff;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-grid;place-items:center}
+.hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 2px 0 #0008,0 0 8px #0006;font-weight:800}
+.len{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 14px);line-height:1.05}
+.len b{font-size:clamp(34px,7vw,52px);color:#ffd34c;font-variant-numeric:tabular-nums}.len span{font-size:18px}
+.mid{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);text-align:center;line-height:1.1;white-space:nowrap}
+.mid b{font-size:32px;font-variant-numeric:tabular-nums}.mid.rush b{color:#ffd34c}
+#pows{display:flex;gap:6px;justify-content:center;margin-top:4px}#pows span{background:#0b1020a8;border-radius:12px;padding:2px 10px;font-size:18px}
+#rank{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 68px);list-style:none;margin:0;padding:6px 8px;background:#0b102070;border-radius:14px;width:158px;font-size:15px;line-height:1.35;text-shadow:none}
+#rank li,.rank li{display:flex;gap:6px}#rank li span,.rank li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#rank li.me{color:#ffd34c}
+#map{position:absolute;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 92px);width:96px;height:96px}
+#boost{position:fixed;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:3;width:clamp(84px,20vw,112px);height:clamp(84px,20vw,112px);border-radius:50%;background:#0b10208c;border:4px solid #ffffff73;display:grid;place-items:center;font-size:46px;touch-action:none;cursor:pointer}
+#boost.on{background:#ffd34cd9;border-color:#fff}#boost.off{opacity:.45}
+#stick{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:#ffffff26;border:3px solid #ffffff66;z-index:2;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#ffffffb0}
+.big{position:fixed;left:0;right:0;top:24%;z-index:3;text-align:center;font-weight:800;font-size:clamp(34px,8.5vw,76px);line-height:1.05;color:#ffd34c;text-shadow:0 4px 0 #a33a12,0 0 24px #000a;pointer-events:none;opacity:0;padding:0 10px}
+.big.show{animation:ban 1.5s}@keyframes ban{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.place{font-size:clamp(50px,12vw,84px);font-weight:800;line-height:1;margin:6px 0}
+.rank{list-style:none;margin:8px auto 0;padding:0;max-width:340px;text-align:left;font-weight:700}
+.rank li{padding:2px 12px;border-radius:10px}.rank li.me{background:#ffd34c;color:#3a2200}.rank li b{min-width:26px}
+.stats{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap;margin:10px 0;font-weight:700}
+.new{display:inline-block;background:#ffd34c;color:#4a2a00;border-radius:12px;padding:3px 12px;font-weight:800;margin:3px}
+@media(max-width:560px){.pick{gap:6px}.pick button{font-size:13px;padding:6px 0}#levels button{font-size:11.5px;overflow-wrap:normal;letter-spacing:-.02em}.go{gap:8px}.go .tix{padding:4px 11px;font-size:18px}.go .btn{padding:0 14px;margin:4px 0}.btn{font-size:23px;padding:0 22px}#map{width:78px;height:78px}#rank{width:124px;font-size:13px}#rank li:nth-child(n+5):not(.me){display:none}}
+@media(orientation:landscape) and (max-height:520px){.card{width:min(820px,100%)}#skins{grid-template-columns:repeat(8,minmax(0,1fr))}#skins button{font-size:12px}#map{width:80px;height:80px}#rank{width:140px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.big.show{animation-name:fade}@keyframes fade{0%,90%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="big" id="big" aria-live="polite"></div>
+<!-- shown while playing; the automatic update never reloads the page while this is visible -->
+<div class="hud hidden" id="s-play">
+  <div class="len"><b id="hlen">0</b><br><span id="hlives"></span></div>
+  <div class="mid" id="mid"><b id="htime">0:00</b><div id="pows"></div></div>
+  <ol id="rank"></ol>
+  <canvas id="map" width="192" height="192"></canvas>
+</div>
+<div id="stick" class="hidden"><i></i></div>
+<div id="boost" class="hidden" role="button" aria-label="Speed">⚡</div>
+<div class="top">
+  <a class="icon" id="home" href="index.html" aria-label="Home">🏠</a>
+  <span><button class="icon" id="lang" type="button">DE</button> <button class="icon" id="snd" type="button" aria-label="Sound">🔊</button> <button class="icon hidden" id="pause" type="button" aria-label="Pause">⏸</button></span>
+</div>
+
+<div class="ov hidden" id="menu"><div class="card">
+  <h1>Wiggle Worms</h1>
+  <div class="go"><span class="tix">🎟 <span id="tix">0</span></span><button class="btn" id="play" type="button"></button><span class="tix">🍬 <span id="coins">0</span></span></div>
+  <p class="note" data-t="how"></p>
+  <h2 data-t="hlevel"></h2><div class="pick" id="levels"></div><p class="note" id="lnote"></p>
+  <h2 data-t="hskin"></h2><div class="pick" id="skins"></div>
+  <h2 data-t="hmap"></h2><div class="pick" id="maps"></div>
+  <h2 data-t="hsteer"></h2><div class="pick" id="steer"></div>
+  <div class="earn" id="earn"></div>
+</div></div>
+<div class="ov hidden" id="paused"><div class="card"><h1 data-t="paused"></h1><button class="btn" id="resume" type="button" data-t="resume"></button><br><button class="btn alt" id="quit" type="button" data-t="quit"></button></div></div>
+<div class="ov hidden" id="over"><div class="card">
+  <h1 id="otitle"></h1><div class="place" id="oplace"></div><div id="onew"></div>
+  <div class="stats" id="ostats"></div><ol class="rank" id="orank"></ol>
+  <div style="margin-top:12px"><button class="btn" id="again" type="button"></button><button class="btn alt" id="tomenu" type="button" data-t="menu"></button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js?v=1797762383"></script>
+<script src="family.js?v=1798358400"></script>
+<script src="reward-wallet.js?v=1797929400"></script>
+<script type="module" src="worms-game.js?v=1798358400"></script>
+</body>
+</html>
