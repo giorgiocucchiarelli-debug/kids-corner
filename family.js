@@ -35,7 +35,7 @@ window.FAM={
  GAMES:[{id:"math",name:"Dino Math",on:[0,1,2,3],page:/math\.html$/},{id:"de",name:"Pop Star Deutsch",on:[0,1,2,3],page:/deutsch\.html$/},
   {id:"puzzle",name:"Pop Star Puzzle",on:[0],page:/puzzle\.html$/},{id:"sky",name:"Dino Sky Rescue",on:[1],page:/reward(3d)?\.html$/},
   {id:"race",name:"Turbo Racers",on:[0,1,2,3],page:/race\.html$/},{id:"bots",name:"Robot Storm",on:[0,1],page:/robots\.html$/},
-  {id:"worm",name:"Wiggle Worms",on:[0,1,2,3],page:/worms\.html$/}],
+  {id:"worm",name:"Wiggle Worms",on:[0,1,2,3],page:/worms\.html$/},{id:"foot",name:"Goal Stars",on:[1],page:/football\.html$/}],
  rulesKey:"kc-reward-limit",bonusKey:"kc-bonus-used-v1",
  rules(){let v=this.sb?null:this.read(this.rulesKey);if(v===null||v===undefined)v=this.get().rewardLimit;
   const num=(x,d)=>x!==null&&x!==undefined&&x!==""&&Number.isFinite(Number(x))?Math.max(0,Math.round(Number(x))):d;
@@ -142,6 +142,10 @@ window.FAM={
   /* worm game (worms.html): candies only grow, longest worms only get longer */
   if(a.worm||b.worm){const x=a.worm||{},y=b.worm||{},r={...y,...x,coins:Math.max(Number(x.coins)||0,Number(y.coins)||0),best:{...y.best}};for(const i in x.best||{})r.best[i]=Math.max(Number(x.best[i])||0,Number(y.best?.[i])||0);
    const same=(p={})=>p.coins===r.coins&&Object.keys(r.best).every(i=>p.best?.[i]===r.best[i]);m.worm=r;if(!same(a.worm))down=true;if(!same(b.worm))up=true}
+  /* football game (football.html): coins, matches, goals, wins and cups only grow; a cup that is going on comes from the device with more matches */
+  if(a.foot||b.foot){const x=a.foot||{},y=b.foot||{},n=v=>Number(v)||0,r={...y,...x};for(const f of ["coins","games","goals"])r[f]=Math.max(n(x[f]),n(y[f]));if(n(y.games)>n(x.games))r.cup=y.cup||null;
+   for(const f of ["wins","cups"]){r[f]={...y[f]};for(const i in x[f]||{})r[f][i]=Math.max(n(x[f][i]),n(y[f]?.[i]))}
+   const same=(p={})=>["coins","games","goals"].every(f=>n(p[f])===r[f])&&["wins","cups"].every(f=>Object.keys(r[f]).every(i=>p[f]?.[i]===r[f][i]));m.foot=r;if(!same(a.foot))down=true;if(!same(b.foot))up=true}
   if(!k.reward&&!srv.reward)return;
   if(down){k.reward=m;this.write(key,S)}
   if(up)await this.client.rpc("kid_save",{p_token:tk,p_game:"math",p_data:{...k,reward:m}})},
@@ -212,7 +216,7 @@ window.FAM={
    const onHome=/(^|\/)(index\.html)?$/.test(location.pathname);
    if(m!==null&&!ks.includes(m)&&!this.meLocal())this.clearMe();
    /* games are played only after the child signed in on the home page (so the scores reach the parents) */
-   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward|puzzle|race|robots|worms)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
+   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward|puzzle|race|robots|worms|football)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;

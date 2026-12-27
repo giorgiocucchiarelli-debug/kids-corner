@@ -66,3 +66,14 @@ Champion) and the other worms' behaviour without any drawing, `worms-art.js` the
 menus, `worms-sound.js` sounds and music. Only Mini has a clock; the other rounds last until the lives are gone. A round costs one ticket and counts towards the same daily limit as the other reward games.
 Candies and the longest worm per level are kept in the child's Dino Math save as `reward.worm` and merged in `FAM.mergeReward`.
 Change the `?v=` numbers in worms.html and in the imports of the worms-*.js files together.
+
+## Goal Stars (football.html)
+3D football, eleven against eleven (three.js, everything drawn in code), switched on for one profile by default. Twelve national teams; all
+players' names are invented, and number 10 of the child's team gets the name of the child's profile. `football-sim.js` holds the rules, the `LEVELS`
+table (Easy to Legend) and all players' behaviour without any drawing, so it also runs in Node; `football-teams.js` the teams, flags and shirts,
+`football-art.js` stadium, ball and players, `football-game.js` controls, camera, replays, menus and the cup, `football-sound.js` the crowd and whistle.
+A match costs one ticket and counts towards the same daily limit as the other reward games. Coins, wins and the cup that is going on are kept in the
+child's Dino Math save as `reward.foot` and merged in `FAM.mergeReward`.
+Slow devices: no shadow map, all 22 players are drawn with a few instanced meshes; `pace()`, `kc-foot-low` and `kc-foot-run` work as in Turbo Racers.
+Everything is drawn once behind the loading screen, so that no shader has to be built during a match; keep it that way when adding things.
+Change the `?v=` numbers in football.html and in the imports of the football-*.js files together.

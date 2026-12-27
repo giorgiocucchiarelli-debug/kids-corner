@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Goal Stars 3D</title>
+<meta name="claude:search" content="A 3D football game for children: eleven against eleven, twelve national teams with invented players, friendly matches and a cup with penalty shootouts, four difficulty levels, goal replays. Touch-first, for iPad and phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e2a18;color:#fff;font:17px/1.4 "Baloo 2",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hidden{display:none!important}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 68px) 12px calc(env(safe-area-inset-bottom) + 12px);overflow:auto;z-index:6}
+.card{width:min(700px,100%);background:#10281cf2;border:3px solid #ffffff26;border-radius:28px;padding:16px 16px 18px;box-shadow:0 12px 0 #0004;text-align:center}
+h1{margin:0;font-size:clamp(34px,8vw,52px);line-height:1;color:#ffd34c;text-shadow:0 4px 0 #14733c}
+h2{margin:14px 0 6px;font-size:18px;line-height:1.1;font-weight:800}
+.go{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0 0}
+.tix{display:inline-flex;align-items:center;gap:8px;background:#ffd34c;color:#4a2a00;border-radius:999px;padding:4px 16px;font-weight:800;font-size:22px}
+.btn{font:inherit;font-weight:800;font-size:26px;min-height:64px;padding:0 30px;border:0;border-radius:22px;background:#2fae74;color:#fff;cursor:pointer;box-shadow:0 6px 0 #1a6b47;margin:4px 6px;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1a6b47}
+.btn:disabled{background:#5d6b80;box-shadow:0 6px 0 #3b4657;cursor:default}
+.btn.alt{background:#3b82f6;box-shadow:0 6px 0 #1f4fa8;font-size:20px;min-height:54px;padding:0 20px}
+button:focus-visible,a:focus-visible{outline:5px solid #ffd34c;outline-offset:3px}
+.pick{display:grid;gap:8px}
+#modes,.two{grid-template-columns:repeat(2,minmax(0,1fr))}#levels{grid-template-columns:repeat(4,minmax(0,1fr))}#teams,#opps{grid-template-columns:repeat(6,minmax(0,1fr))}#lens,#places{grid-template-columns:repeat(3,minmax(0,1fr))}#balls{grid-template-columns:repeat(6,minmax(0,1fr))}#parties{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pick button{font:inherit;font-weight:800;font-size:15px;line-height:1.1;color:#fff;background:#ffffff17;border:3px solid transparent;border-radius:16px;min-height:60px;padding:6px 3px;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow-wrap:anywhere}
+.pick button i{font-style:normal;font-size:26px;line-height:1}
+.pick button.on{background:#ffd34c;color:#3a2200;border-color:#fff}
+.pick img{width:44px;height:auto;border-radius:5px;display:block}#balls img{width:40px;border-radius:50%}.lock img{filter:brightness(.35)}
+.note{margin:8px 0 0;font-size:16px;min-height:22px}
+.earn{background:#0003;border-radius:16px;padding:8px 12px;margin:12px 0 0;font-size:16px}.earn a{color:#ffd34c;font-weight:800}
+.cup{background:#0004;border-radius:18px;padding:10px 12px;margin:10px 0 0}.cup ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cup li{background:#ffffff14;border-radius:14px;padding:8px 4px;font-weight:800;font-size:15px;line-height:1.25}.cup li.now{background:#ffd34c;color:#3a2200}.cup li.off{opacity:.55}.cup img{width:34px;border-radius:4px;vertical-align:-6px}
+.link{font:inherit;font-weight:800;font-size:16px;min-height:44px;background:none;border:0;color:#ffd34c;text-decoration:underline;cursor:pointer}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:flex;justify-content:space-between;pointer-events:none;z-index:7}
+.top>*{pointer-events:auto}.top>span{margin-left:auto}
+.icon{font:inherit;font-weight:800;font-size:20px;min-width:52px;min-height:52px;padding:0 12px;border:0;border-radius:18px;background:#0b1020a8;color:#fff;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-grid;place-items:center}
+.hud{position:fixed;inset:0;pointer-events:none;z-index:3;font-weight:800}
+.board{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 12px);display:flex;align-items:stretch;border-radius:12px;overflow:hidden;font-size:22px;line-height:40px;background:#0b1020d9;font-variant-numeric:tabular-nums}
+.board img{width:33px;height:22px;margin:9px 0 9px 9px;border-radius:3px}.board span{padding:0 9px}.board b{background:#ffd34c;color:#231600;padding:0 11px;min-width:64px;text-align:center}.board em{font-style:normal;padding:0 10px;background:#14733c}
+#so{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:calc(env(safe-area-inset-left) + 12px);background:#0b1020d9;border-radius:12px;padding:6px 12px;font-size:20px;line-height:1.35;letter-spacing:1px}
+#who{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 118px);transform:translateX(-50%);font-size:19px;text-shadow:0 2px 0 #000a;white-space:nowrap}
+#map{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);width:160px;height:104px;margin-left:-80px}
+#hint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 66px);transform:translateX(-50%);background:#0b1020c9;border-radius:14px;padding:5px 16px;font-size:18px;max-width:92vw;text-align:center}
+#pads{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:clamp(206px,46vw,250px);height:clamp(206px,46vw,250px);z-index:4;touch-action:none;pointer-events:none}
+#pads div{position:absolute;border-radius:50%;background:#0b10209c;border:4px solid #ffffff66;display:grid;place-content:center;place-items:center;font-weight:800;font-size:14px;line-height:1.1;touch-action:none;cursor:pointer;pointer-events:auto;overflow:hidden}
+#pads i{font-style:normal;font-size:28px;line-height:1;position:relative;pointer-events:none}#pads span{position:relative;pointer-events:none}
+#pads div.on{background:#ffd34cd9;color:#3a2200;border-color:#fff}#pads div.wait{opacity:.4}
+#b-shoot{right:0;bottom:31%;width:43%;height:43%;border-color:#ff6a4a!important}#b-pass{right:36%;bottom:0;width:39%;height:39%;border-color:#5fe08d!important}#b-lob{right:50%;bottom:44%;width:33%;height:33%;border-color:#69c8ff!important}#b-trick{right:12%;bottom:76%;width:29%;height:29%;border-color:#e58bff!important;font-size:12px!important}#b-trick i{font-size:22px}
+#pads u{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffd34c,#ff3a1c);pointer-events:none}
+#stick{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:#ffffff26;border:3px solid #ffffff66;z-index:4;pointer-events:none}#stick.run{border-color:#ffd34c}
+#stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#ffffffb0}
+.big{position:fixed;left:0;right:0;top:25%;z-index:5;text-align:center;font-weight:800;font-size:clamp(38px,9.5vw,88px);line-height:1.05;color:#ffd34c;text-shadow:0 5px 0 #14733c,0 0 24px #000a;pointer-events:none;opacity:0;padding:0 10px}.big small{display:block;font-size:.45em;color:#fff}
+.big.show{animation:ban 1.7s}@keyframes ban{0%{opacity:0;transform:scale(1.6)}13%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+#replay{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 70px);font-weight:800;font-size:26px;cursor:pointer;box-shadow:inset 0 0 0 10px #0009}#replay span{background:#d8232ae0;border-radius:12px;padding:4px 18px}
+.score{display:flex;align-items:center;justify-content:center;gap:14px;font-size:clamp(46px,11vw,76px);font-weight:800;line-height:1.05;margin:8px 0}.score img{width:clamp(48px,12vw,84px);border-radius:7px}
+.scorers{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-weight:700;font-size:16px;line-height:1.3;margin:0 auto 8px;max-width:520px}.scorers div:first-child{text-align:right}.scorers div:last-child{text-align:left}
+.st{border-collapse:collapse;margin:6px auto;font-weight:700}.st td{padding:1px 12px}.st td:nth-child(2){opacity:.8;font-size:15px}
+.stats{display:flex;justify-content:center;gap:6px 16px;flex-wrap:wrap;margin:10px 0;font-weight:700}
+.new{display:inline-block;background:#ffd34c;color:#4a2a00;border-radius:12px;padding:3px 12px;font-weight:800;margin:3px}
+.loading{position:fixed;inset:0;display:grid;place-items:center;font-size:44px;z-index:9;background:#0e2a18}
+@media(max-width:560px){.pick{gap:6px}.pick button{font-size:12.5px;padding:6px 0}#teams,#opps{grid-template-columns:repeat(4,minmax(0,1fr))}#balls{grid-template-columns:repeat(3,minmax(0,1fr))}#parties button{font-size:11.5px}.go{gap:8px}.go .tix{padding:4px 11px;font-size:18px}.go .btn{padding:0 14px;margin:4px 0}.btn{font-size:23px;padding:0 22px}.board{font-size:18px;line-height:34px}.board img{width:27px;height:18px;margin:8px 0 8px 7px}.board span{padding:0 6px}#map{width:112px;height:73px;margin-left:0;left:calc(env(safe-area-inset-left) + 10px);bottom:auto;top:calc(env(safe-area-inset-top) + 60px)}#who{left:calc(env(safe-area-inset-left) + 14px);transform:none;bottom:calc(env(safe-area-inset-bottom) + 14px)}#hint{top:calc(env(safe-area-inset-top) + 142px)}#so{top:calc(env(safe-area-inset-top) + 140px)}}
+@media(orientation:landscape) and (max-height:520px){.card{width:min(860px,100%)}#teams,#opps{grid-template-columns:repeat(12,minmax(0,1fr))}#teams button,#opps button{font-size:11px}.pick img{width:34px}#map{width:126px;height:82px;margin-left:-63px;bottom:calc(env(safe-area-inset-bottom) + 4px)}#who{bottom:calc(env(safe-area-inset-bottom) + 86px);font-size:16px}#pads{width:204px;height:204px;bottom:calc(env(safe-area-inset-bottom) + 8px)}#hint{top:calc(env(safe-area-inset-top) + 10px);left:56%;font-size:15px;max-width:46vw}}
+@media(prefers-reduced-motion:reduce){.big.show{animation-name:fade}@keyframes fade{0%,90%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="loading" id="loading">⚽ …</div>
+<div class="big" id="big" aria-live="polite"></div>
+<!-- shown while playing; the automatic update never reloads the page while this is visible -->
+<div class="hud hidden" id="s-play">
+  <div class="board"><img id="f0" alt=""><span id="c0"></span><b id="sc">0 : 0</b><span id="c1"></span><img id="f1" alt="" style="margin:9px 9px 9px 0"><em id="clk">0'</em></div>
+  <div id="so" class="hidden"></div><div id="hint" class="hidden"></div><div id="who"></div><canvas id="map" width="320" height="208"></canvas>
+</div>
+<div id="replay" class="hidden"><span id="rtxt"></span></div>
+<div id="stick" class="hidden"><i></i></div>
+<div id="pads" class="hidden"><div id="b-shoot" role="button"><u id="pw"></u><i></i><span></span></div><div id="b-pass" role="button"><i></i><span></span></div><div id="b-lob" role="button"><i></i><span></span></div><div id="b-trick" role="button"><i></i><span></span></div></div>
+<div class="top">
+  <a class="icon" id="home" href="index.html" aria-label="Home">🏠</a>
+  <span><button class="icon" id="lang" type="button">DE</button> <button class="icon" id="snd" type="button" aria-label="Sound">🔊</button> <button class="icon hidden" id="pause" type="button" aria-label="Pause">⏸</button></span>
+</div>
+
+<div class="ov hidden" id="menu"><div class="card">
+  <h1>Goal Stars 3D</h1>
+  <div class="go"><span class="tix">🎟 <span id="tix">0</span></span><button class="btn" id="play" type="button"></button><span class="tix">🪙 <span id="coins">0</span></span></div>
+  <h2 data-t="hmode"></h2><div class="pick" id="modes"></div>
+  <div class="cup hidden" id="cup"></div>
+  <div id="lvbox"><h2 data-t="hlevel"></h2><div class="pick" id="levels"></div><p class="note" id="lnote"></p></div>
+  <div id="tbox"><h2 data-t="hteam"></h2><div class="pick" id="teams"></div></div>
+  <div id="obox"><h2 data-t="hopp"></h2><div class="pick" id="opps"></div><button class="link" id="dice" type="button"></button></div>
+  <h2 data-t="hlen"></h2><div class="pick" id="lens"></div>
+  <h2 data-t="hplace"></h2><div class="pick" id="places"></div>
+  <h2 data-t="hball"></h2><div class="pick" id="balls"></div>
+  <h2 data-t="hparty"></h2><div class="pick" id="parties"></div>
+  <div class="earn" id="help"></div>
+  <div class="earn" id="earn"></div>
+</div></div>
+<div class="ov hidden" id="paused"><div class="card"><h1 data-t="paused"></h1><button class="btn" id="resume" type="button" data-t="resume"></button><br><button class="btn alt" id="quit" type="button" data-t="quit"></button></div></div>
+<div class="ov hidden" id="half"><div class="card"><h1 data-t="half"></h1><div class="score" id="hscore"></div><div class="scorers" id="hgoals"></div><table class="st" id="hstats"></table><button class="btn" id="second" type="button" data-t="second"></button></div></div>
+<div class="ov hidden" id="over"><div class="card">
+  <h1 id="otitle"></h1><div class="score" id="oscore"></div><div class="scorers" id="ogoals"></div><div id="onew"></div>
+  <table class="st" id="ostats"></table><div class="stats" id="ocoins"></div>
+  <div style="margin-top:12px"><button class="btn" id="again" type="button"></button><button class="btn alt" id="tomenu" type="button" data-t="menu"></button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="config.js?v=1797762383"></script>
+<script src="family.js?v=1798400000"></script>
+<script src="reward-wallet.js?v=1797929400"></script>
+<script>
+(()=>{let ok=false;try{const c=document.createElement("canvas");ok=!!c.getContext("webgl2")}catch(e){}if(!ok){window.NO3D=1;document.getElementById("loading").innerHTML='<div style="font-size:22px;text-align:center;padding:20px">This device is too old for the 3D game. / Dieses Gerät ist zu alt für das 3D-Spiel.<br><a href="index.html" style="color:#ffd34c">🏠</a></div>'}})();
+</script>
+<script type="module" src="football-game.js?v=1798400000"></script>
+</body>
+</html>
