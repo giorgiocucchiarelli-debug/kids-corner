@@ -1,0 +1,265 @@
+{
+ "days": [
+  {
+   "date": "2026-12-29",
+   "stories": [
+    {
+     "id": "cuba",
+     "icon": "🇨🇺",
+     "de": {
+      "title": "USA greifen Ziele in Kuba an",
+      "text": "In der Nacht zum Montag hat das US-Militär einen Hafen und eine Werft der Marine in Havanna angegriffen. Havanna ist die Hauptstadt von Kuba, einem Inselstaat in der Karibik. US-Präsident Donald Trump sagt, dort seien Kampfdrohnen gebaut worden, die für die USA gefährlich waren. Kubas Präsident Miguel Díaz-Canel sagt, das stimme nicht. Nach kubanischen Angaben wurde ein Mensch verletzt.\n\nKuba hat danach die diplomatischen Beziehungen zu den USA abgebrochen. Der Chef der Vereinten Nationen, António Guterres, sagt, der Angriff verstoße gegen das Völkerrecht. Heute um 16 Uhr deutscher Zeit trifft sich deshalb der UN-Sicherheitsrat.",
+      "germany": "Die Bundesregierung ruft dazu auf, den Streit nicht mit noch mehr Gewalt, sondern mit Gesprächen zu lösen. Ihr Sprecher sagt, sie habe bisher nicht genug Informationen, die den Angriff nach dem Völkerrecht rechtfertigen würden. Die USA sollen ihre Gründe erklären. Vizekanzler Lars Klingbeil (SPD) kritisiert Trump deutlich. Jürgen Hardt von der CDU sagt dagegen, man müsse die Sorge der USA wegen der Drohnen ernst nehmen. Das Auswärtige Amt warnt vor Reisen nach Kuba. In Berlin haben etwa 1.200 Menschen vor der US-Botschaft protestiert.",
+      "words": [
+       [
+        "Völkerrecht",
+        "Regeln, an die sich alle Staaten halten sollen, auch im Streit."
+       ],
+       [
+        "diplomatische Beziehungen",
+        "Der offizielle Kontakt zwischen zwei Ländern, zum Beispiel über Botschaften."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Wie begründen die USA den Angriff?",
+        "o": [
+         "Mit Kampfdrohnen, die für sie gefährlich gewesen seien",
+         "Mit einem Streit um Fischerboote",
+         "Mit einem Angriff Kubas auf Florida"
+        ],
+        "why": "Trump spricht von gefährlichen Kampfdrohnen. Kuba sagt, das stimme nicht."
+       },
+       {
+        "q": "Was möchte die Bundesregierung?",
+        "o": [
+         "Gespräche statt noch mehr Gewalt und eine Erklärung der USA",
+         "Deutsche Soldaten nach Kuba schicken",
+         "Sich gar nicht dazu äußern"
+        ],
+        "why": "Die Regierung ruft zu Gesprächen auf und erwartet, dass die USA ihre Gründe erklären."
+       }
+      ]
+     },
+     "en": {
+      "title": "US strikes targets in Cuba",
+      "text": "In the night to Monday, the US military attacked a port and a navy shipyard in Havana. Havana is the capital of Cuba, an island country in the Caribbean. US President Donald Trump says attack drones that were a danger to the US were being built there. Cuba's president, Miguel Díaz-Canel, says that is not true. Cuba says one person was injured.\n\nCuba then broke off diplomatic relations with the US. The head of the United Nations, António Guterres, says the attack breaks international law. The UN Security Council is meeting about it today at 4 pm German time.",
+      "germany": "The German government is calling for talks instead of more violence. Its spokesperson says it does not have enough information so far that would justify the attack under international law. It expects the US to explain its reasons. Vice-Chancellor Lars Klingbeil (SPD) clearly criticises Trump. Jürgen Hardt of the CDU says the US worry about the drones has to be taken seriously. The Foreign Office warns against travelling to Cuba. In Berlin, about 1,200 people protested in front of the US embassy.",
+      "words": [
+       [
+        "international law",
+        "Rules that all countries should follow, even in a conflict."
+       ],
+       [
+        "diplomatic relations",
+        "The official contact between two countries, for example through embassies."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "What reason does the US give for the attack?",
+        "o": [
+         "Attack drones that it says were a danger",
+         "A fight about fishing boats",
+         "A Cuban attack on Florida"
+        ],
+        "why": "Trump talks about dangerous attack drones. Cuba says that is not true."
+       },
+       {
+        "q": "What does the German government want?",
+        "o": [
+         "Talks instead of more violence, and an explanation from the US",
+         "To send German soldiers to Cuba",
+         "To say nothing about it at all"
+        ],
+        "why": "The government calls for talks and expects the US to explain its reasons."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/politik/kuba-usa-angriff-trump-reaktionen-spd-linke-parteien-100.html"
+      ],
+      [
+       "PBS News",
+       "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+      ],
+      [
+       "t-online",
+       "https://www.t-online.de/nachrichten/ausland/usa/id_101595490/kuba-diaz-canel-wirft-usa-voelkermord-vor-un-sicherheitsrat-tagt.html"
+      ]
+     ]
+    },
+    {
+     "id": "finland",
+     "icon": "🇫🇮",
+     "de": {
+      "title": "Russische Rakete über Finnland",
+      "text": "Am 23. Dezember haben finnische Kampfjets einen Marschflugkörper abgeschossen, der aus Russland gekommen war. Sie warteten damit, bis er über einem Gebiet war, in dem die Gefahr für Menschen möglichst klein war. Am Sonntag bestätigten die finnischen Behörden: Es war eine russische Waffe.\n\nAm Montag rief Russlands Präsident Wladimir Putin den finnischen Präsidenten Alexander Stubb an. Putin sagte, ein technischer Fehler sei schuld gewesen. Stubb antwortete, dass so etwas nicht noch einmal passieren dürfe. Er sieht aber keine direkte militärische Gefahr für Finnland. Finnland und Russland haben eine 1.340 Kilometer lange Grenze.",
+      "germany": "Außenminister Johann Wadephul hat Finnland die volle Solidarität Deutschlands versprochen. Das heißt: Deutschland steht an der Seite Finnlands. Er nannte das Verhalten Russlands rücksichtslos. Deutschland und Finnland sind beide in der NATO. Finnland gehört seit 2023 dazu.",
+      "words": [
+       [
+        "Marschflugkörper",
+        "Eine Waffe, die wie ein kleines Flugzeug ohne Pilot weit fliegen kann."
+       ],
+       [
+        "NATO",
+        "Ein Bündnis von Ländern in Europa und Nordamerika, die sich gegenseitig schützen."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Wie erklärt Putin den Vorfall?",
+        "o": [
+         "Mit einem technischen Fehler",
+         "Mit schlechtem Wetter",
+         "Er sagt, die Rakete kam aus Schweden"
+        ],
+        "why": "Putin sprach am Telefon von einem technischen Fehler."
+       },
+       {
+        "q": "Wie hat Deutschland reagiert?",
+        "o": [
+         "Es hat Finnland volle Solidarität versprochen",
+         "Es hat die Grenze zu Finnland geschlossen",
+         "Es hat Finnland für den Abschuss kritisiert"
+        ],
+        "why": "Außenminister Wadephul sagte, dass Deutschland an der Seite Finnlands steht."
+       }
+      ]
+     },
+     "en": {
+      "title": "Russian missile over Finland",
+      "text": "On 23 December, Finnish fighter jets shot down a cruise missile that had come from Russia. They waited until it was over an area where the danger to people was as small as possible. On Sunday, the Finnish authorities confirmed that it was a Russian weapon.\n\nOn Monday, Russia's president Vladimir Putin phoned the Finnish president, Alexander Stubb. Putin said a technical fault was to blame. Stubb answered that this must not happen again. But he sees no direct military danger for Finland. Finland and Russia share a border that is 1,340 kilometres long.",
+      "germany": "Foreign Minister Johann Wadephul promised Finland Germany's full solidarity. That means Germany stands by Finland. He called Russia's behaviour reckless. Germany and Finland are both in NATO. Finland joined in 2023.",
+      "words": [
+       [
+        "cruise missile",
+        "A weapon that can fly a long way, like a small plane without a pilot."
+       ],
+       [
+        "NATO",
+        "A group of countries in Europe and North America that protect each other."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "How does Putin explain what happened?",
+        "o": [
+         "A technical fault",
+         "Bad weather",
+         "He says the missile came from Sweden"
+        ],
+        "why": "On the phone, Putin spoke of a technical fault."
+       },
+       {
+        "q": "How did Germany react?",
+        "o": [
+         "It promised Finland full solidarity",
+         "It closed the border with Finland",
+         "It criticised Finland for shooting it down"
+        ],
+        "why": "Foreign Minister Wadephul said that Germany stands by Finland."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/politik/ausland/russland-finnland-rakete-sprengstoff-100.html"
+      ],
+      [
+       "Euronews",
+       "https://www.euronews.com/2026/12/28/putin-blames-finland-missile-incursion-on-technical-malfunction-finnish-president-says"
+      ]
+     ]
+    },
+    {
+     "id": "lynx",
+     "icon": "🐾",
+     "de": {
+      "title": "Kleine Luchse im Schwarzwald",
+      "text": "Eine gute Nachricht aus der Natur: Im Schwarzwald gibt es zum ersten Mal seit rund 200 Jahren wieder Luchs-Nachwuchs. Vier Jungtiere wurden 2026 nachgewiesen, zum Beispiel mit Kamerafallen. Das steht im Jahresrückblick der Umweltorganisation WWF, der am Montag Thema in den Nachrichten war.\n\nAuch anderen Tieren geht es besser. In Nepal leben nach neuen Schätzungen 429 wilde Tiger. Im Jahr 2010 waren es nur 121. Schlechter geht es den Kaiserpinguinen: Sie brauchen festes Meereis für ihre Küken, und das bricht durch den Klimawandel immer öfter auf. Sie gelten jetzt als stark gefährdet.",
+      "germany": "In Baden-Württemberg läuft seit 2023 ein Projekt, das den Luchs zurückbringt. Dabei arbeiten Forscher, der Zoo Karlsruhe, der Jagdverband und der WWF zusammen. Im September wurde das Luchs-Männchen Nero in den Schwarzwald gebracht. Der WWF sagt: Auch ein Land, in dem viele Menschen leben, hat Platz für große Wildtiere.",
+      "words": [
+       [
+        "Kamerafalle",
+        "Eine Kamera im Wald, die von selbst ein Foto macht, wenn ein Tier vorbeiläuft."
+       ],
+       [
+        "stark gefährdet",
+        "Es gibt nur noch so wenige Tiere, dass die Art aussterben könnte."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Warum ist der Luchs-Nachwuchs etwas Besonderes?",
+        "o": [
+         "Es ist der erste im Schwarzwald seit rund 200 Jahren",
+         "Luchse gab es noch nie in Europa",
+         "Die Jungtiere wurden in Nepal geboren"
+        ],
+        "why": "Rund 200 Jahre lang gab es dort keine jungen Luchse."
+       },
+       {
+        "q": "Was macht Deutschland für den Luchs?",
+        "o": [
+         "Forscher, Zoo, Jäger und WWF arbeiten in einem Projekt zusammen",
+         "Alle Luchse werden in Zoos gebracht",
+         "Luchse werden nach Finnland geschickt"
+        ],
+        "why": "Das Projekt in Baden-Württemberg läuft seit 2023."
+       }
+      ]
+     },
+     "en": {
+      "title": "Baby lynx in the Black Forest",
+      "text": "Some good news from nature: for the first time in about 200 years, lynx have had young in the Black Forest. Four young animals were confirmed in 2026, for example with camera traps. This is in the yearly review by the nature organisation WWF, which was in the news on Monday.\n\nOther animals are doing better too. New estimates say 429 wild tigers live in Nepal. In 2010 there were only 121. Emperor penguins are doing worse: they need solid sea ice for their chicks, and climate change makes it break up more and more often. They are now listed as endangered.",
+      "germany": "In the state of Baden-Württemberg, a project has been bringing the lynx back since 2023. Researchers, Karlsruhe Zoo, the hunting association and the WWF work together on it. In September, a male lynx called Nero was brought to the Black Forest. The WWF says that even a country with many people has room for large wild animals.",
+      "words": [
+       [
+        "camera trap",
+        "A camera in the forest that takes a photo by itself when an animal walks past."
+       ],
+       [
+        "endangered",
+        "So few animals are left that the species could die out."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Why are the young lynx special?",
+        "o": [
+         "They are the first in the Black Forest in about 200 years",
+         "There were never any lynx in Europe",
+         "They were born in Nepal"
+        ],
+        "why": "For about 200 years there were no young lynx there."
+       },
+       {
+        "q": "What is Germany doing for the lynx?",
+        "o": [
+         "Researchers, a zoo, hunters and the WWF work together on a project",
+         "All lynx are being taken to zoos",
+         "Lynx are being sent to Finland"
+        ],
+        "why": "The project in Baden-Württemberg has been running since 2023."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Spektrum",
+       "https://www.spektrum.de/news/artenschutz-gewinner-und-verlierer-im-tierreich-2026/2360510"
+      ],
+      [
+       "insideBW",
+       "https://www.insidebw.de/vier-luchsjunge-im-schwarzwald-was-die-nachweise-bedeuten"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
