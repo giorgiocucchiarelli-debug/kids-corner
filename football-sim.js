@@ -8,7 +8,7 @@ const turn=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.
 
 /* ================= difficulty =================
    v = speed of the computer's team, think = seconds between its decisions, tk = how well it wins the ball standing, mytk = the same for the child's team,
-   acc = how far its shots miss (metres at 20 m), eager = how often it shoots, gkr/gkv = reaction and dive speed of its goalkeeper,
+   acc = how far its shots miss (metres at 20 m), eager = how often it shoots, gkr/gkv = reaction and dive speed of its goalkeeper, gkx = how much further he reaches,
    mgr/mgv = the same for the child's goalkeeper, slide = how often it slides, help = the child's shots find the corner and the ball stays in at the side,
    trk/rest = chance that the child's trick fools a defender and seconds until the next one, dodge = how often a player hops over the child's slide, carry = the child's speed with the ball, cover = how close the second defender comes */
 export const LEVELS=[
@@ -16,7 +16,7 @@ export const LEVELS=[
  {id:"normal",icon:"⚽",v:.86,think:.56,tk:.12,mytk:.42,acc:2.6,eager:.62,gkr:.24,gkv:6.8,mgr:.13,mgv:8.6,slide:.1,trick:0,trk:.7,rest:3,dodge:0,carry:.94,cover:4,help:.8,offside:false,coins:1.5},
  {id:"hard",icon:"🔥",v:.94,think:.4,tk:.18,mytk:.34,acc:2.1,eager:.76,gkr:.17,gkv:8.8,mgr:.15,mgv:8.2,slide:.22,trick:.2,trk:.55,rest:3.5,dodge:.2,carry:.93,cover:3,help:.5,offside:true,coins:2.2},
  {id:"legend",icon:"🏆",v:1,think:.27,tk:.3,mytk:.21,acc:1.5,eager:.92,gkr:.13,gkv:10.4,mgr:.17,mgv:7.8,slide:.3,trick:.4,trk:.4,rest:4,dodge:.5,carry:.91,cover:2,help:.25,offside:true,coins:3},
- {id:"pro",icon:"👑",v:1.12,think:.14,tk:.6,mytk:.08,acc:1,eager:1,gkr:.07,gkv:13.5,mgr:.2,mgv:7.2,slide:.3,trick:.6,trk:.25,rest:5,dodge:.8,carry:.88,cover:1.3,help:0,offside:true,coins:5}];
+ {id:"pro",icon:"👑",v:1.17,think:.11,tk:.75,mytk:.06,acc:.75,eager:1,gkr:.05,gkv:15,gkx:.25,mgr:.23,mgv:6.4,slide:.35,trick:.7,trk:.15,rest:6,dodge:.92,carry:.86,cover:1,help:0,offside:true,coins:5}];
 
 /* 4-3-3: place along the pitch (-1 own goal … 1), place across, role */
 const SHAPE=[[-1,0,"gk"],[-.55,-.78,"def"],[-.64,-.25,"def"],[-.64,.25,"def"],[-.55,.78,"def"],[-.08,-.45,"mid"],[-.24,0,"mid"],[-.08,.45,"mid"],[.36,-.74,"att"],[.44,0,"att"],[.36,.74,"att"]];
@@ -231,7 +231,7 @@ function goalie(W,p,dt){const s=sgn(p.team),b=W.ball,o=W.own,gx=-s*HL,mine=p.tea
  const a=Math.atan2(b.z,(b.x-gx)*s);goTo(W,p,gx+s*Math.cos(a)*out,clamp(Math.sin(a)*out,-GW,GW),5.8,dt,eye(W,p))}
 /* the keeper against a shot, checked while the ball passes him */
 function saves(W,x0){const S=W.shot,b=W.ball;if(!S)return;const p=gkOf(W,1-S.team);if((x0-p.x)*(b.x-p.x)>0&&Math.abs(b.x-p.x)>.45)return;if(p.stun>0||p.cd>0)return;
- const dive=p.act==="dive",dz=b.z-p.z,reach=dive?(dz*p.dir>-.4?1.0:.45):p.act==="save"?.85:.5;if(Math.abs(dz)>reach||b.y>(dive?2.3:2.55)||Math.abs(b.x-p.x)>1.2)return;
+ const dive=p.act==="dive",dz=b.z-p.z,more=p.team===1&&W.lv.gkx||0,reach=(dive?(dz*p.dir>-.4?1.0:.45):p.act==="save"?.85:.5)+more;if(Math.abs(dz)>reach||b.y>(dive?2.3:2.55)||Math.abs(b.x-p.x)>1.2)return;
  const v=hyp(b.vx,b.vy,b.vz);W.stats.on[S.team]++;W.last=p;p.cd=.25;
  if(!dive&&v<27||Math.abs(dz)<.35&&Math.random()<.5){W.shot=null;ev(W,"save",{p,hold:1});p.act=null;p.cd=0;gain(W,p);return}
  W.shot=null;W.recv=null;b.c=0;{const past=Math.random()<.5;b.vx*=past?rnd(.25,.45):-rnd(.12,.32);b.vz=(Math.sign(dz)||1)*(past?Math.max(rnd(6,12),(GW+1-Math.abs(b.z))/Math.max(.1,(HL-Math.abs(b.x))/Math.max(1,Math.abs(b.vx)))):rnd(4,10))}b.vy=rnd(1,5);W.pathT=0;ev(W,"save",{p})}

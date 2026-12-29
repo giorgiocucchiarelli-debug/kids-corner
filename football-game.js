@@ -1,10 +1,10 @@
 /* Goal Stars: controls, camera, replays, menus, cup and saving. The rules are in football-sim.js, teams in football-teams.js,
    stadium and players in football-art.js, sounds in football-sound.js. */
 import * as THREE from "./vendor/three-0.187.0.min.js";
-import {LEVELS,HL,HW,SPOT,makeMatch,step,kickoff,secondHalf,stop} from "./football-sim.js?v=1798530000";
-import {TEAMS,team,kits,flag} from "./football-teams.js?v=1798530000";
-import {BALLS,PARTIES,PLACES,NF,makeStadium,makeCast,makeMarks,ballPicture} from "./football-art.js?v=1798530000";
-import {sfx,murmur,chants,wake,isMuted,setMuted} from "./football-sound.js?v=1798530000";
+import {LEVELS,HL,HW,SPOT,makeMatch,step,kickoff,secondHalf,stop} from "./football-sim.js?v=1798620000";
+import {TEAMS,team,kits,flag} from "./football-teams.js?v=1798620000";
+import {BALLS,PARTIES,PLACES,NF,makeStadium,makeCast,makeMarks,ballPicture} from "./football-art.js?v=1798620000";
+import {sfx,murmur,chants,wake,isMuted,setMuted} from "./football-sound.js?v=1798620000";
 if(window.NO3D)throw new Error("no WebGL 2");
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const {saveKid,readKid,limit,flownToday,canFly,fly,bonusLeft,wallet}=KCReward;
