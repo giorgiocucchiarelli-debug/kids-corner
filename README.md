@@ -70,7 +70,7 @@ Change the `?v=` numbers in robots.html and in the imports of the robots-*.js fi
 ## Wiggle Worms (worms.html)
 Worm arena (2D canvas, everything drawn in code) for all four children: eat to grow, and a worm that bumps into another one turns into
 food. The other worms are played by the computer; there are no online players. `worms-sim.js` holds the rules, the `LEVELS` table (Mini to
-Champion) and the other worms' behaviour without any drawing, `worms-art.js` the worms, food and gardens, `worms-game.js` controls and
+Pro) and the other worms' behaviour without any drawing, `worms-art.js` the worms, food and gardens, `worms-game.js` controls and
 menus, `worms-sound.js` sounds and music. Only Mini has a clock; the other rounds last until the lives are gone. A round costs one ticket and counts towards the same daily limit as the other reward games.
 Candies and the longest worm per level are kept in the child's Dino Math save as `reward.worm` and merged in `FAM.mergeReward`.
 Change the `?v=` numbers in worms.html and in the imports of the worms-*.js files together.

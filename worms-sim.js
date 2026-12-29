@@ -9,13 +9,17 @@ export const turnTo=(a,b)=>{const d=(b-a)%TAU;return d>Math.PI?d-TAU:d<-Math.PI?
    time seconds per round (0 = no clock, the round lasts until the lives are gone), lives, R size of the garden, bots, v speed, safe = the child only bounces and never turns into food,
    auto = the worm looks for food by itself while nobody steers, wall = the hedge is dangerous, look = how far ahead (s) the
    others see trouble, slip = how often they miss it, bold = share of worms that try to cut you off, calm = they stay out of your way,
-   big = the largest worm at the start, coins = candy multiplier */
+   big = the largest worm at the start, coins = candy multiplier; only on the top levels:
+   grow = new worms arrive with up to this share of the child's size, so that the others keep up, hunger = share of its size a worm
+   above 150 loses per second, so that hiding in a circle or being far ahead does not last, wise = they also see where heads are going,
+   and hunt in packs from both sides, fair = the child gets no small advantages */
 export const LEVELS=[
  {id:"mini",icon:"🐣",time:150,lives:0,R:900,bots:5,v:105,safe:1,auto:1,look:.5,slip:.4,bold:0,calm:1,big:25,coins:1},
  {id:"easy",icon:"🐛",time:0,lives:5,R:1250,bots:7,v:128,look:.65,slip:.2,bold:0,calm:1,big:50,coins:1.2},
  {id:"normal",icon:"🐍",time:0,lives:3,R:1600,bots:10,v:150,look:.8,slip:.1,bold:.25,big:120,coins:1.6},
- {id:"hard",icon:"🔥",time:0,lives:3,R:1800,bots:13,v:170,wall:1,look:.95,slip:.05,bold:.3,big:170,coins:2.2},
- {id:"champ",icon:"🏆",time:0,lives:2,R:1900,bots:16,v:188,wall:1,look:1.1,slip:.02,bold:.6,big:300,coins:3}];
+ {id:"hard",icon:"🔥",time:0,lives:3,R:1800,bots:13,v:170,wall:1,look:.95,slip:.05,bold:.3,big:170,grow:.15,hunger:.003,coins:2.2},
+ {id:"champ",icon:"🏆",time:0,lives:2,R:1750,bots:16,v:188,wall:1,look:1.1,slip:.02,bold:.65,big:300,grow:.25,hunger:.004,wise:1,coins:3},
+ {id:"pro",icon:"👑",time:0,lives:2,R:1650,bots:19,v:210,wall:1,look:1.25,slip:0,bold:1,big:450,grow:.8,hunger:.007,wise:1,fair:1,coins:5}];
 export const NAMES=["Wilma","Schnuffi","Noodle","Zappel","Spaghetti","Rudi","Wobble","Krümel","Pickle","Lotte","Jelly","Flitzi","Biscuit","Kringel","Zigzag","Mimi","Turbo","Brezel","Pudding","Socke"];
 export const POWERS={magnet:10,shield:7,double:12};
 export const RUSH=30; /* candy rain in the last seconds of a round with a clock … */
@@ -32,7 +36,7 @@ export function makeWorld(lv,{skins=8,mySkin=0}={}){
  for(let i=0;i<lv.bots;i++){const s=place(W,320);W.worms.push(worm(W,{name:W.names[i%W.names.length],skin:(mySkin+1+i%(skins-1))%skins,mass:rnd(10,12+lv.big*Math.pow(Math.random(),1.6)),...s}))}
  while(W.food.length<W.max)addFood(W);
  rebuild(W);return W}
-function worm(W,o){const w={mass:12,skin:0,name:"",me:false,want:o.ang||0,boost:false,shield:0,magnet:0,double:0,think:Math.random()*.2,bold:Math.random()<W.lv.bold,wig:Math.random()*9,back:0,bump:0,tr:[],rem:0,drip:0,chew:0,age:0,alive:true,...o};
+function worm(W,o){const w={mass:12,skin:0,name:"",me:false,want:o.ang||0,boost:false,shield:0,magnet:0,double:0,think:Math.random()*.2,bold:Math.random()<W.lv.bold,side:Math.random()<.5?-1:1,wig:Math.random()*9,back:0,bump:0,tr:[],rem:0,drip:0,chew:0,age:0,alive:true,...o};
  const n=Math.ceil(bodyLen(w.mass)/STEP)+4;for(let i=n;i>=0;i--)w.tr.push(w.x-Math.cos(w.ang)*i*STEP,w.y-Math.sin(w.ang)*i*STEP);return w}
 /* a free spot: the best of some random ones; away = distance to keep from the child */
 function place(W,away){let best=null,bd=-1;for(let i=0;i<24;i++){const a=rnd(0,TAU),q=Math.sqrt(Math.random())*(W.lv.R-160),x=Math.cos(a)*q,y=Math.sin(a)*q;let d=1e9;
@@ -58,12 +62,19 @@ function touch(W,self,x,y,ra,fb){const g=W.grid,m=ra+40,x0=clamp(Math.floor((x-m
  return -1}
 
 /* ================= how the other worms think ================= */
-function free(W,w,a,dist){const r=radius(w.mass),R=W.lv.R-r-12,c=Math.cos(a),s=Math.sin(a),n=7;for(let i=1;i<=n;i++){const d=dist*i/n,x=w.x+c*d,y=w.y+s*d;if(x*x+y*y>R*R)return d*.9;if(touch(W,w,x,y,r*1.15,1.05)>=0)return d}return dist*1.01}
+/* will another head have come through here by the time this worm is there? */
+function crossed(W,w,x,y,r,d){const t=d/W.lv.v;for(const o of W.worms){if(o===w||!o.alive)continue;const c=Math.cos(o.ang),s=Math.sin(o.ang),dx=x-o.x,dy=y-o.y,f=dx*c+dy*s;if(f<0||f>W.lv.v*(o.boost?1.85:1)*t+r)continue;const q=r+radius(o.mass)+4;if(Math.abs(dy*c-dx*s)<q)return true}return false}
+function free(W,w,a,dist){const r=radius(w.mass),R=W.lv.R-r-12,c=Math.cos(a),s=Math.sin(a),n=7;for(let i=1;i<=n;i++){const d=dist*i/n,x=w.x+c*d,y=w.y+s*d;if(x*x+y*y>R*R)return d*.9;if(touch(W,w,x,y,r*1.15,1.05)>=0||W.lv.wise&&crossed(W,w,x,y,r,d))return d}return dist*1.01}
 const TRY=[0,.35,-.35,.75,-.75,1.25,-1.25,1.9,-1.9,2.7,-2.7];
 function brain(W,w){const lv=W.lv,me=W.me;let goal=null,fast=false;
  /* the bold ones crawl across somebody's way, but leave a worm that has just started alone */
- if(w.bold&&w.mass>20){let q=520,v=null;for(const o of W.worms){if(o===w||!o.alive||o.age<10)continue;const d=Math.hypot(o.x-w.x,o.y-w.y)*(o.me?.8:1.2);if(d<q){q=d;v=o}}
-  if(v){const l=q*.8+70;goal=Math.atan2(v.y+Math.sin(v.ang)*l-w.y,v.x+Math.cos(v.ang)*l-w.x);fast=q<360&&w.mass>30}}
+ if(w.bold&&w.mass>20){let q=lv.wise?760:520,v=null;for(const o of W.worms){if(o===w||!o.alive||o.age<(lv.fair?8:10))continue;const d=Math.hypot(o.x-w.x,o.y-w.y)*(o.me?.8:1.2);if(d<q){q=d;v=o}}
+  if(v&&lv.wise){/* meet it where it will be, a little to one side; once in front, crawl straight across */
+   const c=Math.cos(v.ang),n=Math.sin(v.ang),d=Math.hypot(w.x-v.x,w.y-v.y),f=(w.x-v.x)*c+(w.y-v.y)*n,off=(w.y-v.y)*c-(w.x-v.x)*n;
+   if(f>radius(v.mass)*2&&f<260&&Math.abs(off)<170)goal=v.ang+(off>0?-1:1)*1.45;
+   else{const l=Math.min(420,d*.75+90);goal=Math.atan2(v.y+n*l+c*w.side*60-w.y,v.x+c*l-n*w.side*60-w.x)}
+   fast=d<520&&w.mass>24}
+  else if(v){const l=q*.8+70;goal=Math.atan2(v.y+Math.sin(v.ang)*l-w.y,v.x+Math.cos(v.ang)*l-w.x);fast=q<360&&w.mass>30}}
  if(lv.calm&&!w.me&&me.alive){const dx=w.x-me.x,dy=w.y-me.y,d=Math.hypot(dx,dy);if(d<240)goal=Math.atan2(dy,dx)}
  if(goal===null){let bs=0,b=null;for(const f of W.food){const dx=f.x-w.x,dy=f.y-w.y,d2=dx*dx+dy*dy;if(d2>490000)continue;const d=Math.sqrt(d2),off=Math.abs(turnTo(w.ang,Math.atan2(dy,dx)));if(d<90&&off>1)continue;const s=f.v/(d+50)/(1+off*.7);if(s>bs){bs=s;b=f}}
   goal=b?Math.atan2(b.y-w.y,b.x-w.x):Math.atan2(-w.y,-w.x);if(b&&b.glow&&w.mass>40&&!w.me&&!lv.calm)fast=true}
@@ -78,12 +89,13 @@ function brain(W,w){const lv=W.lv,me=W.me;let goal=null,fast=false;
 export function step(W,dt,input={}){if(W.over)return;const lv=W.lv,me=W.me;W.t+=dt;W.left=Math.max(0,W.left-dt);
  const rained=W.rain;W.rain=lv.time?W.left<=RUSH:W.t>=RAIN.every&&W.t%RAIN.every<RAIN.lasts;if(W.rain!==rained)W.ev.push({k:W.rain?"rush":"dry"});
  for(const w of W.worms){
-  if(!w.alive){if(w.me)continue;w.back-=dt;if(w.back<=0){const s=place(W,750),i=W.worms.indexOf(w);W.worms[i]=worm(W,{name:w.name,skin:w.skin,mass:rnd(10,14+lv.big*.35),...s});W.worms[i].shield=1}continue}
+  if(!w.alive){if(w.me)continue;w.back-=dt;if(w.back<=0){const s=place(W,750),i=W.worms.indexOf(w);W.worms[i]=worm(W,{name:w.name,skin:w.skin,mass:lv.grow?rnd(.25,1)*Math.max(lv.big*.35,Math.min(1200,me.mass*lv.grow)):rnd(10,14+lv.big*.35),...s});W.worms[i].shield=1}continue}
   w.age+=dt;w.shield=Math.max(0,w.shield-dt);w.magnet=Math.max(0,w.magnet-dt);w.double=Math.max(0,w.double-dt);w.bump=Math.max(0,w.bump-dt);w.chew=Math.max(0,w.chew-dt);
   if(w.me){w.boost=!!input.boost&&w.mass>14;if(input.ang!==null&&input.ang!==undefined)w.want=input.ang;else if(lv.auto){w.think-=dt;if(w.think<=0){w.think=.15;brain(W,w);w.boost=!!input.boost&&w.mass>14}}else w.want=w.ang}
   else{w.think-=dt;if(w.think<=0){w.think=rnd(.08,.16)/lv.look;brain(W,w)}}
-  const r=radius(w.mass),v=lv.v*(w.boost?1.85:1)*(w.me?1.04:1),turn=(lv.v/36)/(1+(r-12)/42)*(w.boost?1.25:1);
+  const r=radius(w.mass),v=lv.v*(w.boost?1.85:1)*(w.me&&!lv.fair?1.04:1),turn=(lv.v/36)/(1+(r-12)/42)*(w.boost?1.25:1);
   w.ang+=clamp(turnTo(w.ang,w.want),-turn*dt,turn*dt);
+  if(lv.hunger&&w.mass>150)w.mass-=(w.mass-150)*lv.hunger*dt;
   move(w,w.x+Math.cos(w.ang)*v*dt,w.y+Math.sin(w.ang)*v*dt);
   /* speed costs a little of the tail, which stays behind as food */
   if(w.boost){const c=dt*(2.2+w.mass*.012);w.mass=Math.max(10,w.mass-c);w.drip+=c;if(w.drip>=1.5){at(w,bodyLen(w.mass),P);W.food.push({x:P.x,y:P.y,v:1,s:0,glow:1,skin:w.skin,r:9,age:0,vx:0,vy:0});w.drip=0}}
@@ -94,7 +106,7 @@ export function step(W,dt,input={}){if(W.over)return;const lv=W.lv,me=W.me;W.t+=
    if(w.me&&w.bump<=0){w.bump=.6;W.ev.push({k:"bump"})}}}
  rebuild(W);
  /* heads against bodies */
- for(const w of W.worms){if(!w.alive||w.shield>0)continue;const r=radius(w.mass),k=touch(W,w,w.x+Math.cos(w.ang)*r*.35,w.y+Math.sin(w.ang)*r*.35,r*(w.me?.45:.65),w.me?.75:.9);if(k<0)continue;
+ for(const w of W.worms){if(!w.alive||w.shield>0)continue;const r=radius(w.mass),k=touch(W,w,w.x+Math.cos(w.ang)*r*.35,w.y+Math.sin(w.ang)*r*.35,r*(w.me&&!lv.fair?.45:.65),w.me&&!lv.fair?.75:.9);if(k<0)continue;
   const o=W.grid.w[k];
   /* two heads: the smaller worm loses; on the first levels it is never the child */
   if(W.grid.i[k]<=1&&!(o.shield>0)){const mine=w.me||o.me,lose=mine&&!lv.wall?(w.me?o:w):w.mass<=o.mass?w:o;die(W,lose,lose===w?o:w);continue}
@@ -120,7 +132,7 @@ function move(w,x,y){const n=w.tr.length;let lx=w.tr[n-2],ly=w.tr[n-1],d=Math.hy
  w.x=x;w.y=y;w.rem=d;const need=2*(Math.ceil(bodyLen(w.mass)/STEP)+60);if(w.tr.length>need*1.5+200)w.tr.splice(0,w.tr.length-need)}
 
 /* a worm turns into food along its whole body */
-function die(W,w,by){if(!w.alive)return;w.alive=false;w.back=rnd(2.5,5);const L=bodyLen(w.mass),n=Math.round(clamp(6+w.mass/5,8,70)),v=Math.max(1,Math.round(w.mass*.65/n)),r=radius(w.mass);
+function die(W,w,by){if(!w.alive)return;w.alive=false;w.back=rnd(2.5,5);const L=bodyLen(w.mass),n=Math.round(clamp(6+w.mass/5,8,70)),v=Math.max(1,Math.round(w.mass*(W.lv.grow?.45:.65)/n)),r=radius(w.mass);
  for(let i=0;i<n;i++){at(w,L*i/n,P);const a=rnd(0,TAU);W.food.push({x:P.x,y:P.y,v,s:0,glow:1,skin:w.skin,r:Math.min(20,11+v),age:rnd(0,.1),vx:Math.cos(a)*rnd(20,r*7),vy:Math.sin(a)*rnd(20,r*7)})}
  if(w.me){W.lives--;W.wait=2.2}
  if(by?.me)W.kills++;
