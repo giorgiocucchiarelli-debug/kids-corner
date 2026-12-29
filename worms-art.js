@@ -1,5 +1,5 @@
 /* Wiggle Worms: everything that is drawn. All pictures are made in code once and then copied, which keeps old iPads fast. */
-import {radius,bodyLen,at} from "./worms-sim.js?v=1798370000";
+import {radius,bodyLen,at} from "./worms-sim.js?v=1798540000";
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const canvas=(w,h=w)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
 

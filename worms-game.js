@@ -1,20 +1,20 @@
 /* Wiggle Worms: controls, camera, menus and saving. The rules are in worms-sim.js, the pictures in worms-art.js, sounds in worms-sound.js. */
-import {LEVELS,makeWorld,step,ranking,radius} from "./worms-sim.js?v=1798370000";
-import {SKINS,MAPS,draw,minimap,makeFX,portrait} from "./worms-art.js?v=1798370000";
-import {sfx,music,wake,isMuted,setMuted} from "./worms-sound.js?v=1798370000";
+import {LEVELS,makeWorld,step,ranking,radius} from "./worms-sim.js?v=1798540000";
+import {SKINS,MAPS,draw,minimap,makeFX,portrait} from "./worms-art.js?v=1798540000";
+import {sfx,music,wake,isMuted,setMuted} from "./worms-sound.js?v=1798540000";
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const {saveKid,readKid,limit,flownToday,canFly,fly,bonusLeft,wallet}=KCReward;
 
 /* ================= words ================= */
 const UI={en:{how:"Eat to grow. Don't bump into other worms! If they bump into you, they turn into food.",hlevel:"How hard?",hskin:"Your worm",hmap:"Where?",hsteer:"Steering",play:"Play! (1 🎟)",again:"Play again (1 🎟)",menu:"Menu",paused:"Paused",resume:"Keep playing",quit:"Stop",
-  lv:{mini:["Mini","Your worm finds food by itself. Touch to steer. Nothing can happen to you!"],easy:["Easy","5 lives, and friendly worms."],normal:["Medium","3 lives. Some worms try to cut you off!"],hard:["Hard","3 lives, fast worms, and don't touch the hedge!"],champ:["Champion","2 lives against 16 clever worms."]},
+  lv:{mini:["Mini","Your worm finds food by itself. Touch to steer. Nothing can happen to you!"],easy:["Easy","5 lives, and friendly worms."],normal:["Medium","3 lives. Some worms try to cut you off!"],hard:["Hard","3 lives, fast worms, and don't touch the hedge!"],champ:["Champion","2 lives against 16 clever worms. They see where you are going!"],pro:["Pro","2 lives. 19 very fast worms hunt you in packs. Big worms get hungry and shrink: keep eating!"]},
   finger:"Go to my finger",stick:"Joystick",best:"Longest worm",go:"GO!",rush:"Candy rain!",ate:"{n} is food now!",hit:"Oh no! You bumped into {n}",wall:"Oh no! The hedge!",back:"Go again!",magnet:"Magnet!",shield:"Shield! Go through worms",double:"Double food!",
   first:"You are the biggest!",top:"Great worm!",done:"Well played!",len:"Length",kills:"Worms caught",candies:"Candies",record:"New record!",newskin:"New worm: {n}!",you:"You",
   earn:"Win tickets: every ★ in <a href='math.html'>Dino Math</a> and every round of <a href='deutsch.html'>Pop Star Deutsch</a> gives you 1 🎟.",
   none:"No tickets left. Play a round of <a href='math.html'>Dino Math</a> or <a href='deutsch.html'>Pop Star Deutsch</a> to win more!",
   today:"Games today: {n} of {m}",rest:"That was the last game for today. The worms are asleep! Come back tomorrow.",bonus:n=>n===1?"1 bonus game":n+" bonus games",keys:"Mouse: point to steer, click for speed. Keyboard: arrows, space for speed."},
  de:{how:"Friss und werde groß. Stoß nicht gegen andere Würmer! Stoßen sie gegen dich, werden sie zu Futter.",hlevel:"Wie schwer?",hskin:"Dein Wurm",hmap:"Wo?",hsteer:"Lenken",play:"Spielen! (1 🎟)",again:"Nochmal (1 🎟)",menu:"Menü",paused:"Pause",resume:"Weiterspielen",quit:"Aufhören",
-  lv:{mini:["Mini","Dein Wurm findet allein Futter. Tippe zum Lenken. Dir kann nichts passieren!"],easy:["Leicht","5 Leben und freundliche Würmer."],normal:["Mittel","3 Leben. Manche Würmer schneiden dir den Weg ab!"],hard:["Schwer","3 Leben, schnelle Würmer, und Vorsicht vor der Hecke!"],champ:["Champion","2 Leben gegen 16 schlaue Würmer."]},
+  lv:{mini:["Mini","Dein Wurm findet allein Futter. Tippe zum Lenken. Dir kann nichts passieren!"],easy:["Leicht","5 Leben und freundliche Würmer."],normal:["Mittel","3 Leben. Manche Würmer schneiden dir den Weg ab!"],hard:["Schwer","3 Leben, schnelle Würmer, und Vorsicht vor der Hecke!"],champ:["Champion","2 Leben gegen 16 schlaue Würmer. Sie sehen, wohin du willst!"],pro:["Pro","2 Leben. 19 sehr schnelle Würmer jagen dich im Rudel. Große Würmer werden hungrig und schrumpfen: Friss weiter!"]},
   finger:"Zu meinem Finger",stick:"Joystick",best:"Längster Wurm",go:"LOS!",rush:"Bonbonregen!",ate:"{n} ist jetzt Futter!",hit:"Oh nein! Das war {n}",wall:"Oh nein! Die Hecke!",back:"Weiter geht's!",magnet:"Magnet!",shield:"Schild! Kriech durch Würmer",double:"Doppeltes Futter!",
   first:"Du bist der Größte!",top:"Toller Wurm!",done:"Gut gespielt!",len:"Länge",kills:"Gefangene Würmer",candies:"Bonbons",record:"Neuer Rekord!",newskin:"Neuer Wurm: {n}!",you:"Du",
   earn:"Tickets gewinnen: jeder ★ in <a href='math.html'>Dino-Mathe</a> und jede Runde <a href='deutsch.html'>Pop Star Deutsch</a> gibt 1 🎟.",
