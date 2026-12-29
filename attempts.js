@@ -163,7 +163,7 @@
  let showing=null;
  function catalog(target,{kid,game,activities,lang="de",trackLang=null,onProgress}){
   const s=auth(kid),ctx={};showing=ctx;
-  const initial=local(kid,game,s?.scope),w=words[lang]||words.en;
+  const initial=local(kid,game,s?.scope),w={...(words[lang]||words.en),...(game==="news"?(lang==="de"?{play:"Lesen",replay:"Noch mal lesen",seen:"Schon gelesen"}:{play:"Read",replay:"Read again",seen:"Already read"}):{})};
   const draw=rows=>{
    if(showing!==ctx||!target.isConnected)return;
    const groups=[[],[]];
@@ -194,6 +194,8 @@
  function activityLabel(game,act,lang,labels={}){
   const puzzle=game==="puzzle"&&/^([a-z]+)-(\d+)$/.exec(act);
   if(puzzle)return `${puzzles[puzzle[1]]||puzzle[1]} · ${puzzle[2]} pieces`;
+  const news=game==="news"&&/^news-(\d+)-(\d+)-(\d+)$/.exec(act);
+  if(news)return "News "+new Date(+news[1],news[2]-1,+news[3]).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   const found=game==="de"&&/^(mj|cook|dino|soccer)-(\d+)$/.exec(act);
   if(found){const [,topic,i]=found,lib=(lang==="en"?window.STORIES_EN:window.STORIES)||{};
     return lib[topic]?.[Number(i)-1]?.t||((labels[topic]||topic)+" · Story "+i);}

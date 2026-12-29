@@ -35,6 +35,14 @@ Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.
 `puzzle-art.js` and show Leo, the site's own character. Rounds are saved as game `puzzle`, activity
 `<picture>-<pieces>`, with playing time but no right or wrong answers. Half-finished puzzles stay on the device.
 
+## Daily news (news.html)
+Three short news stories a day in German and English, each with a part on how Germany reacted, two explained words, sources and two
+recap questions. Switched on for one profile by default; Parents → Games changes that. The stories are in `news/news.json`, newest day first,
+at most 7 days. In `o`, the right answer comes first (the page mixes them). Rounds are saved as game `news`, activity `news-<date>`.
+Rules for new stories: real news from the last day or two, each checked in at least two sources; calm and neutral, with both sides when people
+disagree; no shocking details; one of the three is a lighter or hopeful topic. Run `node tests/check-news.mjs <date>` before publishing.
+A new day needs no change to `version.txt`, because the page always fetches the file fresh.
+
 ## Games per child
 Parents → Games sets which games each child sees, flights per day and bonus flights. It is saved in the family
 record as `rewardLimit: {flights, kids:[{games, flights, bonus}]}` (an older plain number still works), because `kid_pull`
