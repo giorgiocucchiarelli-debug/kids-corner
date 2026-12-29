@@ -16,7 +16,7 @@ export const LEVELS=[
  {id:"normal",icon:"⚽",v:.86,think:.56,tk:.12,mytk:.42,acc:2.6,eager:.62,gkr:.24,gkv:6.8,mgr:.13,mgv:8.6,slide:.1,trick:0,trk:.7,rest:3,dodge:0,carry:.94,cover:4,help:.8,offside:false,coins:1.5},
  {id:"hard",icon:"🔥",v:.94,think:.4,tk:.18,mytk:.34,acc:2.1,eager:.76,gkr:.17,gkv:8.8,mgr:.15,mgv:8.2,slide:.22,trick:.2,trk:.55,rest:3.5,dodge:.2,carry:.93,cover:3,help:.5,offside:true,coins:2.2},
  {id:"legend",icon:"🏆",v:1,think:.27,tk:.3,mytk:.21,acc:1.5,eager:.92,gkr:.13,gkv:10.4,mgr:.17,mgv:7.8,slide:.3,trick:.4,trk:.4,rest:4,dodge:.5,carry:.91,cover:2,help:.25,offside:true,coins:3},
- {id:"pro",icon:"👑",v:1.17,think:.11,tk:.75,mytk:.06,acc:.75,eager:1,gkr:.05,gkv:15,gkx:.25,mgr:.23,mgv:6.4,slide:.35,trick:.7,trk:.15,rest:6,dodge:.92,carry:.86,cover:1,help:0,offside:true,coins:5}];
+ {id:"pro",icon:"👑",v:1.26,think:.08,tk:1,mytk:.03,acc:.5,eager:1,gkr:.03,gkv:18,gkx:.85,mgr:.36,mgv:4.2,slide:.35,trick:.8,trk:.08,rest:7,dodge:.97,carry:.82,cover:.9,help:0,offside:true,coins:5}];
 
 /* 4-3-3: place along the pitch (-1 own goal … 1), place across, role */
 const SHAPE=[[-1,0,"gk"],[-.55,-.78,"def"],[-.64,-.25,"def"],[-.64,.25,"def"],[-.55,.78,"def"],[-.08,-.45,"mid"],[-.24,0,"mid"],[-.08,.45,"mid"],[.36,-.74,"att"],[.44,0,"att"],[.36,.74,"att"]];
