@@ -33,6 +33,7 @@ window.FAM={
     {flights, kids:[{games:{id:true|false},flights,bonus}]}. Before this it was a plain number (flights for everyone).
     bonus = all bonus flights ever given; the ones used are counted in the child's own save (reward.bonusUsed). */
  GAMES:[{id:"math",name:"Dino Math",on:[0,1,2,3],page:/math\.html$/},{id:"de",name:"Pop Star Deutsch",on:[0,1,2,3],page:/deutsch\.html$/},
+  {id:"news",name:"Daily News",on:[0],page:/news\.html$/},
   {id:"puzzle",name:"Pop Star Puzzle",on:[0],page:/puzzle\.html$/},{id:"sky",name:"Dino Sky Rescue",on:[1],page:/reward(3d)?\.html$/},
   {id:"race",name:"Turbo Racers",on:[0,1,2,3],page:/race\.html$/},{id:"bots",name:"Robot Storm",on:[0,1],page:/robots\.html$/},
   {id:"worm",name:"Wiggle Worms",on:[0,1,2,3],page:/worms\.html$/},{id:"foot",name:"Goal Stars",on:[1],page:/football\.html$/}],
@@ -216,7 +217,7 @@ window.FAM={
    const onHome=/(^|\/)(index\.html)?$/.test(location.pathname);
    if(m!==null&&!ks.includes(m)&&!this.meLocal())this.clearMe();
    /* games are played only after the child signed in on the home page (so the scores reach the parents) */
-   if(this.me()===null&&!onHome&&/(math|deutsch|scores|reward|puzzle|race|robots|worms|football)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
+   if(this.me()===null&&!onHome&&/(math|deutsch|news|scores|reward|puzzle|race|robots|worms|football)\.html$/.test(location.pathname)){location.replace("index.html");return new Promise(()=>{})}
    if(m!==null&&ks.includes(m))await this.syncKid(m);ks.filter(i=>i!==m).forEach(i=>this.syncKid(i));
    if(this.ptok())await this.parentPull();return}
   this.sb=this.client;
