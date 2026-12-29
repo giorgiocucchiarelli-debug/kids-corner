@@ -1,10 +1,10 @@
 /* Goal Stars: controls, camera, replays, menus, cup and saving. The rules are in football-sim.js, teams in football-teams.js,
    stadium and players in football-art.js, sounds in football-sound.js. */
 import * as THREE from "./vendor/three-0.187.0.min.js";
-import {LEVELS,HL,HW,SPOT,makeMatch,step,kickoff,secondHalf,stop} from "./football-sim.js?v=1798400000";
-import {TEAMS,team,kits,flag} from "./football-teams.js?v=1798400000";
-import {BALLS,PARTIES,PLACES,NF,makeStadium,makeCast,makeMarks,ballPicture} from "./football-art.js?v=1798400000";
-import {sfx,murmur,chants,wake,isMuted,setMuted} from "./football-sound.js?v=1798400000";
+import {LEVELS,HL,HW,SPOT,makeMatch,step,kickoff,secondHalf,stop} from "./football-sim.js?v=1798530000";
+import {TEAMS,team,kits,flag} from "./football-teams.js?v=1798530000";
+import {BALLS,PARTIES,PLACES,NF,makeStadium,makeCast,makeMarks,ballPicture} from "./football-art.js?v=1798530000";
+import {sfx,murmur,chants,wake,isMuted,setMuted} from "./football-sound.js?v=1798530000";
 if(window.NO3D)throw new Error("no WebGL 2");
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const {saveKid,readKid,limit,flownToday,canFly,fly,bonusLeft,wallet}=KCReward;
@@ -12,7 +12,7 @@ const {saveKid,readKid,limit,flownToday,canFly,fly,bonusLeft,wallet}=KCReward;
 /* ================= words ================= */
 const UI={en:{hmode:"What do you want to play?",friendly:"Match",cupm:"Cup",hlevel:"How hard?",hteam:"Your team",hopp:"Against",dice:"🎲 Surprise me",hlen:"How long?",min:"{n} min",hplace:"Stadium",hball:"Ball",hparty:"When you score",
   play:"Kick off! (1 🎟)",again:"Play again (1 🎟)",next:"Next match (1 🎟)",menu:"Menu",paused:"Paused",resume:"Keep playing",quit:"Stop",half:"Half-time",second:"Second half",
-  lv:{easy:["Easy","A relaxed game. Your shots find the goal."],normal:["Medium","The other team wants to win too!"],hard:["Hard","Fast players, slide tackles and offside."],legend:["Legend","Only for real football stars!"]},
+  lv:{easy:["Easy","A relaxed game. Your shots find the goal."],normal:["Medium","The other team wants to win too!"],hard:["Hard","Fast players, slide tackles and offside."],legend:["Legend","Only for real football stars!"],pro:["Pro","The hardest of all: super-fast stars, a lightning-fast keeper and no help!"]},
   shoot:"Shoot",pass:"Pass",lob:"High",trick:"Trick",slide:"Slide",sw:"Switch",press:"Help",
   goal:"GOAL!",own:"Own goal",replay:"REPLAY · tap to skip",kick:"Kick-off!",corner:"Corner!",throw:"Throw-in",free:"Free kick!",goalkick:"Goal kick",pen:"PENALTY!",offside:"Offside!",foul:"Foul!",post:"Off the post!",save:"What a save!",mysave:"Saved!",trickok:"Nice trick!",
   penHint:"Aim with the stick, then hold and let go of Shoot",gkHint:"Move the stick left or right to dive!",cornerHint:"Press High for a cross",throwHint:"Aim with the stick, then Pass",freeHint:"Pass, or hold Shoot",holdHint:"Your keeper has it: Pass or High",
@@ -26,7 +26,7 @@ const UI={en:{hmode:"What do you want to play?",friendly:"Match",cupm:"Cup",hlev
   today:"Games today: {n} of {m}",rest:"That was the last game for today. The players need a rest! Come back tomorrow.",bonus:n=>n===1?"1 bonus game":n+" bonus games"},
  de:{hmode:"Was möchtest du spielen?",friendly:"Spiel",cupm:"Pokal",hlevel:"Wie schwer?",hteam:"Dein Team",hopp:"Gegen",dice:"🎲 Überrasch mich",hlen:"Wie lange?",min:"{n} Min.",hplace:"Stadion",hball:"Ball",hparty:"Wenn du triffst",
   play:"Anpfiff! (1 🎟)",again:"Nochmal (1 🎟)",next:"Nächstes Spiel (1 🎟)",menu:"Menü",paused:"Pause",resume:"Weiterspielen",quit:"Aufhören",half:"Halbzeit",second:"Zweite Halbzeit",
-  lv:{easy:["Leicht","Ein ruhiges Spiel. Deine Schüsse gehen aufs Tor."],normal:["Mittel","Der Gegner will auch gewinnen!"],hard:["Schwer","Schnelle Spieler, Grätschen und Abseits."],legend:["Legende","Nur für echte Fußballstars!"]},
+  lv:{easy:["Leicht","Ein ruhiges Spiel. Deine Schüsse gehen aufs Tor."],normal:["Mittel","Der Gegner will auch gewinnen!"],hard:["Schwer","Schnelle Spieler, Grätschen und Abseits."],legend:["Legende","Nur für echte Fußballstars!"],pro:["Profi","Das Schwerste überhaupt: superschnelle Stars, ein blitzschneller Torwart und keine Hilfe!"]},
   shoot:"Schuss",pass:"Pass",lob:"Hoch",trick:"Trick",slide:"Grätsche",sw:"Wechsel",press:"Hilfe",
   goal:"TOR!",own:"Eigentor",replay:"WIEDERHOLUNG · tippen = weiter",kick:"Anstoß!",corner:"Ecke!",throw:"Einwurf",free:"Freistoß!",goalkick:"Abstoß",pen:"ELFMETER!",offside:"Abseits!",foul:"Foul!",post:"An den Pfosten!",save:"Was für eine Parade!",mysave:"Gehalten!",trickok:"Toller Trick!",
   penHint:"Ziele mit dem Stick, dann Schuss halten und loslassen",gkHint:"Stick nach links oder rechts: dein Torwart springt!",cornerHint:"Drück Hoch für eine Flanke",throwHint:"Ziele mit dem Stick, dann Pass",freeHint:"Pass, oder Schuss halten",holdHint:"Dein Torwart hat ihn: Pass oder Hoch",
