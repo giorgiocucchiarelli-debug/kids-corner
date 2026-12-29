@@ -9,12 +9,14 @@ const turn=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.
 /* ================= difficulty =================
    v = speed of the computer's team, think = seconds between its decisions, tk = how well it wins the ball standing, mytk = the same for the child's team,
    acc = how far its shots miss (metres at 20 m), eager = how often it shoots, gkr/gkv = reaction and dive speed of its goalkeeper,
-   mgr/mgv = the same for the child's goalkeeper, slide = how often it slides, help = the child's shots find the corner and the ball stays in at the side */
+   mgr/mgv = the same for the child's goalkeeper, slide = how often it slides, help = the child's shots find the corner and the ball stays in at the side,
+   trk/rest = chance that the child's trick fools a defender and seconds until the next one, dodge = how often a player hops over the child's slide, carry = the child's speed with the ball, cover = how close the second defender comes */
 export const LEVELS=[
- {id:"easy",icon:"🐣",v:.80,think:.72,tk:.09,mytk:.44,acc:3.4,eager:.43,gkr:.33,gkv:4.6,mgr:.11,mgv:7.8,slide:0,trick:0,help:1,offside:false,coins:1},
- {id:"normal",icon:"⚽",v:.86,think:.56,tk:.12,mytk:.42,acc:2.6,eager:.62,gkr:.32,gkv:4.7,mgr:.13,mgv:7.4,slide:.1,trick:0,help:.8,offside:false,coins:1.5},
- {id:"hard",icon:"🔥",v:.92,think:.42,tk:.17,mytk:.37,acc:2.2,eager:.75,gkr:.25,gkv:5.5,mgr:.15,mgv:7.1,slide:.22,trick:.2,help:.5,offside:true,coins:2.2},
- {id:"legend",icon:"🏆",v:.97,think:.3,tk:.22,mytk:.34,acc:1.7,eager:.9,gkr:.2,gkv:6.1,mgr:.17,mgv:6.8,slide:.35,trick:.4,help:.25,offside:true,coins:3}];
+ {id:"easy",icon:"🐣",v:.80,think:.72,tk:.09,mytk:.44,acc:3.4,eager:.43,gkr:.3,gkv:5.2,mgr:.11,mgv:9,slide:0,trick:0,trk:.8,rest:3,dodge:0,carry:.94,cover:9,help:1,offside:false,coins:1},
+ {id:"normal",icon:"⚽",v:.86,think:.56,tk:.12,mytk:.42,acc:2.6,eager:.62,gkr:.24,gkv:6.8,mgr:.13,mgv:8.6,slide:.1,trick:0,trk:.7,rest:3,dodge:0,carry:.94,cover:4,help:.8,offside:false,coins:1.5},
+ {id:"hard",icon:"🔥",v:.94,think:.4,tk:.18,mytk:.34,acc:2.1,eager:.76,gkr:.17,gkv:8.8,mgr:.15,mgv:8.2,slide:.22,trick:.2,trk:.55,rest:3.5,dodge:.2,carry:.93,cover:3,help:.5,offside:true,coins:2.2},
+ {id:"legend",icon:"🏆",v:1,think:.27,tk:.3,mytk:.21,acc:1.5,eager:.92,gkr:.13,gkv:10.4,mgr:.17,mgv:7.8,slide:.3,trick:.4,trk:.4,rest:4,dodge:.5,carry:.91,cover:2,help:.25,offside:true,coins:3},
+ {id:"pro",icon:"👑",v:1.12,think:.14,tk:.6,mytk:.08,acc:1,eager:1,gkr:.07,gkv:13.5,mgr:.2,mgv:7.2,slide:.3,trick:.6,trk:.25,rest:5,dodge:.8,carry:.88,cover:1.3,help:0,offside:true,coins:5}];
 
 /* 4-3-3: place along the pitch (-1 own goal … 1), place across, role */
 const SHAPE=[[-1,0,"gk"],[-.55,-.78,"def"],[-.64,-.25,"def"],[-.64,.25,"def"],[-.55,.78,"def"],[-.08,-.45,"mid"],[-.24,0,"mid"],[-.08,.45,"mid"],[.36,-.74,"att"],[.44,0,"att"],[.36,.74,"att"]];
@@ -102,7 +104,7 @@ function shoot(W,p,power,aim,o={}){const b=W.ball,s=sgn(p.team),gx=s*HL,g=hyp(gx
  let y=.25+power*1.75+rnd(-.2,.5)*miss*.6;if(power>.9)y+=rnd(-.2,1.5)*(1.3-lv.help*.8);y=Math.max(.15,y);
  const v=(o.head?15:20)+power*11,d=hyp(gx-b.x,z-b.z),T=d/v,c=o.head||g<9?0:(z>b.z?-1:1)*rnd(1,5);
  p.h=Math.atan2(gx-b.x,z-b.z);kick(W,p,(gx-b.x)/T,(y-b.y)/T+G*T/2,(z-b.z)/T-c*T/2,o.head?"head":"shot",{c,cd:.6});
- W.lastShot={by:p,t:W.t};W.shot={team:p.team,by:p,t:0,done:false,react:me?lv.gkr:lv.mgr,pen:!!o.pen};
+ W.lastShot={by:p,t:W.t};W.shot={team:p.team,by:p,t:0,done:false,react:(me?lv.gkr:lv.mgr)*rnd(.6,1.5),pen:!!o.pen};
  W.stats.shots[p.team]++;ev(W,"shot",{p,g})}
 function clearIt(W,p){const s=sgn(p.team);lobTo(W,p,clamp(p.x+s*rnd(28,38),-HL+4,HL-8),clamp(p.z*.6+rnd(-14,14),-HW+4,HW-4),null)}
 
@@ -112,7 +114,7 @@ function flyBall(b,dt){b.vy-=G*dt;b.vz+=b.c*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.
  return 0}
 function lookAhead(W){const q={...W.ball},L=W.path;L.length=0;for(let t=0;t<3.2;t+=.1){L.push([t,q.x,q.y,q.z]);for(let i=0;i<4;i++)flyBall(q,.025)}}
 /* the first place where p can meet the ball */
-function meet(W,p,sp){let l=null;for(const q of W.path){l=q;if(q[2]>1.7)continue;if(hyp(q[1]-p.x,q[3]-p.z)-.6<=sp*q[0])break}return {t:l[0]+Math.max(0,hyp(l[1]-p.x,l[3]-p.z)-.6-sp*l[0])/sp,x:l[1],z:l[3]}}
+function meet(W,p,sp){if(!W.path.length)lookAhead(W);let l=null;for(const q of W.path){l=q;if(q[2]>1.7)continue;if(hyp(q[1]-p.x,q[3]-p.z)-.6<=sp*q[0])break}return {t:l[0]+Math.max(0,hyp(l[1]-p.x,l[3]-p.z)-.6-sp*l[0])/sp,x:l[1],z:l[3]}}
 const vmax=(W,p)=>SPRINT*p.fast*(p.team===1?W.lv.v:1)*W.power[p.team];
 
 function gain(W,p,how){const b=W.ball,prev=W.last;
@@ -146,7 +148,7 @@ const aimZ=W=>{const i=W.inp;return Math.abs(i.x)+Math.abs(i.z)>.25?clamp(i.z*1.
 function duels(W,dt){const o=W.own,b=W.ball;if(!o)return;if(o.role==="gk"&&o.act==="hold")return;
  for(const p of W.P){if(p.team===o.team||p.stun>0||p.act==="dive")continue;const d=hyp(p.x-b.x,p.z-b.z);
   if(p.act==="slide"){if(p.at>.6)continue;const body=hyp(p.x-o.x,p.z-o.z);
-   if(d<1.25&&o.imm<=0){W.own=null;W.last=p;b.vx=p.vx*1.05;b.vz=p.vz*1.05;b.vy=1;o.stun=.7;act(o,"fall",.9);p.cd=.3;o.cd=.8;W.pathT=0;W.recv=null;W.charge=0;ev(W,"tackle",{p,slide:1});return}
+   if(d<1.25&&o.imm<=0){if(p.team===0&&Math.random()<W.lv.dodge){/* he hops over the leg */o.imm=.8;continue}W.own=null;W.last=p;b.vx=p.vx*1.05;b.vz=p.vz*1.05;b.vy=1;o.stun=.7;act(o,"fall",.9);p.cd=.3;o.cd=.8;W.pathT=0;W.recv=null;W.charge=0;ev(W,"tackle",{p,slide:1});return}
    if(body<.95){foul(W,p,o);return}continue}
   if(p.role==="gk"&&d<1.35&&Math.abs(p.x)>HL-BOX&&o.imm<=0&&p.tcd<=0){p.tcd=.5;if(Math.random()<.62){o.stun=.5;o.cd=.6;gain(W,p);return}continue}
   if(d<1.2&&p.tcd<=0&&o.imm<=0){p.tcd=.42;const behind=Math.cos(turn(Math.atan2(o.x-p.x,o.z-p.z),o.h))>.3;let k=p.team===0?W.lv.mytk*(p===W.ctl?1.1:.8):W.lv.tk;if(behind)k*=.55;if(hyp(o.vx,o.vz)>7)k*=1.15;
@@ -155,7 +157,7 @@ function duels(W,dt){const o=W.own,b=W.ball;if(!o)return;if(o.role==="gk"&&o.act
 function foul(W,p,o){act(o,"fall",1.3);o.stun=1.3;W.stats.fouls[p.team]++;const s=sgn(o.team),pen=o.x*s>HL-BOX&&Math.abs(o.z)<BOXW;p.yellow++;ev(W,"foul",{p,o,pen});
  if(pen)restart(W,"pen",o.team,s*(HL-SPOT),0);else restart(W,"free",o.team,clamp(o.x,-HL+2,HL-2),clamp(o.z,-HW+1,HW-1))}
 function slide(W,p){if(p.act||p.stun>0||p.cd>0)return false;act(p,"slide",1.05);const v=9.6;p.vx=Math.sin(p.h)*v;p.vz=Math.cos(p.h)*v;ev(W,"slide",{p});return true}
-function trick(W,p){if(W.own!==p||p.act==="trick"||p.role==="gk")return false;act(p,"trick",.55,Math.random()<.5?1:-1);p.imm=.75;let n=0;for(const q of W.P)if(q.team!==p.team&&q.stun<=0&&hyp(q.x-p.x,q.z-p.z)<3&&Math.random()<.8){q.stun=.55;n++}ev(W,"trick",{p,n});return true}
+function trick(W,p){if(W.own!==p||p.act==="trick"||p.role==="gk")return false;act(p,"trick",.55,Math.random()<.5?1:-1);p.imm=p.team===0?.35+W.lv.trk*.5:.6;let n=0;for(const q of W.P)if(q.team!==p.team&&q.stun<=0&&hyp(q.x-p.x,q.z-p.z)<3&&Math.random()<(p.team===0?W.lv.trk:.7)){q.stun=.55;n++}ev(W,"trick",{p,n});return true}
 
 /* ================= where players run without the ball ================= */
 function spot(W,p,att){const s=sgn(p.team),b=W.ball,bx=b.x*s,cx=bx*.56+(att?7:-7);let x=cx+p.fx*(att?31:27),z=p.fz*HW*(att?.88:.62)+b.z*(att?.12:.36);
@@ -174,7 +176,7 @@ function spot(W,p,att){const s=sgn(p.team),b=W.ball,bx=b.x*s,cx=bx*.56+(att?7:-7
 function roles(W){const b=W.ball,o=W.own;
  for(const t of [0,1]){W.chase[t]=W.press[t]=W.cover[t]=null;const L=mates(W,t).filter(p=>p.role!=="gk"&&p.stun<=0&&p.act!=="slide");
   if(!o){if(W.recv&&W.recv.team===t)W.chase[t]=W.recv;else{let bt=99;for(const p of L){const m=meet(W,p,vmax(W,p)*.95).t+(p===W.last?.3:0);if(m<bt){bt=m;W.chase[t]=p}}}}
-  else if(o.team!==t&&!(o.role==="gk"&&o.act==="hold")){const s=sgn(t),d=p=>hyp(p.x-b.x,p.z-b.z)+((p.x-b.x)*s>0?4:0);L.sort((a,c)=>d(a)-d(c));W.press[t]=L[0];if(t===0?W.prev.lob:W.lv.tk>.4)W.cover[t]=L[1]}}
+  else if(o.team!==t&&!(o.role==="gk"&&o.act==="hold")){const s=sgn(t),d=p=>hyp(p.x-b.x,p.z-b.z)+((p.x-b.x)*s>0?4:0);L.sort((a,c)=>d(a)-d(c));W.press[t]=L[0];if(t===0?W.prev.lob:W.lv.cover<6)W.cover[t]=L[1]}}
  /* now and then a forward runs into the space behind the defenders */
  if(o)for(const p of mates(W,o.team))if(p.role!=="gk"&&p.role!=="def"&&p!==o&&p.run<=0&&o.x*sgn(o.team)>-15&&Math.random()<(p.role==="att"?.09:.03))p.run=rnd(1.2,2.4)}
 function autoCtl(W,force){const b=W.ball,o=W.own;
@@ -191,7 +193,7 @@ function think(W,p,dt){const s=sgn(p.team),lv=W.lv,b=W.ball;p.th-=dt;
   if(near<3&&lv.trick&&p.imm<=0&&Math.random()<lv.trick*.35){trick(W,p);return}
   /* crosses from the wing */
   if(p.x*s>HL-17&&Math.abs(p.z)>12&&Math.random()<.6){const q=mates(W,p.team).filter(q=>q!==p&&q.x*s>HL-18&&Math.abs(q.z)<10)[0];if(q){lobTo(W,p,q.x,q.z,q,{err:lv.acc*.8,head:true});return}}
-  let bq=null,bs=near<3.2?.2:near<6?1.3:2.1;
+  let bq=null,bs=near<3.2?.2:near<6?1.3-lv.tk*1.7:2.1;
   for(const q of mates(W,p.team)){if(q===p||q.role==="gk")continue;const d=hyp(q.x-p.x,q.z-p.z);if(d<5||d>32)continue;if(lv.offside&&q.x*s>Math.max(offLine(W,p.team),b.x*s)+.2)continue;
    const sc=(q.x-p.x)*s*.055+Math.min(4,openness(W,p,q))*.5-Math.abs(d-14)*.02+rnd(-.5,.5);if(openness(W,p,q)>1.1&&sc>bs){bs=sc;bq=q}}
   if(bq){passTo(W,p,bq,{err:lv.acc*.02});return}
@@ -213,13 +215,19 @@ function goalie(W,p,dt){const s=sgn(p.team),b=W.ball,o=W.own,gx=-s*HL,mine=p.tea
   if(p.act!=="hold"){/* the ball at his feet outside the box */clearIt(W,p);return}
   if(me){const i=W.inp;if(Math.abs(i.x)+Math.abs(i.z)>.25){run(W,p,i.x,i.z,3.5,dt);p.x=s*clamp(p.x*s,-HL+.6,-HL+BOX-1);p.z=clamp(p.z,-BOXW+1,BOXW-1)}else run(W,p,0,0,0,dt,s*Math.PI/2)}else run(W,p,s,0,p.hold<.8?1.5:0,dt);
   if(p.hold>(me?5:1.5)){p.act=null;const q=mates(W,p.team).filter(q=>q!==p&&hyp(q.x-p.x,q.z-p.z)<34).map(q=>[q,openness(W,p,q)+rnd(0,1)]).sort((a,c)=>c[1]-a[1])[0];if(q&&q[1]>2.5)passTo(W,p,q[0]);else clearIt(W,p)}return}
- if(p.act==="dive"||p.act==="save")return;
- const S=W.shot;if(S&&S.team!==p.team){S.t+=dt;if(!S.done&&S.t>S.react){S.done=true;/* where will it cross his line? */const T=Math.abs(b.vx)>1?(p.x-b.x)/b.vx:9;if(T>0&&T<1.6){let z=b.z+b.vz*T+b.c*T*T/2;const dz=z-p.z;S.z=z;if(Math.abs(z)<GW+1.2){if(Math.abs(dz)>.8){act(p,"dive",1.25,Math.sign(dz));p.vz=Math.sign(dz)*(mine?lv.mgv:lv.gkv)*W.power[p.team];p.vx=0;p.reach=clamp(Math.abs(dz)-.35,.4,3.1);p.z0=p.z}else act(p,"save",.6)}}}
-  if(p.act!=="dive")run(W,p,0,0,0,dt,eye(W,p));return}
+ if(p.act==="save"){/* feet still, only a small step towards the ball */p.vx=0;p.vz=W.shot?clamp((b.z-p.z)*4,-2,2):0;return}if(p.act==="dive")return;
+ const S=W.shot;if(S&&S.team!==p.team){S.t+=dt;
+  /* where will it cross his line? A long shot gives him time to walk there, for a close one he has to dive */
+  const T=Math.abs(b.vx)>1?(p.x-b.x)/b.vx:9;if(S.done||S.t<S.react){run(W,p,0,0,0,dt,eye(W,p));return}
+  if(T<=0||T>3){run(W,p,0,0,0,dt,eye(W,p));return}
+  const z=b.z+b.vz*T+b.c*T*T/2,dz=z-p.z,go=Math.min(T,.75);
+  if(T>.75){/* back to the line, so that it cannot drop in behind him */goTo(W,p,gx+s*.5,clamp(z,-GW,GW),6.5,dt,eye(W,p));return}
+  S.done=true;if(Math.abs(z)<GW+1){if(Math.abs(dz)>.8){act(p,"dive",1.25,Math.sign(dz));p.vz=Math.sign(dz)*Math.min((mine?lv.mgv:lv.gkv)*W.power[p.team],Math.abs(dz)/Math.max(.08,go)*1.25);p.vx=0;p.reach=clamp(Math.abs(dz)-.35,.4,3.6);p.z0=p.z}else act(p,"save",.95)}
+  return}
  /* come out for a ball that is free in the box, or for a forward who is alone */
  const dist=hyp(b.x-gx,b.z),inBox=Math.abs(b.x-gx)<BOX-2&&Math.abs(b.z)<13;
  if(!o&&inBox&&b.y<2.4){const m=meet(W,p,7);let ot=99;for(const q of W.P)if(q.team!==p.team)ot=Math.min(ot,meet(W,q,vmax(W,q)).t);if(m.t<ot-.1||m.t<.35){goTo(W,p,m.x,m.z,7.4,dt,eye(W,p));return}}
- let out=clamp(dist*.13,.7,5);if(o&&o.team!==p.team&&dist<17){let g=0;for(const q of W.P)if(q.team===p.team&&q!==p&&(q.x-o.x)*s<0)g++;if(g<2)out=dist*.45}
+ let out=clamp(dist*.08,.6,1.5);if(o&&o.team!==p.team&&dist<17){let g=0;for(const q of W.P)if(q.team===p.team&&q!==p&&(q.x-o.x)*s<0)g++;if(g<2)out=dist*.45}
  const a=Math.atan2(b.z,(b.x-gx)*s);goTo(W,p,gx+s*Math.cos(a)*out,clamp(Math.sin(a)*out,-GW,GW),5.8,dt,eye(W,p))}
 /* the keeper against a shot, checked while the ball passes him */
 function saves(W,x0){const S=W.shot,b=W.ball;if(!S)return;const p=gkOf(W,1-S.team);if((x0-p.x)*(b.x-p.x)>0&&Math.abs(b.x-p.x)>.45)return;if(p.stun>0||p.cd>0)return;
@@ -235,14 +243,14 @@ function driveMe(W,p,dt){const i=W.inp,m=hyp(i.x,i.z),own=W.own===p,fast=i.sprin
   else if(W.own?.team===1){const o=W.own,gx=-HL-o.x,gz=-o.z,L=hyp(gx,gz)||1;goTo(W,p,o.x+gx/L*1.4,o.z+gz/L*1.4,RUN,dt,eye(W,p))}else{spot(W,p,false);goTo(W,p,p.tx,p.tz,RUN,dt,eye(W,p))}return}
  /* a pass is on its way to him: he goes to meet it, the stick only nudges him */
  if(!own&&W.recv===p){const q=meet(W,p,vmax(W,p)*.95),L=hyp(q.x-p.x,q.z-p.z)||1,k=W.lv.help>.5?.25:.45;if(L<.4&&q.t>.25)run(W,p,i.x,i.z,2,dt,eye(W,p));else run(W,p,(q.x-p.x)/L+i.x*k,(q.z-p.z)/L+i.z*k,vmax(W,p)*.95,dt);return}
- const v=(fast?SPRINT:RUN)*p.fast*W.power[0]*(own?.94:1)*Math.min(1,.35+m*.75)*(p.act==="trick"?1.15:1)*(W.charge>0?.8:1);run(W,p,i.x,i.z,m<.2?0:v,dt)}
+ const v=(fast?SPRINT:RUN)*p.fast*W.power[0]*(own?W.lv.carry:1)*Math.min(1,.35+m*.75)*(p.act==="trick"?1.15:1)*(W.charge>0?.8:1);run(W,p,i.x,i.z,m<.2?0:v,dt)}
 
 function buttons(W,dt){const i=W.inp,q=W.prev,c=W.ctl,own=W.own===c,down=k=>i[k]&&!q[k];W.buf=Math.max(0,W.buf-dt);W.trickCd=Math.max(0,W.trickCd-dt);W.swT-=dt;
  const hold=own&&c.act==="hold";
  if(own&&c.stun<=0){const m=hyp(i.x,i.z),dx=m>.25?i.x:Math.sin(c.h),dz=m>.25?i.z:Math.cos(c.h);W.tgt=findMate(W,c,dx,dz,false,hold?36:34);
   if(down("pass")||(W.want==="pass")){W.want=null;if(hold)c.act=null;if(W.tgt)passTo(W,c,W.tgt,{lead:W.tgt.run>0?1.5:0});else kick(W,c,dx/hyp(dx,dz)*13,0,dz/hyp(dx,dz)*13,"pass")}
   else if(down("lob")||(W.want==="lob")){W.want=null;if(hold)c.act=null;userLob(W,c,dx,dz)}
-  else if(down("trick")&&W.trickCd<=0&&!hold){if(trick(W,c))W.trickCd=3}
+  else if(down("trick")&&W.trickCd<=0&&!hold){if(trick(W,c))W.trickCd=W.lv.rest}
   else if(hold){if(down("shoot")){c.act=null;clearIt(W,c)}}
   else if(i.shoot){if(down("shoot")||W.charge>0)W.charge=Math.min(1,W.charge+dt/.75);if(W.charge>=1){const pw=W.charge;W.charge=0;shoot(W,c,pw,aimZ(W))}}
   else if(W.charge>0){const pw=W.charge;W.charge=0;shoot(W,c,pw,aimZ(W))}}
@@ -285,7 +293,7 @@ function setPiece(W,dt){const S=W.set,p=S.taker,i=W.inp,q=W.prev,down=k=>i[k]&&!
 function penShot(W,p,pw,aim){const k=gkOf(W,1-p.team);shoot(W,p,pw,aim??[-.8,.8,-.55,.55,0][Math.floor(Math.random()*5)],{pen:true});const S=W.shot;S.react=.06;S.done=true;
  const T=(k.x-W.ball.x)/W.ball.vx,z=W.ball.z+W.ball.vz*T+W.ball.c*T*T/2;let d;
  if(k.team===0){const i=W.inp;d=Math.abs(i.z)>.3?Math.sign(i.z):hyp(i.x,i.z)>.3?0:[-1,0,1][Math.floor(Math.random()*3)]}
- else{const right=Math.abs(z)<1?0:Math.sign(z);d=Math.random()<{easy:.1,normal:.2,hard:.32,legend:.45}[W.lv.id]?right:[-1,0,1][Math.floor(Math.random()*3)]}
+ else{const right=Math.abs(z)<1?0:Math.sign(z);d=Math.random()<{easy:.1,normal:.2,hard:.32,legend:.45,pro:.58}[W.lv.id]?right:[-1,0,1][Math.floor(Math.random()*3)]}
  S.dive={d,z};k.pt=.08}
 function penKeeper(W,dt){const S=W.shot;if(!S?.dive)return;const k=gkOf(W,1-S.team);if(k.pt>0){k.pt-=dt;if(k.pt<=0){const {d,z}=S.dive;if(d===0)act(k,"save",.7);else{act(k,"dive",1.25,d);k.z0=k.z;const right=Math.sign(z)===d&&Math.abs(z)>1;k.reach=right?clamp(Math.abs(z)-.45,.5,2.7):2.2;k.vz=d*6.4;k.vx=0}}}}
 function startShootout(W){W.phase="so";W.so={res:[[],[]],team:Math.random()<.5?0:1,st:"line",t:0,win:null};W.recv=W.own=W.shot=null;ev(W,"shootout");soNext(W)}
@@ -305,7 +313,7 @@ function shootout(W,dt){const O=W.so,b=W.ball,i=W.inp,q=W.prev,k=O.taker;O.t+=dt
  W.prev={pass:i.pass,shoot:i.shoot,lob:i.lob,trick:i.trick}}
 function soShot(W,k,pw,aim){const b=W.ball,lv=W.lv,me=k.team===0,a=aim??[-.8,.8,-.55,.55,0][Math.floor(Math.random()*5)];let z=clamp(a*3.2,-3.4,3.4)+rnd(-1,1)*(me?(1.2-lv.help)*.45:lv.acc*.4),y=.25+pw*1.75+(pw>.9?rnd(0,1.2)*(1.3-lv.help*.8):0);const T=SPOT/(20+pw*9);
  k.act=null;k.h=Math.PI/2;act(k,"kick",.38);b.vx=SPOT/T;b.vz=(z-b.z)/T;b.vy=(y-b.y)/T+G*T/2;b.c=0;W.last=k;const g=gkOf(W,1-k.team);W.shot={team:k.team,by:k,t:0,done:true,react:0,pen:true};
- let d;if(g.team===0){const i=W.inp;d=Math.abs(i.z)>.3?Math.sign(i.z):hyp(i.x,i.z)>.3?0:[-1,0,1][Math.floor(Math.random()*3)]}else{const right=Math.abs(z)<1?0:Math.sign(z);d=Math.random()<{easy:.1,normal:.2,hard:.32,legend:.45}[lv.id]?right:[-1,0,1][Math.floor(Math.random()*3)]}
+ let d;if(g.team===0){const i=W.inp;d=Math.abs(i.z)>.3?Math.sign(i.z):hyp(i.x,i.z)>.3?0:[-1,0,1][Math.floor(Math.random()*3)]}else{const right=Math.abs(z)<1?0:Math.sign(z);d=Math.random()<{easy:.1,normal:.2,hard:.32,legend:.45,pro:.58}[lv.id]?right:[-1,0,1][Math.floor(Math.random()*3)]}
  W.shot.dive={d,z};g.pt=.07;ev(W,"kick",{kind:"shot",p:k,v:26});ev(W,"shot",{p:k,g:SPOT})}
 function soSave(W,x0){const S=W.shot,b=W.ball;if(!S)return;const p=gkOf(W,1-S.team);if((x0-p.x)*(b.x-p.x)>0)return;const dz=b.z-p.z;if(Math.abs(dz)>(p.act==="dive"?1:.8)||b.y>2.35)return;W.shot=null;b.vx*=-.25;b.vz=(Math.sign(dz)||1)*rnd(4,9);b.vy=rnd(1,4);ev(W,"save",{p})}
 
@@ -345,7 +353,7 @@ export function step(W,dt,inp){W.inp=inp||IDLE;W.t+=dt;const b=W.ball;
   if(p===W.own){think(W,p,dt);continue}
   const t=p.team,v=vmax(W,p);
   if(W.chase[t]===p&&!W.own){const m=meet(W,p,v*.95);goTo(W,p,m.x,m.z,v,dt,eye(W,p));continue}
-  if(W.press[t]===p&&W.own||W.cover[t]===p&&W.own){const o=W.own,gx=-sgn(t)*HL-o.x,gz=-o.z,L=hyp(gx,gz)||1,d=hyp(o.x-p.x,o.z-p.z),lead=d*.09,lazy=t===0&&W.press[0]===p&&W.ctl!==p?.86:1,off=W.cover[t]===p?3:.75;
+  if(W.press[t]===p&&W.own||W.cover[t]===p&&W.own){const o=W.own,gx=-sgn(t)*HL-o.x,gz=-o.z,L=hyp(gx,gz)||1,d=hyp(o.x-p.x,o.z-p.z),lead=d*.09,lazy=t===0&&W.press[0]===p&&W.ctl!==p?.86:1,off=W.cover[t]===p?(t===1?W.lv.cover:2.2):.75;
    goTo(W,p,b.x+o.vx*lead+gx/L*off,b.z+o.vz*lead+gz/L*off,v*lazy,dt);
    if(t===1&&W.lv.slide&&d<2.6&&d>1.3&&hyp(o.vx,o.vz)>7&&Math.random()<W.lv.slide*dt*1.2){p.h=Math.atan2(b.x+o.vx*.25-p.x,b.z+o.vz*.25-p.z);slide(W,p)}continue}
   if(((W.t*60|0)+p.id)%6===0||p.tx===undefined)spot(W,p,att===t);const d=hyp(p.tx-p.x,p.tz-p.z);goTo(W,p,p.tx,p.tz,p.run>0?v:d>9?v*.9:v*.68,dt,eye(W,p))}

@@ -70,7 +70,7 @@ Change the `?v=` numbers in worms.html and in the imports of the worms-*.js file
 ## Goal Stars (football.html)
 3D football, eleven against eleven (three.js, everything drawn in code), switched on for one profile by default. Twelve national teams; all
 players' names are invented, and number 10 of the child's team gets the name of the child's profile. `football-sim.js` holds the rules, the `LEVELS`
-table (Easy to Legend) and all players' behaviour without any drawing, so it also runs in Node; `football-teams.js` the teams, flags and shirts,
+table (Easy to Pro) and all players' behaviour without any drawing, so it also runs in Node; `football-teams.js` the teams, flags and shirts,
 `football-art.js` stadium, ball and players, `football-game.js` controls, camera, replays, menus and the cup, `football-sound.js` the crowd and whistle.
 A match costs one ticket and counts towards the same daily limit as the other reward games. Coins, wins and the cup that is going on are kept in the
 child's Dino Math save as `reward.foot` and merged in `FAM.mergeReward`.
