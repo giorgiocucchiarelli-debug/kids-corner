@@ -2,8 +2,8 @@
    Light on purpose: every kind of body part is one InstancedMesh for all 22 players, shadows are flattened copies of the players
    (no shadow map), and nothing is added to the scene during a match, so no shader has to be built in the middle of one. */
 import * as THREE from "./vendor/three-0.187.0.min.js";
-import {HL,HW,GW,GH,BOX,BOXW,SPOT} from "./football-sim.js?v=1798530000";
-import {shirtSheet} from "./football-teams.js?v=1798530000";
+import {HL,HW,GW,GH,BOX,BOXW,SPOT} from "./football-sim.js?v=1798620000";
+import {shirtSheet} from "./football-teams.js?v=1798620000";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 const canvasTex=(w,h,fn,o={})=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(o.wrap)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=o.an||4;return t};
 
