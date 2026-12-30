@@ -11,3 +11,7 @@ The shared components are `attempts.js` and `attempts.css`. Add one tile per sco
 ## Level 2 (ages 9 and 10)
 `hardQ` and `HARD` in `math.html` hold the harder math topics; mixed practice takes about 70% of its questions from them. `LANG10` in `deutsch.html` holds the harder German practice.
 `stories4.js` holds longer stories; a story with `q` (questions about details, right answer first) also gets the key-word task and those questions.
+
+## Level 3 (ages 9 and 10)
+Clearly above the age group. `expertQ` and `EXPERT` in `math.html`: answers are typed on a number pad, except where a question needs choices, a comma or a minus. Mixed practice takes 80% from level 3 and 20% from level 2. `GAP11`, `PERF11` and the other `...11` lists in `deutsch.html` hold the German practice.
+`stories5.js` holds stories with `lv:3`: six events and five questions, some of which need thinking beyond the text.
