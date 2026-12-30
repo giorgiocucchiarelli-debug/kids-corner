@@ -1,6 +1,271 @@
 {
  "days": [
   {
+   "date": "2026-12-30",
+   "stories": [
+    {
+     "id": "cuba-un",
+     "icon": "🇺🇳",
+     "de": {
+      "title": "Streit um Kuba bei den Vereinten Nationen",
+      "text": "Nach dem US-Angriff auf Kuba hat sich am Dienstag der UN-Sicherheitsrat in New York getroffen. UN-Chef António Guterres sagte, der Angriff habe das Völkerrecht verletzt. Er bat beide Seiten, keine weiteren militärischen Schritte zu machen. Der Botschafter der USA sagte, sein Land werde nicht zulassen, dass Kuba gefährliche Waffen baut. Der Botschafter Kubas nannte die Vorwürfe falsch.\n\nEinen gemeinsamen Beschluss gab es nicht. Es gibt aber auch Hoffnung: US-Präsident Donald Trump sagt, sein Außenminister Marco Rubio rede mit der kubanischen Regierung. Panama und Mexiko wollen bei Gesprächen helfen. Kubas Präsident sagt, er sei zu Gesprächen bereit, aber nicht unter Druck.",
+      "germany": "In Deutschland wird darüber gestritten, wie deutlich die Regierung sein soll. Die Grünen forderten am Dienstag, dass Bundeskanzler Friedrich Merz klar sagt, was er von dem Angriff hält. Auch Jürgen Hardt von der CDU, der Partei von Merz, bezweifelt, dass der Angriff rechtlich erlaubt war. Deutschland und 25 andere EU-Länder unterstützen eine Erklärung: Alle sollen das Völkerrecht achten und den Streit beruhigen.",
+      "words": [
+       [
+        "UN-Sicherheitsrat",
+        "Eine Gruppe von 15 Ländern in den Vereinten Nationen, die sich um Frieden kümmern soll."
+       ],
+       [
+        "Botschafter",
+        "Ein Mensch, der sein Land in einem anderen Land oder bei den Vereinten Nationen vertritt."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Wie endete das Treffen im UN-Sicherheitsrat?",
+        "o": [
+         "Ohne gemeinsamen Beschluss",
+         "Mit einem Friedensvertrag",
+         "Alle Länder gaben Kuba die Schuld"
+        ],
+        "why": "Die Länder waren sich nicht einig, deshalb gab es keinen Beschluss."
+       },
+       {
+        "q": "Was fordern die Grünen in Deutschland?",
+        "o": [
+         "Dass Kanzler Merz klar sagt, was er von dem Angriff hält",
+         "Dass Deutschland nicht mehr bei den Vereinten Nationen mitmacht",
+         "Dass niemand mehr über Kuba spricht"
+        ],
+        "why": "Sie finden, die Regierung müsse deutlicher sein."
+       }
+      ]
+     },
+     "en": {
+      "title": "Argument about Cuba at the United Nations",
+      "text": "After the US attack on Cuba, the UN Security Council met in New York on Tuesday. UN chief António Guterres said the attack broke international law. He asked both sides not to take any more military steps. The US ambassador said his country will not allow Cuba to build dangerous weapons. Cuba's ambassador called the accusations false.\n\nThere was no joint decision. But there is some hope too: US President Donald Trump says his Secretary of State, Marco Rubio, is talking with the Cuban government. Panama and Mexico want to help with talks. Cuba's president says he is ready to talk, but not under pressure.",
+      "germany": "In Germany, people disagree about how clearly the government should speak. On Tuesday, the Greens called on Chancellor Friedrich Merz to say clearly what he thinks of the attack. Jürgen Hardt of the CDU, Merz's own party, also doubts that the attack was legally allowed. Germany and 25 other EU countries support a statement: everyone should respect international law and calm things down.",
+      "words": [
+       [
+        "UN Security Council",
+        "A group of 15 countries in the United Nations that is meant to look after peace."
+       ],
+       [
+        "ambassador",
+        "A person who represents their country in another country or at the United Nations."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "How did the UN Security Council meeting end?",
+        "o": [
+         "Without a joint decision",
+         "With a peace treaty",
+         "All countries blamed Cuba"
+        ],
+        "why": "The countries did not agree, so there was no decision."
+       },
+       {
+        "q": "What do the Greens in Germany want?",
+        "o": [
+         "Chancellor Merz should say clearly what he thinks of the attack",
+         "Germany should leave the United Nations",
+         "Nobody should talk about Cuba any more"
+        ],
+        "why": "They think the government should speak more clearly."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "amerika21",
+       "https://amerika21.de/2026/12/293944/sondersitzung-sicherheitsrat-usa-kuba"
+      ],
+      [
+       "L'essentiel",
+       "https://www.lessentiel.lu/de/story/us-militaerschlag-auf-kuba-rubio-fuehrt-aeusserst-gute-gespraeche-mit-kuba-103692540"
+      ],
+      [
+       "Yahoo Nachrichten",
+       "https://de.nachrichten.yahoo.com/live/us-angriff-auf-kuba--die-entwicklungen-im-live-blog-115605471.html"
+      ],
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/politik/ausland/liveblog-trump-usa-greifen-kuba-an-100.html"
+      ]
+     ]
+    },
+    {
+     "id": "fuel",
+     "icon": "⛽",
+     "de": {
+      "title": "Warum Tanken so teuer ist",
+      "text": "2026 war das teuerste Tankjahr, das der Autoclub ADAC je gemessen hat. Ein Liter Benzin der Sorte E10 kostete im Durchschnitt 1,99 Euro. Ein wichtiger Grund liegt weit weg: der Krieg im Iran und die Straße von Hormus. Das ist eine Meerenge, durch die sonst viele Schiffe mit Öl fahren. Weil sie gesperrt ist, wurde Öl teurer.\n\nZum Jahreswechsel wird Tanken in Deutschland wohl noch einmal teurer. Drei Monate lang hatte der Staat die Steuer auf Benzin und Diesel gesenkt. Das endet am 31. Dezember. Der ADAC rechnet mit ungefähr 20 Cent mehr pro Liter.",
+      "germany": "Ab dem 6. Januar gibt es in Deutschland einen Höchstpreis für Benzin und Diesel. Eine Behörde rechnet ihn an jedem Werktag neu aus. Mehr dürfen Tankstellen nicht verlangen, nur an der Autobahn darf es teurer sein. Wirtschaftsministerin Katherina Reiche warnt aber: Billiger wird das Tanken dadurch nicht unbedingt. Kleine Tankstellen haben Angst, dass sie zu wenig verdienen. Die Forscherin Claudia Kemfert würde lieber Bus und Bahn billiger machen.",
+      "words": [
+       [
+        "Meerenge",
+        "Eine schmale Stelle im Meer zwischen zwei Küsten."
+       ],
+       [
+        "Höchstpreis",
+        "Der Preis, über den ein Verkäufer nicht gehen darf."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Was ist ein wichtiger Grund für das teure Öl?",
+        "o": [
+         "Die Straße von Hormus ist gesperrt",
+         "In Deutschland gibt es zu viele Fahrräder",
+         "Die Tankstellen haben geschlossen"
+        ],
+        "why": "Durch diese Meerenge fahren sonst viele Schiffe mit Öl."
+       },
+       {
+        "q": "Was ändert sich in Deutschland am 6. Januar?",
+        "o": [
+         "Es gibt einen Höchstpreis für Benzin und Diesel",
+         "Benzin wird kostenlos",
+         "Autos dürfen nur noch am Wochenende fahren"
+        ],
+        "why": "Der Höchstpreis soll verhindern, dass die Preise extrem steigen."
+       }
+      ]
+     },
+     "en": {
+      "title": "Why filling up the car costs so much",
+      "text": "2026 was the most expensive year at the pump that the car club ADAC has ever measured. One litre of E10 petrol cost 1.99 euros on average. An important reason is far away: the war in Iran and the Strait of Hormuz. This is a narrow stretch of sea that many oil ships normally use. Because it is closed, oil became more expensive.\n\nAt New Year, fuel in Germany will probably cost even more. For three months the state had lowered the tax on petrol and diesel. That ends on 31 December. The ADAC expects about 20 cents more per litre.",
+      "germany": "From 6 January, Germany will have a maximum price for petrol and diesel. A public authority works it out again every weekday. Petrol stations may not charge more, except on the motorway. But Economy Minister Katherina Reiche warns that this will not always make fuel cheaper. Small petrol stations are afraid they will earn too little. Researcher Claudia Kemfert would rather make buses and trains cheaper.",
+      "words": [
+       [
+        "strait",
+        "A narrow piece of sea between two coasts."
+       ],
+       [
+        "maximum price",
+        "The highest price that a seller is allowed to charge."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "What is an important reason for the expensive oil?",
+        "o": [
+         "The Strait of Hormuz is closed",
+         "There are too many bicycles in Germany",
+         "The petrol stations are shut"
+        ],
+        "why": "Many oil ships normally use this narrow stretch of sea."
+       },
+       {
+        "q": "What changes in Germany on 6 January?",
+        "o": [
+         "There will be a maximum price for petrol and diesel",
+         "Petrol will be free",
+         "Cars may only drive at weekends"
+        ],
+        "why": "The maximum price is meant to stop extreme price jumps."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/wirtschaft/tankrabatt-spritpreisdeckel-benzin-diesel-kosten-kritik-100.html"
+      ],
+      [
+       "AD HOC NEWS / dpa",
+       "https://www.ad-hoc-news.de/wirtschaft/spritpreisdeckel-ab-6-januar-reiche-daempft-erwartungen/70710562"
+      ]
+     ]
+    },
+    {
+     "id": "ski",
+     "icon": "⛷️",
+     "de": {
+      "title": "Skispringen: Norweger fliegt allen davon",
+      "text": "In Oberstdorf in Bayern hat am Dienstag die Vierschanzentournee begonnen. Das ist einer der berühmtesten Wettbewerbe im Skispringen, und es gibt ihn schon zum 75. Mal. Gewonnen hat Marius Lindvik aus Norwegen. Er sprang 137 und 135 Meter weit. Das ist länger als ein Fußballfeld! Zweiter wurde Domen Prevc aus Slowenien, Dritter Stephan Embacher aus Österreich.\n\nFür Lindvik war es schon der dritte Sieg hintereinander im Weltcup. Die Tournee hat vier Stationen, zwei in Deutschland und zwei in Österreich. Am Ende gewinnt, wer bei allen zusammen die meisten Punkte hat.",
+      "germany": "Für die Deutschen lief es nicht gut. Zum ersten Mal in der Geschichte der Tournee kam kein Deutscher beim ersten Springen unter die besten 15. Karl Geiger wurde 16. und war trotzdem etwas froh: Er sprach von einem Schritt in die richtige Richtung. Philipp Raimund sagte: „Jeder Wettkampf ist eine neue Chance.“ Am 31. Dezember geht es in Garmisch-Partenkirchen mit der Qualifikation für das Neujahrsspringen weiter.",
+      "words": [
+       [
+        "Schanze",
+        "Eine steile Rampe, von der Skispringer abspringen."
+       ],
+       [
+        "Qualifikation",
+        "Ein Wettkampf vorher, bei dem man sich einen Startplatz verdient."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Wer hat in Oberstdorf gewonnen?",
+        "o": [
+         "Marius Lindvik aus Norwegen",
+         "Karl Geiger aus Deutschland",
+         "Stephan Embacher aus Österreich"
+        ],
+        "why": "Lindvik sprang 137 und 135 Meter weit."
+       },
+       {
+        "q": "Wie lief es für die Deutschen?",
+        "o": [
+         "Keiner kam unter die besten 15",
+         "Sie belegten die ersten drei Plätze",
+         "Sie haben nicht mitgemacht"
+        ],
+        "why": "Der beste Deutsche war Karl Geiger auf Platz 16."
+       }
+      ]
+     },
+     "en": {
+      "title": "Ski jumping: Norwegian flies past everyone",
+      "text": "On Tuesday, the Four Hills Tournament began in Oberstdorf in Bavaria. It is one of the most famous ski jumping competitions, and this is the 75th time it is being held. The winner was Marius Lindvik from Norway. He jumped 137 and 135 metres. That is longer than a football pitch! Domen Prevc from Slovenia came second and Stephan Embacher from Austria came third.\n\nIt was Lindvik's third World Cup win in a row. The tournament has four stops, two in Germany and two in Austria. The winner is the person with the most points from all four together.",
+      "germany": "It did not go well for the Germans. For the first time in the tournament's history, no German finished in the top 15 of the first competition. Karl Geiger came 16th and was still a little pleased: he called it a step in the right direction. Philipp Raimund said: “Every competition is a new chance.” It continues on 31 December in Garmisch-Partenkirchen, with qualification for the New Year's competition.",
+      "words": [
+       [
+        "ski jump (hill)",
+        "A steep ramp that ski jumpers take off from."
+       ],
+       [
+        "qualification",
+        "A competition beforehand where you earn a place at the start."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Who won in Oberstdorf?",
+        "o": [
+         "Marius Lindvik from Norway",
+         "Karl Geiger from Germany",
+         "Stephan Embacher from Austria"
+        ],
+        "why": "Lindvik jumped 137 and 135 metres."
+       },
+       {
+        "q": "How did it go for the Germans?",
+        "o": [
+         "None of them made the top 15",
+         "They took the first three places",
+         "They did not take part"
+        ],
+        "why": "The best German was Karl Geiger in 16th place."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Sportschau",
+       "https://www.sportschau.de/wintersport/skispringen/vierschanzentournee-oberstdorf-maenner-bericht-karl-geiger-philipp-raimund-marius-lindvik,vierschanzentournee-weltcup-oberstdorf-auftakt-philipp-raimund-karl-geiger-100.html"
+      ],
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/sport/wintersport/skispringen-vierschanzentournee-maenner-oberstdorf-100.html"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "date": "2026-12-29",
    "stories": [
     {
