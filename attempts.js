@@ -203,7 +203,9 @@
    numbers:"Numbers and patterns","word-problems":"Word problems","missing-factor":"Missing factor","place-value":"Place value and rounding",
    order:"Order of operations","signed-multiplication":"Multiplying signed numbers","equations-advanced":"Equations with brackets",
    champion:"Champion round","fraction-basics":"Fractions","big-rounding":"Big numbers and rounding",area:"Area and sides",divisibility:"Dividing without a rest","two-step-problems":"Tricky word problems",brackets:"Brackets and order",patterns:"Number patterns",units:"Lengths, weights, litres",
-   "language-mix":"Champion round","sentences-2":"Longer sentences","gaps-2":"Fill in the gaps, level 2","articles-2":"Articles, level 2","vocabulary-2":"Harder words","odd-one-out":"Odd one out"};
+   "language-mix":"Champion round","sentences-2":"Longer sentences","gaps-2":"Fill in the gaps, level 2","articles-2":"Articles, level 2","vocabulary-2":"Harder words","odd-one-out":"Odd one out",
+   "champion-3":"Master round","brackets-3":"Tricky brackets","fractions-3":"Calculating with fractions","decimals-3":"Decimals, level 3","percent-3":"Percent",primes:"Primes and divisors","squares-3":"Square numbers",volume:"Volume and surfaces","angles-3":"Angles","find-x":"Find x","speed-3":"Speed and travel time","averages-3":"Averages, level 3",proportions:"Maps, prices, mixtures",logic:"Logic puzzles","patterns-3":"Hard number patterns",millions:"Millions and Roman numbers","three-step-problems":"Three-step problems",
+   "language-master":"Master round","sentences-3":"Very long sentences","gaps-3":"Tricky gaps",idioms:"Sayings",synonyms:"Same meaning","spelling-3":"Spelling"};
   return labels[act]||names[act]||(act?act.charAt(0).toUpperCase()+act.slice(1).replaceAll("-"," "):"—");
  }
  window.KCAttempts={start,stop,record,resume,tick,progress,catalog,flush,activityLabel,practiceSeconds,art};

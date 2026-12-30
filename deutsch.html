@@ -202,12 +202,13 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
 <script src="family.js?v=1798600000"></script>
-<script src="attempts.js?v=1798600000"></script>
+<script src="attempts.js?v=1798800000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
 <script src="stories3.js?v=17"></script>
 <script src="stories4.js?v=1798300000"></script>
+<script src="stories5.js?v=1798800000"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -218,7 +219,7 @@ const UI={
   read:"Read the story. Tap the speaker to listen.",next:"Next",bestsum:"Which is the best summary?",game:"Choose a game",countN:"Tap {n} stars",balloon:"Pop the balloon you hear",memory:"Find the pairs",first:"Which letter does it start with?",spell:"Build the word",trace:"Trace the letter with your finger",tracew:"Trace the word with your finger",clear:"Start again",tracemore:"Follow the grey shape more closely. Try again!",
   keys:"Pick the 4 most important words for a summary",write:"Write your own summary (3 to 4 sentences)",
   tips:["Who? What? Where? Why?","Use your own words","Leave out small details and speech in quotes","Write in the present tense"],
-  words:"words",needkeys:"Important words in your text",model:"Example summary",gap:"Fill the gap",quiz:"Read closely: what is right?",plural:"What do you say for more than one?",past:"What is the past tense?",opposite:"What is the opposite?",odd:"Which word does not belong?",
+  words:"words",needkeys:"Important words in your text",model:"Example summary",gap:"Fill the gap",quiz:"Read closely: what is right?",plural:"What do you say for more than one?",past:"What is the past tense?",opposite:"What is the opposite?",odd:"Which word does not belong?",adj:"Which ending fits?",idiom:"What does this saying mean?",syn:"Which word means almost the same?",write1:"Which word is spelled correctly?",
   great:["Super!","Toll!","Klasse!","Richtig!","Wunderbar!"],again:"Try again!",answer:"The answer is",
   detail:"That is only a detail, not a summary.",wrongsum:"That is not what happens in the story.",
   newmove:"New dance move!",right:"right",wrongs:"wrong",playagain:"Play again",mymoves:"Dance moves",
@@ -229,7 +230,7 @@ const UI={
   read:"Lies die Geschichte. Tippe auf den Lautsprecher zum Zuhören.",next:"Weiter",bestsum:"Welche Zusammenfassung ist am besten?",game:"Wähle ein Spiel",countN:"Tippe {n} Sterne an",balloon:"Lass den richtigen Ballon platzen",memory:"Finde die Paare",first:"Mit welchem Buchstaben beginnt das Wort?",spell:"Bau das Wort",trace:"Fahr den Buchstaben mit dem Finger nach",tracew:"Fahr das Wort mit dem Finger nach",clear:"Nochmal",tracemore:"Fahr genauer auf der grauen Form. Versuch es nochmal!",
   keys:"Wähle die 4 wichtigsten Wörter für eine Zusammenfassung",write:"Schreib deine eigene Zusammenfassung (3 bis 4 Sätze)",
   tips:["Wer? Was? Wo? Warum?","Benutze eigene Worte","Keine kleinen Details und keine wörtliche Rede","Schreib im Präsens"],
-  words:"Wörter",needkeys:"Wichtige Wörter in deinem Text",model:"Beispiel-Zusammenfassung",gap:"Füll die Lücke",quiz:"Lies genau: Was stimmt?",plural:"Wie heißt die Mehrzahl?",past:"Wie heißt die Vergangenheit?",opposite:"Was ist das Gegenteil?",odd:"Welches Wort passt nicht dazu?",
+  words:"Wörter",needkeys:"Wichtige Wörter in deinem Text",model:"Beispiel-Zusammenfassung",gap:"Füll die Lücke",quiz:"Lies genau: Was stimmt?",plural:"Wie heißt die Mehrzahl?",past:"Wie heißt die Vergangenheit?",opposite:"Was ist das Gegenteil?",odd:"Welches Wort passt nicht dazu?",adj:"Welche Endung passt?",idiom:"Was bedeutet diese Redensart?",syn:"Welches Wort bedeutet fast das Gleiche?",write1:"Welches Wort ist richtig geschrieben?",
   great:["Super!","Toll!","Klasse!","Richtig!","Wunderbar!"],again:"Versuch es nochmal!",answer:"Die Antwort ist",
   detail:"Das ist nur ein Detail, keine Zusammenfassung.",wrongsum:"Das passiert so nicht in der Geschichte.",
   newmove:"Neuer Tanzschritt!",right:"richtig",wrongs:"falsch",playagain:"Nochmal spielen",mymoves:"Tanzschritte",
@@ -366,6 +367,46 @@ const OPP10=[["mutig","ängstlich","stark","lustig"],["leer","voll","klein","run
 const ODD10=[["Hammer","Apfel","Birne","Banane"],["Hose","Hund","Katze","Pferd"],["Tisch","rennen","springen","laufen"],["Montag","Winter","Sommer","Herbst"],["Gabel","Trompete","Geige","Klavier"],["Hai","Adler","Eule","Spatz"],
  ["Tulpe","Eiche","Tanne","Buche"],["Wal","Forelle","Hering","Karpfen"],["Pteranodon","Stegosaurus","Triceratops","Velociraptor"],["Schläger","Tor","Torwart","Elfmeter"],["schnell","Haus","Schule","Garten"],["Paris","Italien","Spanien","Frankreich"],
  ["Knie","Nase","Auge","Mund"],["Zug","Boot","Schiff","Fähre"],["Zwiebel","Kirsche","Erdbeere","Himbeere"],["Spinne","Biene","Ameise","Käfer"]];
+/* level 3 for ages 9 and 10, clearly above their age: subordinate clauses, passive, endings, idioms, spelling */
+const SENT11=[["Der Schiedsrichter unterbrach das Spiel, weil es stark regnete.","The referee stopped the match because it was raining heavily."],["Obwohl der Dinosaurier riesig war, hatte er ein kleines Gehirn.","Although the dinosaur was huge, it had a small brain."],
+ ["Das ist der Spieler, der gestern drei Tore geschossen hat.","That is the player who scored three goals yesterday."],["Die Forscherin erklärt uns, wie ein Fossil entsteht.","The scientist explains to us how a fossil is made."],
+ ["Nachdem wir gegessen hatten, gingen wir noch eine Runde spazieren.","After we had eaten, we went for a walk."],["Das neue Stadion wurde im letzten Jahr gebaut.","The new stadium was built last year."],
+ ["Ich habe vergessen, meine Trinkflasche mitzunehmen.","I forgot to take my water bottle with me."],["Je länger er trainiert, desto besser spielt er.","The longer he trains, the better he plays."],
+ ["Wenn ich fliegen könnte, würde ich über die Alpen reisen.","If I could fly, I would travel over the Alps."],["Sie fragt den Verkäufer, ob es das Trikot auch in Blau gibt.","She asks the shop assistant whether the shirt comes in blue too."],
+ ["Statt Hausaufgaben zu machen, spielte er den ganzen Nachmittag draußen.","Instead of doing homework, he played outside all afternoon."],["Der Zug, mit dem wir fahren wollten, hatte zwei Stunden Verspätung.","The train we wanted to take was two hours late."],
+ ["Bevor der Vulkan ausbrach, bebte die Erde mehrere Tage lang.","Before the volcano erupted, the earth shook for several days."],["Während die anderen schliefen, las ich heimlich unter der Decke.","While the others were asleep, I secretly read under the blanket."],
+ ["Er nahm den Regenschirm mit, damit er nicht nass wurde.","He took the umbrella so that he did not get wet."],["Die Knochen müssen sehr vorsichtig aus dem Stein befreit werden.","The bones have to be freed from the rock very carefully."],
+ ["Weder der Trainer noch die Spieler wussten eine Antwort.","Neither the coach nor the players knew an answer."],["Seitdem sie in Berlin wohnt, fährt sie jeden Tag U-Bahn.","Since she has lived in Berlin, she has taken the underground every day."]];
+/* sentence with a gap, right answer first */
+const GAP11=[["Das ist das Mädchen, ___ Bruder in meiner Klasse ist.","dessen","deren","das","dem"],["Der Mann, ___ ich geholfen habe, war sehr nett.","dem","den","der","dessen"],["Die Stadt, in ___ ich wohne, ist groß.","der","die","dem","den"],
+ ["Wegen ___ Regens fiel das Spiel aus.","des","dem","der","den"],["Trotz ___ Kälte badeten sie im See.","der","die","dem","des"],["Während ___ Unterrichts darf man nicht essen.","des","dem","der","den"],
+ ["Wenn ich reich ___, würde ich ein Schiff kaufen.","wäre","war","bin","sei"],["Wenn er mehr Zeit ___, würde er öfter kommen.","hätte","hatte","hat","habe"],["An deiner Stelle ___ ich das nicht tun.","würde","werde","wurde","will"],
+ ["Das Tor ___ in der letzten Minute geschossen.","wurde","hat","war","würde"],["Die Knochen ___ jetzt im Museum gezeigt.","werden","wird","haben","sind"],["Er freut sich ___ sein Geschenk von gestern.","über","auf","an","für"],
+ ["Sie erinnert sich gern ___ den Urlaub.","an","auf","über","für"],["Ich habe Angst ___ großen Hunden.","vor","von","für","gegen"],["Er träumt ___ einer Weltreise.","von","über","an","auf"],["Das hängt ___ Wetter ab.","vom","am","zum","beim"],
+ ["Je mehr du übst, ___ besser wirst du.","desto","dann","als","wie"],["Er ist genauso schnell ___ sein Bruder.","wie","als","so","dass"],["Sie ist schneller ___ alle anderen.","als","wie","denn","so"],
+ ["Er war müde, ___ spielte er weiter.","trotzdem","obwohl","weil","damit"],["Ich lerne jeden Tag, ___ ich den Test schaffe.","damit","um","deshalb","trotzdem"],["Sie spart, ___ ein Fahrrad zu kaufen.","um","damit","ohne","dass"],
+ ["Er ging vorbei, ___ mich zu grüßen.","ohne","um","dass","weil"],["Entweder du kommst mit, ___ du bleibst hier.","oder","und","noch","sondern"],["Das ist nicht mein Heft, ___ deins.","sondern","aber","oder","denn"],
+ ["Nachdem er gegessen ___, ging er schlafen.","hatte","hat","war","wurde"],["Ich weiß nicht, ___ Schuhe das sind.","wessen","wem","wen","wer"],["___ gehört dieser Ball?","Wem","Wen","Wer","Wessen"],["Setz dich neben ___!","mich","mir","ich","mein"],["Der Hund sitzt neben ___.","mir","mich","ich","mein"]];
+const PERF11=[["Ich ___ gestern nach Hause gelaufen.","bin","habe","werde"],["Er hat das Fenster ___.","zerbrochen","zerbrecht","gezerbrochen"],["Wir haben die Lösung ___.","gefunden","gefindet","gefund"],["Sie ist die Treppe ___.","hinuntergefallen","hinuntergefallt","gehinunterfallen"],
+ ["Der Zug ist pünktlich ___.","angekommen","angekommt","geankommen"],["Hast du das Licht ___?","ausgeschaltet","geausschaltet","ausschaltet"],["Er hat seinen Schlüssel ___.","verloren","geverloren","verliert"],["Wir haben den Film nicht ___.","verstanden","geverstanden","versteht"],
+ ["Sie hat ein Lied ___.","gesungen","gesingt","gesangen"],["Ich habe dir eine Karte ___.","geschickt","geschicken","schickt"],["Der Ballon ist ___.","geplatzt","geplatzen","platzt"],["Er hat den Ball ins Tor ___.","geworfen","gewerft","gewurfen"],
+ ["Wir ___ gestern früh aufgestanden.","sind","haben","werden"],["Sie ___ lange über den Witz gelacht.","hat","ist","wird"],["Das Eis ist in der Sonne ___.","geschmolzen","geschmelzt","geschmilzt"],["Ich habe die Frage ___.","beantwortet","gebeantwortet","beantworten"],
+ ["Er hat zu viel ___.","gegessen","geesst","geessen"],["Wir haben die Oma vom Bahnhof ___.","abgeholt","geabholt","abgeholen"],["Die Blumen sind schnell ___.","gewachsen","gewachst","gewuchsen"],["Er hat mir die Wahrheit ___.","gesagt","gesagen","sagt"]];
+const ADJ11=[["ein ___ Hund","großer","großes","große"],["ein ___ Pferd","schnelles","schneller","schnelle"],["eine ___ Suppe","heiße","heißer","heißes"],["der ___ Spieler","neue","neuer","neuen"],["die ___ Kinder","kleinen","kleine","kleiner"],
+ ["Ich sehe einen ___ Vogel.","bunten","bunter","buntes"],["Sie trägt ein ___ Kleid.","rotes","roter","roten"],["mit einem ___ Messer","scharfen","scharfes","scharfem"],["mit der ___ Hand","linken","linke","linker"],["Er wohnt in einem ___ Haus.","alten","altes","altem"],
+ ["Ich trinke ___ Milch.","kalte","kalter","kalten"],["bei ___ Wetter","schönem","schönes","schönen"],["Wir haben ___ Freunde.","gute","guten","guter"],["Er isst keine ___ Äpfel.","sauren","saure","saurer"],["wegen des ___ Sturms","starken","starkes","starker"],["Das sind meine ___ Schuhe.","neuen","neue","neuer"]];
+const IDIOM11=[["Tomaten auf den Augen haben","etwas nicht sehen","sehr hungrig sein","rote Augen haben","müde sein"],["die Daumen drücken","jemandem Glück wünschen","böse sein","sich wehtun","etwas kaputt machen"],["ins Fettnäpfchen treten","etwas Peinliches sagen oder tun","in der Küche ausrutschen","zu viel essen","sich verlaufen"],
+ ["Schwein haben","Glück haben","schmutzig sein","einen Bauernhof haben","viel essen"],["den Faden verlieren","nicht mehr wissen, was man sagen wollte","beim Nähen aufhören","sich verirren","einen Wettkampf verlieren"],["auf der Leitung stehen","etwas nicht gleich verstehen","telefonieren","sehr schnell sein","Strom sparen"],
+ ["die Nase voll haben","genug von etwas haben","erkältet sein","gut riechen können","neugierig sein"],["jemandem einen Bären aufbinden","jemandem etwas Falsches erzählen","jemandem ein Tier schenken","jemanden fesseln","jemandem helfen"],["zwei Fliegen mit einer Klappe schlagen","zwei Dinge auf einmal schaffen","Insekten jagen","sich streiten","zweimal verlieren"],
+ ["kalte Füße bekommen","plötzlich Angst haben und nicht mehr wollen","im Schnee stehen","krank werden","neue Schuhe brauchen"],["um den heißen Brei herumreden","nicht sagen, worum es wirklich geht","über das Essen sprechen","sehr laut reden","etwas kochen"],["ein Auge zudrücken","etwas ausnahmsweise erlauben","schlafen gehen","schlecht sehen","jemanden ärgern"],
+ ["aus allen Wolken fallen","sehr überrascht sein","mit dem Flugzeug fliegen","nass werden","traurig sein"],["etwas auf die lange Bank schieben","etwas immer wieder verschieben","Möbel umstellen","sich ausruhen","etwas verkaufen"]];
+const SYN11=[["schnell","rasch","langsam","leise","kräftig"],["mutig","tapfer","klug","ängstlich","munter"],["sich freuen","jubeln","jammern","zögern","grübeln"],["riesig","gewaltig","winzig","mittelgroß","gewöhnlich"],["beginnen","anfangen","aufhören","fortsetzen","empfangen"],["wütend","zornig","traurig","müde","neidisch"],
+ ["klug","schlau","stark","faul","schlank"],["antworten","erwidern","fragen","schweigen","bitten"],["oft","häufig","selten","nie","bald"],["der Lärm","der Krach","die Ruhe","die Lampe","der Ton"],["merkwürdig","seltsam","normal","berühmt","wichtig"],["schauen","blicken","hören","blinken","schließen"],
+ ["das Ziel","die Absicht","der Start","der Zufall","die Grenze"],["reparieren","ausbessern","zerstören","kaufen","bestellen"],["erschöpft","sehr müde","hellwach","ausgeruht","erschrocken"],["der Gegner","der Rivale","der Freund","der Zuschauer","der Helfer"]];
+const SPELL11=[["Fahrrad","Farrad","Fahrad","Vahrrad"],["vielleicht","vieleicht","fielleicht","villeicht"],["ein bisschen","ein bischen","ein bißchen","ein bissjen"],["nämlich","nähmlich","nemlich","nämmlich"],["Rhythmus","Rytmus","Rhytmus","Rythmus"],["ziemlich","zimlich","ziehmlich","ziemmlich"],
+ ["Straße","Strasse","Strahße","Schtraße"],["Schloss","Schloß","Schlos","Schlohs"],["interessant","interresant","interesant","intressannt"],["Bibliothek","Biblothek","Bibliotek","Biebliothek"],["Verspätung","Ferspätung","Verspetung","Verspähtung"],["Maschine","Maschiene","Machine","Maschihne"],
+ ["Tiger","Tieger","Tihger","Tigger"],["Programm","Program","Prohgramm","Programmm"],["tatsächlich","tatsechlich","tazächlich","tatsählich"],["Mannschaft","Manschaft","Mannschafft","Mahnschaft"],["fröhlich","frölich","fröhlig","fröhllich"],["Spaziergang","Spatziergang","Spazirgang","Schpaziergang"],
+ ["Verletzung","Verlezung","Ferletzung","Verlätzung"],["Skelett","Skelet","Skellett","Skälett"]];
 const TOPICS=[{id:"mj",icon:"🎤",en:"Michael Jackson",de:"Michael Jackson"},{id:"cook",icon:"🍳",en:"Cooking",de:"Kochen"},{id:"dino",icon:"🦖",en:"Dinosaurs",de:"Dinosaurier"},{id:"soccer",icon:"⚽",en:"Football stars",de:"Fußballstars"}];
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i);
@@ -557,7 +598,14 @@ const oddTask=p=>({...choiceTask("odd","",p),question:p.slice(1).join(", ")+", "
 /* questions about details in a longer story */
 const quizTask=(st,q)=>{const x=choiceTask("quiz",q[0],q.slice(1));
  return {...x,story:st,long:1,opts:x.opts.map(o=>({...o,cls:"txt"})),show:`<details class="story" open><summary><b>${esc(st.t)}</b></summary><p>${esc(st.x)}</p></details><div class="prompt">${esc(q[0])}</div>`}};
-const LANG10={"sentences-2":()=>sample(SENT10,10).map(orderTask),"gaps-2":()=>sample(GAP10,12).map(gapTask),"articles-2":()=>sample(WORDS10,12).map(articleTask),
+const fill=(pk,g)=>{const full=g[0].replace("___",g[1]);return {...choiceTask(pk,g[0],g.slice(1),full),say:"",reveal:full}};
+const gap11=g=>fill("gap",g),adj11=g=>fill("adj",g);
+const idiomTask=p=>({...choiceTask("idiom",p[0],p.slice(1),p[1]),long:1}),synTask=p=>choiceTask("syn",p[0],p.slice(1),`${p[0]}, ${p[1]}`);
+const writeTask=p=>({...choiceTask("write1","",p),question:p.join(", ")});
+const master=n=>shuffle([...sample(SENT11,n>14?4:3).map(orderTask),...sample(GAP11,n>14?5:3).map(gap11),...sample(PERF11,2).map(gap11),...sample(ADJ11,2).map(adj11),...sample(IDIOM11,n>14?3:2).map(idiomTask),...sample(SYN11,2).map(synTask),...sample(SPELL11,2).map(writeTask)]);
+const LANG10={"language-master":()=>master(20),"sentences-3":()=>sample(SENT11,10).map(orderTask),"gaps-3":()=>sample(GAP11,15).map(gap11),"perfect-tense":()=>sample(PERF11,15).map(gap11),
+ "adjective-endings":()=>sample(ADJ11,12).map(adj11),idioms:()=>sample(IDIOM11,10).map(idiomTask),synonyms:()=>sample(SYN11,12).map(synTask),"spelling-3":()=>sample(SPELL11,12).map(writeTask),
+ "sentences-2":()=>sample(SENT10,10).map(orderTask),"gaps-2":()=>sample(GAP10,12).map(gapTask),"articles-2":()=>sample(WORDS10,12).map(articleTask),
  "vocabulary-2":()=>sample(WORDS10,12).map(w=>wordTask(6,WORDS10,w)),plurals:()=>sample(PLUR10,12).map(pluralTask),"past-tense":()=>sample(PAST10,12).map(pastTask),
  opposites:()=>sample(OPP10,12).map(oppTask),"odd-one-out":()=>sample(ODD10,10).map(oddTask),
  "language-mix":()=>shuffle([...sample(SENT10,3).map(orderTask),...sample(GAP10,4).map(gapTask),...sample(PLUR10,3).map(pluralTask),...sample(PAST10,3).map(pastTask),...sample(OPP10,3).map(oppTask),...sample(ODD10,2).map(oddTask),...sample(WORDS10,2).map(articleTask)])};
@@ -576,7 +624,7 @@ function buildRound(age){
  if(age<=7)return littleRound(age,R0.topic||"mix");
  if(R0.lang=="en")return [...storyTasks(nextStory(),age>=11),...storyTasks(nextStory(),age>=11)];
  if(age<=10){const st=nextStory();
-  if(age>=9)return [...storyTasks(st,false),...shuffle([...sample(SENT10,3).map(orderTask),...sample(GAP10,4).map(gapTask),...sample(PLUR10,2).map(pluralTask),...sample(PAST10,2).map(pastTask),...sample(OPP10,2).map(oppTask),oddTask(pick(ODD10))])];
+  if(age>=9)return [...storyTasks(st,false),...master(10)];
   return [...storyTasks(st,false),...shuffle([...sample(SENT9,5).map(orderTask),...Array.from({length:4},()=>articleTask()),...Array.from({length:3},()=>wordTask(4))])]}
  const st=nextStory();
  return [...storyTasks(st,true),...shuffle([...sample(SENT12,5).map(orderTask),...sample(GAP12,6).map(gapTask)])]
@@ -598,7 +646,7 @@ function renderKids(editing=-1){
 }
 function bar(){const sc=R.tasks.filter(x=>x.type!="read").length;let j=0;
  $("bar").innerHTML=R.tasks.filter(x=>x.type!="read").map(x=>`<i class="${x.res===1?"on":x.res===0?"x":""}"></i>`).join("")+`<b>✓ ${R.ok} · ✗ ${R.ko}</b>`}
-function nextStory(){const en=R0.lang=="en",L=((en?window.STORIES_EN:window.STORIES)||{})[R0.topic]||[],key=R0.topic+(en?"-en":"");kid.tc=kid.tc||{};const n=kid.tc[key]||0;kid.tc[key]=n+1;save();return L[n%L.length]}
+function nextStory(){const en=R0.lang=="en",L=((en?window.STORIES_EN:window.STORIES)||{})[R0.topic]||[],key=R0.topic+(en?"-en":"");kid.tc=kid.tc||{};const n=kid.tc[key]||0;kid.tc[key]=n+1;save();const top=kid.age===9||kid.age===10?L.filter(s=>s.lv===3):[],P=top.length?top:L;return P[n%P.length]}
 let R0={};
 const WLET=[["A","Apfel","🍎"],["B","Ball","⚽"],["C","Clown","🤡"],["D","Dino","🦕"],["E","Elefant","🐘"],["F","Fisch","🐟"],["G","Giraffe","🦒"],["H","Hund","🐶"],["I","Igel","🦔"],["J","Jacke","🧥"],["K","Katze","🐱"],["L","Löwe","🦁"],["M","Maus","🐭"],["N","Nase","👃"],["O","Oma","👵"],["P","Pferd","🐴"],["Q","Qualle","🪼"],["R","Rakete","🚀"],["S","Sonne","☀️"],["T","Tomate","🍅"],["U","Uhr","⏰"],["V","Vogel","🐦"],["W","Wal","🐳"],["X","Xylofon","🎶"],["Y","Yoga","🧘"],["Z","Zug","🚂"]];
 const WCOL=["#e0312b","#3b82f6","#2fae74","#f59e0b","#a855f7","#ec4899","#0ea5e9"];
@@ -676,12 +724,15 @@ function deCatalog(age,lang){
  const lib=(lang==="en"?window.STORIES_EN:window.STORIES)||{}, acts=[];
  for(const tp of TOPICS.filter(x=>age>=11?["mj","cook"].includes(x.id):["dino","soccer"].includes(x.id))){
   const list=lib[tp.id]||[];if(!list.length)continue;
-  acts.push(...list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...(story.q?{sub:"★ Level 2"}:{}),...storyLook(tp.id,story.t,i)})));
+  const shown=age>=11?s=>s:s=>s.sort((x,y)=>(y.story.lv||0)-(x.story.lv||0)); // level 3 first
+  acts.push(...shown(list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...(story.q?{sub:story.lv===3?"🔥 Level 3":"★ Level 2"}:{}),...storyLook(tp.id,story.t,i)}))));
   acts.push({id:tp.id,topic:tp.id,icon:"🎲",palette:"iris",title:S.lang==="de"?"Gemischte Runde":"Mixed round",sub:S.lang==="de"?"Geschichte und Übungen":"Story and practice"});
  }
  if(lang==="de"){
   const en=S.lang==="en";
-  if(age===9||age===10)acts.push(...[["language-mix","🏆","Champion round","Champion-Runde"],["sentences-2","🔤","Longer sentences","Lange Sätze bauen"],["gaps-2","🧩","Fill in the gaps","Lückensätze"],["past-tense","⏳","Past tense","Vergangenheit"],["plurals","👯","One and many","Einzahl und Mehrzahl"],["opposites","↔️","Opposites","Gegenteile"],["odd-one-out","🕵️","Odd one out","Welches Wort passt nicht?"],["articles-2","📝","Articles","Artikel"],["vocabulary-2","🎧","Harder words","Schwierige Wörter"]]
+  if(age===9||age===10)acts.push(...[["language-master","👑","Master round","Meister-Runde"],["sentences-3","🏗️","Very long sentences","Schachtelsätze bauen"],["gaps-3","🧠","Tricky gaps","Knifflige Lücken"],["perfect-tense","⏮️","Perfect tense","Perfekt"],["adjective-endings","🎨","Adjective endings","Adjektiv-Endungen"],["idioms","🐷","Sayings","Redensarten"],["synonyms","👥","Same meaning","Wörter mit gleicher Bedeutung"],["spelling-3","✍️","Spelling","Rechtschreibung"]]
+   .map((x,i)=>({id:x[0],topic:"language",icon:x[1],palette:["berry","sun","iris","mint","sky"][i%5],title:en?x[2]:x[3],sub:"🔥 Level 3"})),
+   ...[["language-mix","🏆","Champion round","Champion-Runde"],["sentences-2","🔤","Longer sentences","Lange Sätze bauen"],["gaps-2","🧩","Fill in the gaps","Lückensätze"],["past-tense","⏳","Past tense","Vergangenheit"],["plurals","👯","One and many","Einzahl und Mehrzahl"],["opposites","↔️","Opposites","Gegenteile"],["odd-one-out","🕵️","Odd one out","Welches Wort passt nicht?"],["articles-2","📝","Articles","Artikel"],["vocabulary-2","🎧","Harder words","Schwierige Wörter"]]
    .map((x,i)=>({id:x[0],topic:"language",icon:x[1],palette:["sun","iris","mint","sky","berry"][i%5],title:en?x[2]:x[3],sub:"★ Level 2"})));
   acts.push({id:"sentences",topic:"language",icon:"🔤",palette:"iris",title:en?"Build sentences":"Sätze bauen"});
   if(age<=10)acts.push({id:"articles",topic:"language",icon:"📝",palette:"peach",title:en?"Articles":"Artikel"},{id:"vocabulary",topic:"language",icon:"🎧",palette:"sky",title:en?"Vocabulary":"Wortschatz"});
