@@ -17,13 +17,14 @@ header h1{flex:1;margin:0;font-size:clamp(24px,6vw,40px);line-height:1.05}
 button,a.pill{font:inherit;color:inherit;border:0;cursor:pointer}
 a.pill{background:#8883;border-radius:999px;min-height:44px;min-width:44px;display:grid;place-items:center;text-decoration:none;font-size:22px}
 .lang{display:flex;background:#8883;border-radius:999px;padding:4px}.lang button{background:none;border-radius:999px;padding:0 12px;min-height:40px;font-weight:800}.lang button[aria-pressed=true]{background:#ffc94a;color:#14202e}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
+button:focus-visible,a:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
 .steps{display:flex;gap:6px;margin:0 0 12px}.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}.steps i.on{background:#2f8ce8}
 .card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 5px 0 #0002}
 .card h2{margin:0 0 8px;font-size:clamp(26px,6vw,36px);line-height:1.1}
 .date{color:var(--soft);font-weight:700;margin:0 0 6px}
 .card p{margin:0 0 12px;font-size:clamp(18px,3.6vw,20px)}
-.ger{border-top:3px solid var(--line);margin-top:16px;padding-top:14px}.ger h3{margin:0 0 6px;font-size:23px}
+.card h3{margin:0 0 6px;font-size:23px}.ctx{background:light-dark(#e3effb,#2b3b50);border-radius:16px;padding:12px 14px;margin:0 0 16px}.ctx p{margin:0}
+.ger{border-top:3px solid var(--line);margin-top:16px;padding-top:14px}
 dl{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:light-dark(#fff4d3,#3a3220)}dt{font-weight:800}dd{margin:0 0 8px}dd:last-child{margin:0}
 .src{color:var(--soft);font-size:15px;margin:14px 0 0!important}.src a{color:inherit;display:inline-block;padding:6px 2px}
 .act{display:block;width:100%;min-height:60px;margin-top:14px;border-radius:18px;background:var(--blue);color:#fff;font-weight:800;font-size:22px;box-shadow:0 5px 0 #0003}
@@ -32,7 +33,7 @@ dl{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:light-dark(#f
 .opt{text-align:left;background:light-dark(#e3effb,#2b3b50);border-radius:18px;min-height:64px;padding:10px 16px;font-weight:700;font-size:19px;line-height:1.25;border:3px solid transparent}
 .opt.right{background:var(--good);color:#fff}.opt.wrong{background:var(--bad);color:#fff}
 .why{margin:14px 0 0!important;font-weight:700}
-details{margin-top:14px}summary{min-height:44px;line-height:44px;font-weight:800;cursor:pointer}
+.act:disabled{opacity:.45;cursor:default}.ask{margin:26px 4px 10px;font-size:25px;line-height:1.15}.q{margin-bottom:14px}
 .big{font-size:clamp(48px,14vw,80px);font-weight:800;text-align:center;line-height:1.1}
 .center{text-align:center}
 </style>
@@ -42,6 +43,8 @@ details{margin-top:14px}summary{min-height:44px;line-height:44px;font-weight:800
  <header><a class="pill" href="index.html" aria-label="Home">⌂</a><h1 id="title"></h1>
   <div class="lang" role="group" aria-label="Language"><button id="l-de">DE</button><button id="l-en">EN</button></div></header>
  <div id="stage" aria-live="polite"></div>
+ <!-- family.js does not reload the page for a new version while this is not "hidden" (during a round) -->
+ <div id="s-play" class="hidden"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=1797762383"></script>
@@ -49,54 +52,64 @@ details{margin-top:14px}summary{min-height:44px;line-height:44px;font-weight:800
 <script src="attempts.js?v=1798600000"></script>
 <script>
 {
-const T={de:{title:"Nachrichten",three:"3 Nachrichten und 6 Fragen",ger:"🇩🇪 Und Deutschland?",words:"Wörter erklärt",src:"Quellen",next:"Weiter",quiz:"Zu den Fragen",say:"🔊 Vorlesen",stop:"⏹ Stopp",question:"Frage",of:"von",look:"Noch mal nachlesen",right:"Richtig!",wrong:"Nicht ganz.",done:"Fertig!",tally:"richtig",back:"Alle Tage",none:"Die Nachrichten sind gerade nicht da. Prüfe das Internet und versuch es noch mal.",retry:"Noch mal versuchen",old:"Die Nachrichten von heute kommen noch. Hier sind die letzten."},
- en:{title:"News",three:"3 stories and 6 questions",ger:"🇩🇪 And Germany?",words:"Words explained",src:"Sources",next:"Next",quiz:"To the questions",say:"🔊 Read aloud",stop:"⏹ Stop",question:"Question",of:"of",look:"Read it again",right:"Correct!",wrong:"Not quite.",done:"Done!",tally:"correct",back:"All days",none:"The news isn't here right now. Check the internet and try again.",retry:"Try again",old:"Today's news is still on its way. Here is the latest."}};
+const T={de:{title:"Nachrichten",three:"Lies jede Nachricht. Danach kommen 2 Fragen dazu.",ctx:"💡 Darum geht es",what:"📰 Was ist passiert?",ger:"🇩🇪 Und Deutschland?",words:"Wörter erklärt",src:"Quellen",next:"Weiter",end:"Fertig",ask:"Jetzt du: 2 Fragen zum Text",first:"Lies zuerst den Text",show:"Ich habe alles gelesen. Zu den Fragen!",say:"🔊 Vorlesen",stop:"⏹ Stopp",question:"Frage",of:"von",right:"Richtig!",wrong:"Nicht ganz.",done:"Fertig!",tally:"richtig",back:"Alle Tage",none:"Die Nachrichten sind gerade nicht da. Prüfe das Internet und versuch es noch mal.",retry:"Noch mal versuchen",old:"Die Nachrichten von heute kommen noch. Hier sind die letzten."},
+ en:{title:"News",three:"Read each story. Then come 2 questions about it.",ctx:"💡 What it is about",what:"📰 What happened?",ger:"🇩🇪 And Germany?",words:"Words explained",src:"Sources",next:"Next",end:"Finish",ask:"Your turn: 2 questions about the text",first:"Read the text first",show:"I have read it all. Show the questions!",say:"🔊 Read aloud",stop:"⏹ Stop",question:"Question",of:"of",right:"Correct!",wrong:"Not quite.",done:"Done!",tally:"correct",back:"All days",none:"The news isn't here right now. Check the internet and try again.",retry:"Try again",old:"Today's news is still on its way. Here is the latest."}};
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="de";try{lang=localStorage.getItem("news-lang")==="en"?"en":"de"}catch(e){}
-let kid=null,days=[],R=null; /* R = the round: {day,step,order,items,ok,ko,attempt,given} */
+let kid=null,days=[],R=null; /* R = the round: {day,step,Q,order,given,items,ok,ko,attempt} */
 const t=k=>T[lang][k];
 const nice=d=>{const [y,m,x]=d.split("-").map(Number);return new Date(y,m-1,x).toLocaleDateString(lang==="de"?"de-DE":"en-GB",{weekday:"long",day:"numeric",month:"long"})};
 const quiet=()=>{try{speechSynthesis.cancel()}catch(e){}};
 function read(text,b){try{if(speechSynthesis.speaking){quiet();b.textContent=t("say");return}
   b.textContent=t("stop");const parts=text.match(/[^.!?]+[.!?]*\s*/g)||[text];
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=lang==="de"?"de-DE":"en-GB";u.rate=.95;if(i===parts.length-1)u.onend=()=>{if(b.isConnected)b.textContent=t("say")};speechSynthesis.speak(u)})}catch(e){}}
-const body=s=>{const x=s[lang];return x.text.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")+`<div class="ger"><h3>${t("ger")}</h3><p>${esc(x.germany)}</p></div>`};
+const body=s=>{const x=s[lang];return (x.context?`<div class="ctx"><h3>${t("ctx")}</h3><p>${esc(x.context)}</p></div><h3>${t("what")}</h3>`:"")+x.text.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")+`<div class="ger"><h3>${t("ger")}</h3><p>${esc(x.germany)}</p></div>`};
 /* the questions of all three stories, each with its answers in a mixed order that stays the same in both languages */
 const flat=day=>day.stories.flatMap((s,a)=>s.de.questions.map((_,b)=>({a,b})));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function chrome(){document.documentElement.lang=lang;$("title").textContent=t("title");document.title=t("title");for(const l of ["de","en"])$("l-"+l).setAttribute("aria-pressed",l===lang)}
+function chrome(){$("s-play").classList.toggle("hidden",!R);document.documentElement.lang=lang;$("title").textContent=t("title");document.title=t("title");for(const l of ["de","en"])$("l-"+l).setAttribute("aria-pressed",l===lang)}
 function menu(){quiet();KCAttempts.stop(R?.attempt);R=null;chrome();
  if(!days.length){$("stage").innerHTML=`<div class="card"><p>${t("none")}</p><button class="act" data-do="retry">${t("retry")}</button></div>`;return}
- $("stage").innerHTML=(days[0].date<FAM.isoDay()?`<p class="date">${t("old")}</p>`:"")+`<div id="news-catalog" class="kc-catalog"></div>`;
+ $("stage").innerHTML=(days[0].date<FAM.isoDay()?`<p class="date">${t("old")}</p>`:"")+`<p class="date">${t("three")}</p><div id="news-catalog" class="kc-catalog"></div>`;
  KCAttempts.catalog($("news-catalog"),{kid,game:"news",lang,activities:days.map(d=>({id:"news-"+d.date,icon:d.stories.map(s=>s.icon).join(" "),title:nice(d.date),sub:d.stories.map(s=>s[lang].title).join(" · ")}))})}
 function begin(id){const day=days.find(d=>"news-"+d.date===id);if(!day)return;
- const Q=flat(day);R={day,step:0,Q,order:Q.map(()=>shuffle([0,1,2])),items:[],ok:0,ko:0,given:null,attempt:KCAttempts.start(kid,"news",id,lang,Q.length)};draw(true)}
+ const Q=flat(day);R={day,step:0,Q,order:Q.map(()=>shuffle([0,1,2])),given:Q.map(()=>null),open:0,left:[],items:[],ok:0,ko:0,attempt:KCAttempts.start(kid,"news",id,lang,Q.length)};draw(true)}
+/* one page per story: the text first; its questions appear below it only after reading, and the button to go on once they are answered */
+let timer=null;
+const asks=()=>R.step<R.open?`<h2 class="ask">${t("ask")}</h2>${mine().map(question).join("")}${goOn()}`:`<button class="act" id="show" data-do="show" disabled></button>`;
+/* the questions can be opened after the time a fast reader needs for the text (six words a second); it only runs while the page is visible */
+function wait(){clearInterval(timer);const x=R.day.stories[R.step][lang];
+ if(R.left[R.step]===undefined)R.left[R.step]=Math.round(`${x.context||""} ${x.text} ${x.germany}`.split(/\s+/).length/6);
+ const paint=()=>{const b=$("show");if(!b)return clearInterval(timer);const n=R.left[R.step];b.disabled=n>0;b.textContent=n>0?`${t("first")} (${n})`:t("show")};
+ paint();timer=setInterval(()=>{if(!R||!$("show"))return clearInterval(timer);if(document.hidden)return;if(R.left[R.step]>0)R.left[R.step]--;paint();if(R.left[R.step]<=0)clearInterval(timer)},1000)}
+const mine=()=>R.Q.map((q,j)=>j).filter(j=>R.Q[j].a===R.step);
+function question(j){const {a,b}=R.Q[j],q=R.day.stories[a][lang].questions[b],g=R.given[j];
+ return `<section class="card q" id="q${j}"><p class="date">${t("question")} ${j+1} ${t("of")} ${R.Q.length}</p><h3>${esc(q.q)}</h3>
+  <div class="opts">${R.order[j].map(o=>`<button class="opt ${g===null?"":o===0?"right":o===g?"wrong":""}" data-q="${j}" data-o="${o}"${g===null?"":" disabled"}>${esc(q.o[o])}</button>`).join("")}</div>
+  ${g===null?"":`<p class="why" role="status">${g===0?"✓ "+t("right"):"✗ "+t("wrong")} ${esc(q.why)}</p>`}</section>`}
+const goOn=()=>`<button class="act" id="go" data-do="next"${mine().every(j=>R.given[j]!==null)?"":" disabled"}>${R.step===R.day.stories.length-1?t("end"):t("next")}</button>`;
 function draw(top){quiet();chrome();if(!R)return menu();
- const n=R.day.stories.length,all=n+R.Q.length,bar=`<div class="steps" aria-hidden="true">${Array.from({length:all},(_,i)=>`<i class="${i<=R.step?"on":""}"></i>`).join("")}</div>`;
+ const n=R.day.stories.length,bar=`<div class="steps" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<=R.step?"on":""}"></i>`).join("")}</div>`;
  if(R.step<n){const s=R.day.stories[R.step],x=s[lang];
   $("stage").innerHTML=bar+`<article class="card"><p class="date">${esc(nice(R.day.date))} · ${R.step+1}/${n}</p><h2>${esc(s.icon)} ${esc(x.title)}</h2>${"speechSynthesis" in window?`<button class="say" data-do="say">${t("say")}</button>`:""}
    ${body(s)}<dl aria-label="${t("words")}">${x.words.map(([w,m])=>`<dt>${esc(w)}</dt><dd>${esc(m)}</dd>`).join("")}</dl>
    <p class="src">${t("src")}: ${s.sources.filter(z=>/^https:\/\//.test(z[1])).map(([a,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a)}</a>`).join(" · ")}</p></article>
-   <button class="act" data-do="next">${R.step===n-1?t("quiz"):t("next")}</button>`}
- else if(R.step<all){const j=R.step-n,{a,b}=R.Q[j],s=R.day.stories[a],q=s[lang].questions[b],g=R.given;
-  $("stage").innerHTML=bar+`<section class="card"><p class="date">${t("question")} ${j+1} ${t("of")} ${R.Q.length} · ${esc(s.icon)} ${esc(s[lang].title)}</p><h2>${esc(q.q)}</h2>
-   <div class="opts">${R.order[j].map(o=>`<button class="opt ${g===null?"":o===0?"right":o===g?"wrong":""}" data-o="${o}"${g===null?"":" disabled"}>${esc(q.o[o])}</button>`).join("")}</div>
-   ${g===null?`<details><summary>${t("look")}</summary>${body(s)}</details>`:`<p class="why" role="status">${g===0?"✓ "+t("right"):"✗ "+t("wrong")} ${esc(q.why)}</p>`}</section>
-   ${g===null?"":`<button class="act" data-do="next">${t("next")}</button>`}`}
+   <div id="ask">${asks()}</div>`;if(R.step>=R.open)wait()}
  else $("stage").innerHTML=`<section class="card center"><div class="big">${R.ok}/${R.Q.length}</div><h2>${t("done")}</h2><p>✓ ${R.ok} ${t("tally")}</p><button class="act" data-do="menu">${t("back")}</button></section>`;
  if(top)scrollTo(0,0)}
-function answer(o){const j=R.step-R.day.stories.length,{a,b}=R.Q[j],s=R.day.stories[a][lang],q=s.questions[b];if(R.given!==null)return;
- R.given=o;o===0?R.ok++:R.ko++;
+function answer(j,o){if(!R||R.given[j]!==null)return;const {a,b}=R.Q[j],s=R.day.stories[a][lang],q=s.questions[b];
+ R.given[j]=o;o===0?R.ok++:R.ko++;
  const it={t:"pick",q:`${s.title}: ${q.q}`,a:q.o[0],ok:o===0?1:0};if(o)it.g=q.o[o];R.items.push(it);
- const last=j===R.Q.length-1,p=R.ok/R.Q.length;
- KCAttempts.record(R.attempt,R.ok,R.ko,R.items,last?{done:true,stars:p===1?3:p>=.7?2:p>=.5?1:0}:{});draw()}
+ const last=R.given.every(g=>g!==null),p=R.ok/R.Q.length;
+ KCAttempts.record(R.attempt,R.ok,R.ko,R.items,last?{done:true,stars:p===1?3:p>=.7?2:p>=.5?1:0}:{});
+ $("q"+j).outerHTML=question(j);$("go").outerHTML=goOn()}
 async function load(){try{const r=await fetch("news/news.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;days=(await r.json()).days||[]}catch(e){days=[]}menu()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="l-de"||b.id==="l-en"){lang=b.id.slice(2);try{localStorage.setItem("news-lang",lang)}catch(x){}return draw()}
  if(b.dataset.activity)return begin(b.dataset.activity);
- if(b.dataset.o!==undefined)return answer(+b.dataset.o);
- const d=b.dataset.do;if(d==="next"){R.step++;R.given=null;draw(true)}else if(d==="menu")menu();else if(d==="retry")load();
- else if(d==="say"){const x=R.day.stories[R.step][lang];read(`${x.title}. ${x.text} ${x.germany}`,b)}});
+ if(b.dataset.o!==undefined)return answer(+b.dataset.q,+b.dataset.o);
+ const d=b.dataset.do;if(d==="show"){R.open=R.step+1;quiet();const sb=document.querySelector("[data-do=say]");if(sb)sb.textContent=t("say");$("ask").innerHTML=asks();$("ask").scrollIntoView({behavior:"smooth"})}else if(d==="next"){R.step++;draw(true)}else if(d==="menu")menu();else if(d==="retry")load();
+ else if(d==="say"){const x=R.day.stories[R.step][lang];read(`${x.title}. ${x.context||""} ${x.text} ${x.germany}`,b)}});
 addEventListener("pagehide",quiet);
 FAM.ready().then(()=>{kid=FAM.me();if(kid===null){location.replace("index.html");return}FAM.track(kid,"news");load()});
 }

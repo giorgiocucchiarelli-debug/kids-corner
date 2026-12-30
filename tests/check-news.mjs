@@ -14,6 +14,7 @@ days.forEach((d,i)=>{
   for(const l of ["de","en"]){const x=s[l]||{};
    need(x.title&&x.title.length<=60,`${at} ${l}: title up to 60 characters`);
    need(words(x.text)>=60&&words(x.text)<=140,`${at} ${l}: text has ${words(x.text)} words (60 to 140)`);
+   if(d.date>="2026-12-30")need(words(x.context||"")>=30&&words(x.context)<=90,`${at} ${l}: context has ${words(x.context||"")} words (30 to 90)`);
    need(words(x.germany)>=20&&words(x.germany)<=100,`${at} ${l}: Germany part has ${words(x.germany)} words (20 to 100)`);
    need(x.words?.length>=1&&x.words.every(w=>w.length===2),`${at} ${l}: words`);
    need(x.questions?.length===2&&x.questions.every(q=>q.q&&q.why&&q.o?.length===3&&new Set(q.o).size===3),`${at} ${l}: two questions with three answers and why`);
