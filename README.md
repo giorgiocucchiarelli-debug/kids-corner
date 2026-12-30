@@ -37,7 +37,8 @@ Static site (plain HTML/JS). Stories live in stories.js (German) and stories-en.
 
 ## Daily news (news.html)
 Three short news stories a day in German and English, each with a part on how Germany reacted, two explained words, sources and two
-recap questions. Switched on for one profile by default; Parents → Games changes that. The stories are in `news/news.json`, newest day first,
+recap questions. `context` explains the background for a child who has never heard of the topic; it is shown first, then what happened, then Germany,
+and the two questions open below the text only after enough time to read it. Everything asked must be answered in the texts. Switched on for one profile by default; Parents → Games changes that. The stories are in `news/news.json`, newest day first,
 at most 7 days. In `o`, the right answer comes first (the page mixes them). Rounds are saved as game `news`, activity `news-<date>`.
 Rules for new stories: real news from the last day or two, each checked in at least two sources; calm and neutral, with both sides when people
 disagree; no shocking details; one of the three is a lighter or hopeful topic. Run `node tests/check-news.mjs <date>` before publishing.
