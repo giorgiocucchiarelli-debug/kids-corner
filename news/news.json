@@ -1,6 +1,273 @@
 {
  "days": [
   {
+   "date": "2026-12-31",
+   "stories": [
+    {
+     "id": "un-leader",
+     "icon": "🇺🇳",
+     "de": {
+      "title": "Zum ersten Mal führt eine Frau die UN",
+      "context": "In den Vereinten Nationen, kurz UN, arbeiten fast alle Länder der Welt zusammen. Sie sollen Frieden sichern und Menschen in Not helfen. An der Spitze steht der Generalsekretär. Er kann Ländern nichts befehlen, aber er vermittelt bei Streit und spricht für die ganze Organisation. Zehn Jahre lang hat António Guterres aus Portugal diese Arbeit gemacht. Heute ist sein letzter Tag.",
+      "text": "Ab morgen leitet Catherine Pollard die Vereinten Nationen. Sie kommt aus Guyana, einem Land in Südamerika, und arbeitet seit 1989 für die UN. Sie ist die erste Frau an der Spitze. Aber sie macht die Arbeit nur für zwei Monate, bis Ende Februar.\n\nDer Grund: Der UN-Sicherheitsrat konnte sich nicht auf einen neuen Generalsekretär einigen. Fünf Länder können dort jeden Vorschlag stoppen: die USA, Russland, China, Großbritannien und Frankreich. Weil sie sich gerade oft streiten, gab es keinen Kompromiss. Pollard sagt, ihr seien Beständigkeit, Stabilität und Dienst an den Menschen wichtig.",
+      "germany": "Das Auswärtige Amt in Berlin findet es gut, dass Catherine Pollard die Aufgabe übernimmt. Es warnt aber: Aus der Lösung für kurze Zeit darf keine Lösung für immer werden. Deutschland möchte, dass der Sicherheitsrat schnell jemanden vorschlägt, der die UN richtig lange führen kann.",
+      "words": [
+       [
+        "Generalsekretär",
+        "Der Chef oder die Chefin der Vereinten Nationen."
+       ],
+       [
+        "Kompromiss",
+        "Eine Lösung, bei der alle Seiten ein bisschen nachgeben."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Warum leitet Catherine Pollard die UN nur für zwei Monate?",
+        "o": [
+         "Weil sich der Sicherheitsrat noch nicht einigen konnte",
+         "Weil sie danach Präsidentin von Guyana wird",
+         "Weil die UN danach geschlossen wird"
+        ],
+        "why": "Sie springt ein, bis jemand für lange Zeit gefunden ist."
+       },
+       {
+        "q": "Was wünscht sich Deutschland?",
+        "o": [
+         "Dass schnell jemand für lange Zeit vorgeschlagen wird",
+         "Dass António Guterres noch zehn Jahre bleibt",
+         "Dass die UN keinen Chef mehr hat"
+        ],
+        "why": "Das Auswärtige Amt will nicht, dass die Übergangslösung für immer bleibt."
+       }
+      ]
+     },
+     "en": {
+      "title": "A woman leads the UN for the first time",
+      "context": "In the United Nations, or UN, almost all countries of the world work together. It is meant to keep peace and help people in need. At the top is the Secretary-General. This person cannot give orders to countries, but helps to settle conflicts and speaks for the whole organisation. António Guterres from Portugal has done this job for ten years. Today is his last day.",
+      "text": "From tomorrow, Catherine Pollard will lead the United Nations. She comes from Guyana, a country in South America, and has worked for the UN since 1989. She is the first woman at the top. But she will do the job for only two months, until the end of February.\n\nThe reason: the UN Security Council could not agree on a new Secretary-General. Five countries can stop any proposal there: the US, Russia, China, the United Kingdom and France. Because they often disagree at the moment, there was no compromise. Pollard says that consistency, stability and service are important to her.",
+      "germany": "The Foreign Office in Berlin welcomes that Catherine Pollard is taking on the job. But it warns that this short-term solution must not become permanent. Germany wants the Security Council to quickly propose someone who can lead the UN for a long time.",
+      "words": [
+       [
+        "Secretary-General",
+        "The head of the United Nations."
+       ],
+       [
+        "compromise",
+        "A solution where all sides give in a little."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Why will Catherine Pollard lead the UN for only two months?",
+        "o": [
+         "Because the Security Council could not agree yet",
+         "Because she will then become president of Guyana",
+         "Because the UN will close after that"
+        ],
+        "why": "She steps in until someone is found for a long time."
+       },
+       {
+        "q": "What does Germany want?",
+        "o": [
+         "Someone for the long term should be proposed quickly",
+         "António Guterres should stay for ten more years",
+         "The UN should have no head any more"
+        ],
+        "why": "The Foreign Office does not want the short-term solution to stay for ever."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "UN News",
+       "https://news.un.org/en/story/2026/12/1169065"
+      ],
+      [
+       "finanzen.net / dpa",
+       "https://www.finanzen.net/nachricht/aktien/roundup-historisch-uebergangs-generalsekretaerin-fuer-un-bestaetigt-16132039"
+      ]
+     ]
+    },
+    {
+     "id": "fireworks",
+     "icon": "🎆",
+     "de": {
+      "title": "Streit um das Feuerwerk an Silvester",
+      "context": "In Deutschland dürfen Erwachsene an Silvester selbst Raketen und Böller zünden. Das ist nur in dieser Nacht erlaubt, und verkauft wird Feuerwerk nur an den letzten drei Verkaufstagen des Jahres. Viele Menschen lieben das bunte Licht und finden, dass es zum Fest gehört. Aber jedes Jahr werden Menschen verletzt. Deshalb wird jeden Winter neu gestritten, ob privates Feuerwerk verboten werden soll.",
+      "text": "In diesem Jahr ist der Streit besonders groß. Die Gewerkschaft der Polizei in Berlin sammelt Unterschriften für ein Verbot im ganzen Land. Rund 3,5 Millionen Menschen haben schon unterschrieben. Auch der Verband der Ärzte ist für ein Verbot. Im letzten Jahr wurden mehr als 700 Menschen wegen Augenverletzungen durch Feuerwerk behandelt.\n\nAndere sind dagegen. Sie sagen, wer friedlich feiert, soll nicht bestraft werden, und Probleme gebe es nur in wenigen großen Städten. Andere Länder haben schon entschieden: In den Niederlanden ist das meiste private Feuerwerk verboten.",
+      "germany": "Die Innenminister der Bundesländer konnten sich im Dezember nicht auf ein Verbot einigen. Bundesinnenminister Alexander Dobrindt sagt, ein Verbot würde das Problem mit verbotenen Böllern nicht lösen. In Berlin gibt es deshalb nur einzelne Zonen ohne Feuerwerk, zum Beispiel am Alexanderplatz und in der Sonnenallee. Etwa 4.000 Polizistinnen und Polizisten sind heute Nacht in der Stadt unterwegs.",
+      "words": [
+       [
+        "Gewerkschaft",
+        "Ein Verein, der sich für die Menschen in einem Beruf einsetzt."
+       ],
+       [
+        "Innenminister",
+        "Der Politiker, der sich um Polizei und Sicherheit kümmert."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Warum wollen Polizei-Gewerkschaft und Ärzte ein Verbot?",
+        "o": [
+         "Weil jedes Jahr Menschen verletzt werden",
+         "Weil Raketen zu billig sind",
+         "Weil Silvester abgeschafft werden soll"
+        ],
+        "why": "Allein an den Augen wurden im letzten Jahr mehr als 700 Menschen verletzt."
+       },
+       {
+        "q": "Was gilt heute Nacht in Berlin?",
+        "o": [
+         "In einzelnen Zonen ist Feuerwerk verboten",
+         "Feuerwerk ist überall verboten",
+         "Es gibt gar keine Regeln"
+        ],
+        "why": "Verboten ist es zum Beispiel am Alexanderplatz und in der Sonnenallee."
+       }
+      ]
+     },
+     "en": {
+      "title": "Argument about New Year's Eve fireworks",
+      "context": "In Germany, adults are allowed to set off rockets and firecrackers themselves on New Year's Eve. It is only allowed on that night, and fireworks are sold only on the last three shopping days of the year. Many people love the colourful lights and feel they are part of the celebration. But every year people get hurt. That is why people argue every winter about whether private fireworks should be banned.",
+      "text": "This year the argument is especially big. The police union in Berlin is collecting signatures for a ban in the whole country. About 3.5 million people have already signed. The doctors' association is also for a ban. Last year, more than 700 people were treated for eye injuries caused by fireworks.\n\nOthers are against it. They say people who celebrate peacefully should not be punished, and that there are problems only in a few big cities. Other countries have already decided: in the Netherlands, most private fireworks are banned.",
+      "germany": "In December, the interior ministers of the German states could not agree on a ban. Federal Interior Minister Alexander Dobrindt says a ban would not solve the problem of illegal firecrackers. So Berlin only has certain zones without fireworks, for example at Alexanderplatz and on Sonnenallee. About 4,000 police officers are out in the city tonight.",
+      "words": [
+       [
+        "union",
+        "A group that speaks up for the people in one kind of job."
+       ],
+       [
+        "interior minister",
+        "The politician who is in charge of police and safety."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Why do the police union and doctors want a ban?",
+        "o": [
+         "Because people get hurt every year",
+         "Because rockets are too cheap",
+         "Because New Year's Eve should be abolished"
+        ],
+        "why": "Last year more than 700 people had eye injuries alone."
+       },
+       {
+        "q": "What is the rule in Berlin tonight?",
+        "o": [
+         "Fireworks are banned in certain zones",
+         "Fireworks are banned everywhere",
+         "There are no rules at all"
+        ],
+        "why": "They are banned at Alexanderplatz and on Sonnenallee, for example."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/briefing/boeller-verbot-silvester-ferber-zdfheute-update-100.html"
+      ],
+      [
+       "Tagesspiegel",
+       "https://www.tagesspiegel.de/berlin/liveblog/silvester-in-berlin-2026-mehrheit-der-berliner-will-nicht-privat-bollern-16459350.html"
+      ]
+     ]
+    },
+    {
+     "id": "moon",
+     "icon": "🌕",
+     "de": {
+      "title": "2026: Das Jahr, in dem Menschen zum Mond flogen",
+      "context": "Der Mond ist im Durchschnitt etwa 384.000 Kilometer von der Erde entfernt. 1969 betraten zum ersten Mal Menschen den Mond. Das war die Mission Apollo 11 aus den USA. Seit 1972 war niemand mehr dort. Jetzt will die US-Raumfahrtbehörde NASA zurück. Ihr Programm heißt Artemis. Bevor jemand landet, muss getestet werden, ob das neue Raumschiff Menschen sicher zum Mond und wieder nach Hause bringt.",
+      "text": "Zum Jahresende blicken Forscher auf ihre Höhepunkte zurück. Einer davon ist Artemis II. Im April flogen drei Männer und eine Frau um den Mond herum und wieder zurück. Sie waren etwa zehn Tage unterwegs. Christina Koch war die erste Frau, die den Mond von so nah gesehen hat. Die vier flogen rund 406.800 Kilometer von der Erde weg. So weit war noch nie ein Mensch!\n\nEs gab auch Pannen: Die Toilette ging kaputt, und ein Glas Schokocreme schwebte durch die Kapsel. Auf dem Mond landen sollen Menschen frühestens 2028.",
+      "germany": "Ohne Deutschland hätte der Flug so nicht geklappt. Ein wichtiger Teil des Raumschiffs wurde in Bremen gebaut: das Servicemodul. Es liefert Antrieb, Strom, Luft und Wasser. Mitgeflogen sind auch Messgeräte aus Köln, die die Strahlung im Weltraum messen, und ein kleiner Satellit von einer Firma aus Berlin.",
+      "words": [
+       [
+        "Kapsel",
+        "Der Teil des Raumschiffs, in dem die Menschen sitzen."
+       ],
+       [
+        "Strahlung",
+        "Unsichtbare Energie. Im Weltraum gibt es viel davon, und zu viel ist ungesund."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Was war an Artemis II ein Rekord?",
+        "o": [
+         "Noch nie waren Menschen so weit von der Erde weg",
+         "Noch nie war ein Flug so kurz",
+         "Noch nie sind so viele Menschen auf dem Mond gelandet"
+        ],
+        "why": "Die vier waren rund 406.800 Kilometer von der Erde entfernt."
+       },
+       {
+        "q": "Was kam aus Bremen?",
+        "o": [
+         "Das Servicemodul mit Antrieb, Strom, Luft und Wasser",
+         "Die Schokocreme",
+         "Die Raumanzüge"
+        ],
+        "why": "Das Modul versorgt das Raumschiff mit allem, was die Menschen brauchen."
+       }
+      ]
+     },
+     "en": {
+      "title": "2026: the year people flew to the Moon",
+      "context": "On average, the Moon is about 384,000 kilometres from Earth. In 1969, people walked on the Moon for the first time. That was the US mission Apollo 11. Nobody has been there since 1972. Now the US space agency NASA wants to go back. Its programme is called Artemis. Before anyone lands, it has to be tested whether the new spaceship can bring people safely to the Moon and home again.",
+      "text": "At the end of the year, scientists look back at their highlights. One of them is Artemis II. In April, three men and one woman flew around the Moon and back again. The trip took about ten days. Christina Koch was the first woman to see the Moon from so close. The four flew about 406,800 kilometres away from Earth. No human has ever been that far!\n\nThere were some mishaps too: the toilet broke, and a jar of chocolate spread floated through the capsule. People are expected to land on the Moon in 2028 at the earliest.",
+      "germany": "Without Germany, the flight would not have worked like this. An important part of the spaceship was built in Bremen: the service module. It provides propulsion, power, air and water. Devices from Cologne that measure radiation in space also flew along, and so did a small satellite from a company in Berlin.",
+      "words": [
+       [
+        "capsule",
+        "The part of the spaceship where the people sit."
+       ],
+       [
+        "radiation",
+        "Invisible energy. There is a lot of it in space, and too much is unhealthy."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "What record did Artemis II set?",
+        "o": [
+         "People had never been so far from Earth",
+         "No flight had ever been so short",
+         "Never before had so many people landed on the Moon"
+        ],
+        "why": "The four were about 406,800 kilometres from Earth."
+       },
+       {
+        "q": "What came from Bremen?",
+        "o": [
+         "The service module with propulsion, power, air and water",
+         "The chocolate spread",
+         "The space suits"
+        ],
+        "why": "The module gives the spaceship everything the people need."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "science.ORF.at",
+       "https://science.orf.at/stories/3238758"
+      ],
+      [
+       "FOCUS plus",
+       "https://www.focusplus.de/wissen/nobelpreis-mondflug-krebsmedizin-26-highlights-forschungsjahres-2026-21399"
+      ],
+      [
+       "DLR",
+       "https://www.dlr.de/de/aktuelles/nachrichten/2026/artemis-ii-startet-zum-mond-mit-deutscher-und-europaeischer-technologie-an-bord"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "date": "2026-12-30",
    "stories": [
     {
