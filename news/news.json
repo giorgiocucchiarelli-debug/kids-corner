@@ -1,6 +1,289 @@
 {
  "days": [
   {
+   "date": "2027-01-01",
+   "stories": [
+    {
+     "id": "truce",
+     "icon": "🕊️",
+     "de": {
+      "title": "Zwei Tage ohne Kämpfe in der Ukraine",
+      "context": "Die Ukraine ist ein großes Land im Osten Europas und ein Nachbar von Russland. Im Februar 2022 hat Russland die Ukraine angegriffen. Seitdem ist dort Krieg. Viele Menschen mussten aus ihrer Heimat fliehen, auch nach Deutschland. Immer wieder versuchen andere Länder, zwischen beiden Seiten zu vermitteln. Bisher gibt es keinen Frieden, aber manchmal kurze Pausen.",
+      "text": "Zum Jahreswechsel sollen die Waffen 48 Stunden lang schweigen. Die Pause hat am Mittwochabend begonnen und endet heute Abend um kurz nach 22 Uhr. Die USA haben dabei vermittelt. Nach Berichten hielt die Waffenruhe am Donnerstag größtenteils. Beide Seiten werfen sich aber vor, sie gebrochen zu haben.\n\nEs gibt noch eine gute Nachricht: Russland und die Ukraine haben am Mittwoch und Donnerstag zusammen 1.400 Gefangene ausgetauscht. Diese Soldaten konnten zum neuen Jahr nach Hause. Vom 5. bis zum 7. Januar ist die nächste Pause geplant. Ein richtiger Frieden ist das noch nicht.",
+      "germany": "Bundeskanzler Friedrich Merz hat in seiner Neujahrsansprache über den Krieg gesprochen. Er sagte, Deutschland unterstütze die Ukraine weiter und arbeite daran, dass „dieser Albtraum bald endet“. Schon im Oktober hatte er zusammen mit dem ukrainischen Präsidenten Wolodymyr Selenskyj gefordert, dass Russland keine Kraftwerke und Stromleitungen mehr angreift.",
+      "words": [
+       [
+        "Waffenruhe",
+        "Eine Zeit, in der beide Seiten nicht schießen sollen. Der Krieg ist damit noch nicht vorbei."
+       ],
+       [
+        "vermitteln",
+        "Zwischen zwei Seiten, die Streit haben, helfen, damit sie eine Lösung finden."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Was ist zum Jahreswechsel in der Ukraine passiert?",
+        "o": [
+         "Es gab eine Waffenruhe für 48 Stunden",
+         "Der Krieg ist für immer vorbei",
+         "Die Ukraine ist der NATO beigetreten"
+        ],
+        "why": "Es ist nur eine Pause. Einen Friedensvertrag gibt es noch nicht."
+       },
+       {
+        "q": "Was sagte Bundeskanzler Merz in seiner Neujahrsansprache?",
+        "o": [
+         "Deutschland unterstützt die Ukraine weiter",
+         "Deutschland hilft der Ukraine nicht mehr",
+         "Der Krieg geht Deutschland nichts an"
+        ],
+        "why": "Er möchte, dass der Krieg bald endet."
+       }
+      ]
+     },
+     "en": {
+      "title": "Two days without fighting in Ukraine",
+      "context": "Ukraine is a big country in eastern Europe and a neighbour of Russia. In February 2022, Russia attacked Ukraine. There has been war there ever since. Many people had to flee from their homes, and some came to Germany. Other countries keep trying to help the two sides find a solution. So far there is no peace, but sometimes there are short breaks.",
+      "text": "At the turn of the year, the weapons are meant to be silent for 48 hours. The break began on Wednesday evening and ends tonight shortly after 10 pm German time. The US helped to arrange it. According to reports, the ceasefire mostly held on Thursday. But both sides accuse each other of breaking it.\n\nThere is more good news: on Wednesday and Thursday, Russia and Ukraine exchanged 1,400 prisoners in total. These soldiers could go home for the new year. The next break is planned for 5 to 7 January. This is not yet a real peace.",
+      "germany": "Chancellor Friedrich Merz spoke about the war in his New Year's address. He said Germany will keep supporting Ukraine and is working so that “this nightmare ends soon”. In October, he and Ukraine's President Volodymyr Zelensky had already called on Russia to stop attacking power stations and power lines.",
+      "words": [
+       [
+        "ceasefire",
+        "A time when both sides are not supposed to shoot. It does not mean the war is over."
+       ],
+       [
+        "to mediate",
+        "To help two sides that are in conflict find a solution."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "What happened in Ukraine at the turn of the year?",
+        "o": [
+         "There was a ceasefire for 48 hours",
+         "The war is over for ever",
+         "Ukraine joined NATO"
+        ],
+        "why": "It is only a break. There is no peace treaty yet."
+       },
+       {
+        "q": "What did Chancellor Merz say in his New Year's address?",
+        "o": [
+         "Germany will keep supporting Ukraine",
+         "Germany will stop helping Ukraine",
+         "The war has nothing to do with Germany"
+        ],
+        "why": "He wants the war to end soon."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Al Jazeera",
+       "https://www.aljazeera.com/news/2026/12/30/russian-attacks-on-ukraine-kill-at-least-one-trap-miners-underground"
+      ],
+      [
+       "Euronews / Yahoo",
+       "https://de.nachrichten.yahoo.com/neujahr-daheim-ukraine-russland-tauschen-135451510.html"
+      ],
+      [
+       "ZDFheute",
+       "https://www.zdfheute.de/politik/deutschland/friedrich-merz-bundeskanzler-neujahrsansprache-fuer-2027-100.html"
+      ],
+      [
+       "finanzen.net / dpa",
+       "https://www.finanzen.net/nachricht/aktien/roundup-merz-und-selenskyj-fordern-waffenruhe-fuer-energieanlagen-15980090"
+      ]
+     ]
+    },
+    {
+     "id": "lithuania",
+     "icon": "🇪🇺",
+     "de": {
+      "title": "Ein kleines Land leitet jetzt die EU-Treffen",
+      "context": "Die Europäische Union, kurz EU, ist ein Zusammenschluss von 27 Ländern. Sie machen zum Beispiel gemeinsame Regeln für Handel, Umwelt und Reisen. Damit jedes Land einmal drankommt, wechselt alle sechs Monate der Vorsitz. Das Land mit dem Vorsitz leitet viele Treffen der Ministerinnen und Minister. Es soll fair sein und helfen, dass sich alle einigen. Es ist ein bisschen wie ein Klassensprecher.",
+      "text": "Seit heute hat Litauen den Vorsitz in der EU, bis Ende Juni. Vorher war Irland dran. Litauen liegt an der Ostsee und hat weniger Einwohner als Berlin. Zum letzten Mal hatte das Land diese Aufgabe vor mehr als 13 Jahren.\n\nLitauen möchte vor allem über Sicherheit sprechen, weil es ein Nachbar von Russland ist. Außerdem will es der Ukraine helfen, die zur EU gehören möchte. Die schwierigste Aufgabe ist das Geld: Die 27 Länder müssen festlegen, wofür die EU von 2028 bis 2034 wie viel ausgibt. Bisher konnten sie sich nicht einigen.",
+      "germany": "Bundeskanzler Merz hat Litauen schon im Oktober die volle Unterstützung Deutschlands versprochen. Beim Geld möchte er, dass sich die Länder schnell einigen. Deutschland hilft Litauen auch beim Schutz: Bis Ende 2027 soll dort eine deutsche Brigade fertig aufgebaut sein. Es ist das erste Mal, dass Deutschland so viele Soldaten dauerhaft in einem anderen Land stationiert.",
+      "words": [
+       [
+        "Vorsitz",
+        "Wer den Vorsitz hat, leitet die Treffen einer Gruppe."
+       ],
+       [
+        "Brigade",
+        "Ein großer Verband von Soldatinnen und Soldaten."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Was macht das Land, das den EU-Vorsitz hat?",
+        "o": [
+         "Es leitet viele Treffen und hilft, dass sich alle einigen",
+         "Es bestimmt allein über alle anderen Länder",
+         "Es bezahlt alles für die anderen"
+        ],
+        "why": "Nach sechs Monaten ist das nächste Land dran."
+       },
+       {
+        "q": "Was baut Deutschland bis Ende 2027 in Litauen auf?",
+        "o": [
+         "Eine Brigade der Bundeswehr",
+         "Einen neuen Flughafen für Berlin",
+         "Ein Fußballstadion"
+        ],
+        "why": "Die Soldaten sollen helfen, Litauen zu schützen."
+       }
+      ]
+     },
+     "en": {
+      "title": "A small country now leads the EU meetings",
+      "context": "The European Union, or EU, is a group of 27 countries. They make common rules, for example for trade, the environment and travel. So that every country gets a turn, the presidency changes every six months. The country with the presidency leads many meetings of the ministers. It should be fair and help everyone to agree. It is a bit like being class representative.",
+      "text": "Since today, Lithuania has held the EU presidency, until the end of June. Before that it was Ireland's turn. Lithuania lies on the Baltic Sea and has fewer people than Berlin. The last time it had this job was more than 13 years ago.\n\nLithuania mainly wants to talk about security, because it is a neighbour of Russia. It also wants to help Ukraine, which would like to join the EU. The hardest task is money: the 27 countries have to decide how much the EU spends on what from 2028 to 2034. So far they have not been able to agree.",
+      "germany": "In October, Chancellor Merz already promised Lithuania Germany's full support. On money, he wants the countries to agree quickly. Germany is also helping to protect Lithuania: a German brigade is due to be fully set up there by the end of 2027. It is the first time Germany is permanently placing so many soldiers in another country.",
+      "words": [
+       [
+        "presidency",
+        "The country that has the presidency leads the meetings of a group."
+       ],
+       [
+        "brigade",
+        "A large group of soldiers."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "What does the country with the EU presidency do?",
+        "o": [
+         "It leads many meetings and helps everyone to agree",
+         "It alone decides for all the other countries",
+         "It pays for everything for the others"
+        ],
+        "why": "After six months it is the next country's turn."
+       },
+       {
+        "q": "What is Germany setting up in Lithuania by the end of 2027?",
+        "o": [
+         "A brigade of the German army",
+         "A new airport for Berlin",
+         "A football stadium"
+        ],
+        "why": "The soldiers are meant to help protect Lithuania."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "AFP / Yahoo",
+       "https://de.nachrichten.yahoo.com/sicherheit-eu-haushalt-litauen-%C3%BCbernimmt-030551577.html"
+      ],
+      [
+       "Canada News Media",
+       "https://canadanewsmedia.ca/lithuania-takes-eu-presidency-as-2028-34-budget-stays-open"
+      ],
+      [
+       "Bundeskanzler.de",
+       "https://www.bundeskanzler.de/bk-de/aktuelles/pk-merz-sinkevi%C4%8Dius-2455930"
+      ]
+     ]
+    },
+    {
+     "id": "new-year",
+     "icon": "🎉",
+     "de": {
+      "title": "Hallo 2027! So hat die Welt gefeiert",
+      "context": "Die Erde dreht sich in 24 Stunden einmal um sich selbst. Darum ist es nicht überall zur gleichen Zeit Mitternacht. Die Welt ist in Zeitzonen eingeteilt. Wenn in Berlin noch Nachmittag ist, beginnt auf manchen Inseln im Pazifik schon der nächste Tag. Das neue Jahr wandert also einmal um die ganze Erde, von Osten nach Westen.",
+      "text": "Als einer der ersten Orte der Welt begrüßte die Insel Kiritimati im Pazifik das Jahr 2027. Danach war Neuseeland dran, mit Feuerwerk vom höchsten Turm in Auckland. In Sydney in Australien standen Hunderttausende am Hafen. Zwölf Minuten lang leuchtete dort der Himmel.\n\nNicht überall wird es laut gefeiert. In Japan läuten die Tempel ihre Glocken 108 Mal. Das soll die Menschen von schlechten Wünschen befreien. In Südkorea schlug der Bürgermeister von Seoul um Mitternacht mit anderen eine große Glocke. In Rom war Feuerwerk eingeschränkt, auch um Tiere zu schützen.",
+      "germany": "In Berlin feierten rund 20.000 Menschen am Brandenburger Tor. In den meisten deutschen Städten blieb es friedlich. Leider gab es auch Unfälle mit Feuerwerk. In Berlin nahm die Polizei mindestens 200 Menschen fest, zum Beispiel wegen gefährlicher Böller. Die Feuerwehr musste dort in den ersten zwei Stunden des Jahres zu mehr als 600 Bränden fahren.",
+      "words": [
+       [
+        "Zeitzone",
+        "Ein Gebiet auf der Erde, in dem überall die gleiche Uhrzeit gilt."
+       ],
+       [
+        "Tempel",
+        "Ein Haus, in dem Menschen beten, zum Beispiel im Buddhismus."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Warum beginnt das neue Jahr nicht überall gleichzeitig?",
+        "o": [
+         "Weil sich die Erde dreht und es Zeitzonen gibt",
+         "Weil jedes Land einen anderen Mond hat",
+         "Weil die Uhren in Asien kaputt sind"
+        ],
+        "why": "Auf den Inseln im Pazifik ist es viel früher Mitternacht als in Berlin."
+       },
+       {
+        "q": "Wie war die Silvesternacht in Deutschland?",
+        "o": [
+         "Meistens friedlich, aber es gab auch Unfälle und Festnahmen",
+         "Alle Feiern wurden abgesagt",
+         "Niemand war am Brandenburger Tor"
+        ],
+        "why": "Rund 20.000 Menschen feierten am Brandenburger Tor."
+       }
+      ]
+     },
+     "en": {
+      "title": "Hello 2027! How the world celebrated",
+      "context": "The Earth turns around itself once every 24 hours. That is why it is not midnight everywhere at the same time. The world is divided into time zones. When it is still afternoon in Berlin, the next day is already starting on some islands in the Pacific. So the new year travels once around the whole Earth, from east to west.",
+      "text": "One of the first places in the world to welcome 2027 was the island of Kiritimati in the Pacific. Then it was New Zealand's turn, with fireworks from the tallest tower in Auckland. In Sydney, Australia, hundreds of thousands of people stood at the harbour. The sky there was lit up for twelve minutes.\n\nNot everyone celebrates loudly. In Japan, temples ring their bells 108 times. This is meant to free people from bad desires. In South Korea, the mayor of Seoul and others struck a large bell at midnight. In Rome, fireworks were restricted, partly to protect animals.",
+      "germany": "In Berlin, about 20,000 people celebrated at the Brandenburg Gate. In most German cities it stayed peaceful. Sadly, there were also accidents with fireworks. In Berlin, the police arrested at least 200 people, for example because of dangerous firecrackers. The fire brigade there had to go to more than 600 fires in the first two hours of the year.",
+      "words": [
+       [
+        "time zone",
+        "An area of the Earth where the time is the same everywhere."
+       ],
+       [
+        "temple",
+        "A building where people pray, for example in Buddhism."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Why does the new year not start everywhere at the same time?",
+        "o": [
+         "Because the Earth turns and there are time zones",
+         "Because every country has a different moon",
+         "Because the clocks in Asia are broken"
+        ],
+        "why": "On the islands in the Pacific, midnight comes much earlier than in Berlin."
+       },
+       {
+        "q": "What was New Year's Eve like in Germany?",
+        "o": [
+         "Mostly peaceful, but there were accidents and arrests too",
+         "All celebrations were cancelled",
+         "Nobody was at the Brandenburg Gate"
+        ],
+        "why": "About 20,000 people celebrated at the Brandenburg Gate."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Al Jazeera",
+       "https://www.aljazeera.com/news/2026/12/31/world-welcomes-2027-with-fireworks-music-and-traditional-ceremonies"
+      ],
+      [
+       "Philstar / AFP",
+       "https://www.philstar.com/world/2027/01/01/2580340/world-sees-2027-hopes-and-reflection"
+      ],
+      [
+       "Rhein-Neckar-Zeitung / dpa",
+       "https://www.rnz.de/politik/panorama_artikel,-Jahreswechsel-Deutschland-feiert-ins-neue-Jahr-Festnahmen-und-Verletzte-_arid,2524078.html"
+      ],
+      [
+       "Tagesspiegel",
+       "https://www.tagesspiegel.de/gesellschaft/panorama/ein-toter-in-niedersachsen-200-festnahmen-in-berlin-so-lief-die-silvesternacht-in-deutschland-und-europa--eine-erste-bilanz-16472270.html"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "date": "2026-12-31",
    "stories": [
     {
