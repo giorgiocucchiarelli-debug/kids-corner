@@ -1,6 +1,293 @@
 {
  "days": [
   {
+   "date": "2027-01-02",
+   "stories": [
+    {
+     "id": "iran",
+     "icon": "🕊️",
+     "de": {
+      "title": "Wieder Krieg zwischen den USA, Israel und dem Iran",
+      "context": "Der Iran ist ein großes Land in Asien. Die USA und Israel streiten seit Langem mit der Regierung dort. Sie sagen, der Iran wolle Atomwaffen bauen. Der Iran bestreitet das. Ende Februar 2026 begann deshalb ein Krieg. Im April gab es eine Waffenruhe, aber im Juli zerbrach sie. In den letzten Monaten gab es keine großen Kämpfe mehr.",
+      "text": "In der Nacht zu heute haben die USA und Israel den Iran wieder angegriffen. In mehreren Städten gab es Explosionen, auch in der Hauptstadt Teheran. Der Iran hat danach Raketen auf Israel abgefeuert. Auch Nachbarländer meldeten Raketen, die sie abgefangen haben.\n\nDie USA und Israel sagen, sie wollen verhindern, dass der Iran eine Atombombe bekommt. Der Iran sagt, der Krieg sei ihm aufgezwungen worden. Italien und Saudi-Arabien sind besorgt. Saudi-Arabien möchte, dass wieder verhandelt wird. Vieles ist noch unklar. Am Anfang eines Krieges gibt es oft Meldungen, die noch niemand geprüft hat.",
+      "germany": "Heute früh haben wir noch keine Reaktion der Bundesregierung auf die neuen Angriffe gefunden. Was sie denkt, hat sie aber schon im Oktober gesagt. Bundeskanzler Friedrich Merz sagte damals: „Dieser Konflikt lässt sich nicht militärisch lösen.“ Außenminister Johann Wadephul forderte den Iran auf, zu verhandeln. Der Krieg betrifft auch Deutschland, weil Energie in Europa teurer geworden ist.",
+      "words": [
+       [
+        "verhandeln",
+        "Miteinander reden, um eine Lösung zu finden, der alle zustimmen."
+       ],
+       [
+        "Atomwaffen",
+        "Sehr gefährliche Bomben. Viele Länder wollen, dass kein weiteres Land sie bekommt."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Warum greifen die USA und Israel den Iran nach eigenen Worten an?",
+        "o": [
+         "Sie wollen verhindern, dass er eine Atombombe bekommt",
+         "Sie wollen dort Urlaub machen",
+         "Der Iran hat sie darum gebeten"
+        ],
+        "why": "Der Iran bestreitet, dass er Atomwaffen baut."
+       },
+       {
+        "q": "Was sagte Bundeskanzler Merz im Oktober über den Konflikt?",
+        "o": [
+         "Er lässt sich nicht militärisch lösen",
+         "Deutschland soll mitkämpfen",
+         "Er ist schon vorbei"
+        ],
+        "why": "Er möchte, dass die Länder miteinander reden."
+       }
+      ]
+     },
+     "en": {
+      "title": "War again between the US, Israel and Iran",
+      "context": "Iran is a big country in Asia. The US and Israel have been in conflict with its government for a long time. They say Iran wants to build nuclear weapons. Iran denies this. At the end of February 2026, a war started over it. In April there was a ceasefire, but it broke down in July. In recent months there had been no more big battles.",
+      "text": "Last night the US and Israel attacked Iran again. There were explosions in several cities, including the capital, Tehran. Iran then fired missiles at Israel. Neighbouring countries also reported missiles that they had stopped in the air.\n\nThe US and Israel say they want to prevent Iran from getting a nuclear bomb. Iran says the war has been forced on it. Italy and Saudi Arabia are worried. Saudi Arabia wants talks to start again. Much is still unclear. At the start of a war there are often reports that nobody has checked yet.",
+      "germany": "Early today we had not yet found a reaction from the German government to the new attacks. But it already said what it thinks in October. Chancellor Friedrich Merz said then: “This conflict cannot be solved by military means.” Foreign Minister Johann Wadephul called on Iran to negotiate. The war also affects Germany, because energy has become more expensive in Europe.",
+      "words": [
+       [
+        "to negotiate",
+        "To talk with each other to find a solution that everyone agrees to."
+       ],
+       [
+        "nuclear weapons",
+        "Very dangerous bombs. Many countries want no other country to get them."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Why do the US and Israel say they are attacking Iran?",
+        "o": [
+         "They want to stop it from getting a nuclear bomb",
+         "They want to go on holiday there",
+         "Iran asked them to"
+        ],
+        "why": "Iran denies that it is building nuclear weapons."
+       },
+       {
+        "q": "What did Chancellor Merz say about the conflict in October?",
+        "o": [
+         "It cannot be solved by military means",
+         "Germany should join the fighting",
+         "It is already over"
+        ],
+        "why": "He wants the countries to talk to each other."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Al Jazeera",
+       "https://www.aljazeera.com/news/2027/1/2/us-and-israel-attack-iran-again-what-we-know-so-far"
+      ],
+      [
+       "Euronews",
+       "https://de.euronews.com/2027/01/02/krieg-nahost-usa-israel-grossangriffe-iran"
+      ],
+      [
+       "Tagesspiegel / dpa",
+       "https://www.tagesspiegel.de/internationales/dpa-krieg-in-nahost-eskaliert-israel-und-usa-greifen-iran-mit-raketen-und-drohnen-an-16474367.html"
+      ],
+      [
+       "Stuttgarter Nachrichten",
+       "https://www.stuttgarter-nachrichten.de/politik/iran-angriffe-trump-merz-wadephul-79630947.html"
+      ]
+     ]
+    },
+    {
+     "id": "social-media",
+     "icon": "📱",
+     "de": {
+      "title": "Griechenland: Kein TikTok für Kinder unter 15",
+      "context": "In sozialen Medien wie TikTok oder Instagram kann man Videos ansehen, Bilder teilen und Kommentare schreiben. Viele Kinder und Jugendliche haben dort Spaß und treffen Freunde. Es gibt aber auch Probleme: Manche werden dort gemobbt, und viele können schwer aufhören. Darum überlegen mehrere Länder, ab welchem Alter man mitmachen darf. In Australien gilt seit Dezember 2025 eine Grenze von 16 Jahren.",
+      "text": "Seit dem 1. Januar gilt in Griechenland eine neue Regel. Kinder unter 15 dürfen keine Konten mehr in sozialen Netzwerken haben. Griechenland ist das erste Land in der EU mit so einer Grenze. Es zählt das Geburtsjahr. Auch wenn die Eltern es erlauben, gibt es keine Ausnahme. Nachrichten-Apps wie WhatsApp, Suchmaschinen und Lernseiten sind nicht betroffen.\n\nKinder und Eltern werden nicht bestraft. Die Firmen müssen das Alter prüfen und Konten sperren, sonst drohen hohe Geldstrafen. Die Regierung möchte Kinder vor Mobbing und Abhängigkeit schützen. Manche Fachleute bezweifeln aber, dass das Verbot in der Praxis klappt.",
+      "germany": "In Deutschland gibt es noch kein solches Gesetz. Die Bundesregierung hat im Oktober aber einen Plan beschlossen: Kinder unter 13 sollen soziale Netzwerke grundsätzlich nicht allein nutzen dürfen. Für Jugendliche von 13 bis 18 soll es abgestufte Regeln geben. Was genau erlaubt ist, steht noch nicht fest. Außerdem arbeitet die EU an gemeinsamen Regeln für alle Länder.",
+      "words": [
+       [
+        "soziale Medien",
+        "Apps und Seiten, auf denen Menschen Bilder, Videos und Texte teilen."
+       ],
+       [
+        "Mobbing",
+        "Wenn jemand immer wieder geärgert, beleidigt oder ausgeschlossen wird."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Wer wird in Griechenland bestraft, wenn die Regel nicht eingehalten wird?",
+        "o": [
+         "Die Firmen hinter den Apps",
+         "Die Kinder",
+         "Die Lehrerinnen und Lehrer"
+        ],
+        "why": "Kinder und Eltern müssen keine Strafe zahlen."
+       },
+       {
+        "q": "Was plant die Bundesregierung in Deutschland?",
+        "o": [
+         "Kinder unter 13 sollen soziale Netzwerke nicht allein nutzen",
+         "Alle Handys sollen verboten werden",
+         "Jedes Kind soll ein TikTok-Konto bekommen"
+        ],
+        "why": "Es ist erst ein Plan und noch kein Gesetz."
+       }
+      ]
+     },
+     "en": {
+      "title": "Greece: no TikTok for children under 15",
+      "context": "On social media such as TikTok or Instagram, you can watch videos, share pictures and write comments. Many children and teenagers have fun there and meet friends. But there are problems too: some are bullied there, and many find it hard to stop. That is why several countries are thinking about the right age to join. In Australia, there has been an age limit of 16 since December 2025.",
+      "text": "Since 1 January, Greece has had a new rule. Children under 15 may no longer have accounts on social networks. Greece is the first country in the EU with such a limit. What counts is the year of birth. Even if parents allow it, there is no exception. Messaging apps such as WhatsApp, search engines and learning sites are not affected.\n\nChildren and parents are not punished. The companies must check ages and block accounts, or they may face large fines. The government wants to protect children from bullying and addiction. But some experts doubt that the ban will work in practice.",
+      "germany": "Germany does not have a law like this yet. But in October the government agreed on a plan: children under 13 should generally not be allowed to use social networks on their own. For teenagers from 13 to 18 there should be step-by-step rules. What exactly will be allowed is not decided yet. The EU is also working on common rules for all its countries.",
+      "words": [
+       [
+        "social media",
+        "Apps and sites where people share pictures, videos and texts."
+       ],
+       [
+        "bullying",
+        "When someone is teased, insulted or left out again and again."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Who is punished in Greece if the rule is not followed?",
+        "o": [
+         "The companies behind the apps",
+         "The children",
+         "The teachers"
+        ],
+        "why": "Children and parents do not have to pay a fine."
+       },
+       {
+        "q": "What is the German government planning?",
+        "o": [
+         "Children under 13 should not use social networks on their own",
+         "All mobile phones should be banned",
+         "Every child should get a TikTok account"
+        ],
+        "why": "It is only a plan so far, not a law."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Euronews",
+       "https://www.euronews.com/2027/01/01/greece-bans-social-media-access-for-under-15s-first-eu-country-to-introduce-age-limit"
+      ],
+      [
+       "Rhein-Zeitung",
+       "https://www.rhein-zeitung.de/deutschland-welt/panorama/social-media-verbot-fuer-unter-15-jaehrige-in-griechenland_arid-4181081.html"
+      ],
+      [
+       "Salzburger Nachrichten",
+       "https://www.sn.at/panorama/international/neues-jahr-ohne-tiktok-und-facebook-griechenland-verbietet-kindern-soziale-medien-art-692012"
+      ],
+      [
+       "Deutscher Bundestag",
+       "https://www.bundestag.de/presse/hib/kurzmeldungen-1244506"
+      ],
+      [
+       "Schieb.de",
+       "https://www.schieb.de/social-media-verbot-unter-13-was-die-bundesregierung-heute-beschlossen-hat-und-was-das-fuer-familien-bedeutet"
+      ]
+     ]
+    },
+    {
+     "id": "deer",
+     "icon": "🦌",
+     "de": {
+      "title": "Aus drei Hirschen wurde eine große Herde",
+      "context": "Usbekistan ist ein Land in Zentralasien mit viel Wüste. An den Flüssen wachsen aber grüne Wälder. Dort lebt der Buchara-Hirsch, eine seltene Art von Rothirsch. Viele dieser Wälder wurden zu Feldern gemacht, und die Hirsche wurden gejagt. In den 1960er-Jahren verschwanden sie aus vielen Gegenden ganz.",
+      "text": "Im Jahr 1976 brachten Menschen drei Buchara-Hirsche in einen geschützten Wald in Usbekistan. Viele Jahre lang blieb die Gruppe klein, mit nur 25 bis 30 Tieren. Heute lebt dort die größte Herde der Welt.\n\nIm Dezember konnten sogar 20 Hirsche von dort in zwei andere Schutzgebiete umziehen. So entstehen neue Herden. Im Jahr 2002 gab es in ganz Zentralasien nur noch etwa 350 bis 450 wilde Buchara-Hirsche. Für das Jahr 2024 schätzten Fachleute mehr als 4.300. Geholfen haben Schutzgebiete, Regeln gegen die Jagd und die Zusammenarbeit mehrerer Länder. Ganz sicher sind die Hirsche noch nicht, denn sie brauchen mehr Wald.",
+      "germany": "Auch Deutschland hat mit dieser Geschichte zu tun. In Bonn arbeitet ein Büro der Vereinten Nationen, das wandernde Tiere auf der ganzen Welt schützt. Unter seinem Dach haben Usbekistan und seine Nachbarn im Jahr 2002 vereinbart, den Buchara-Hirsch gemeinsam zu retten. Das ist wichtig, weil Tiere keine Grenzen kennen.",
+      "words": [
+       [
+        "Schutzgebiet",
+        "Ein Stück Natur, in dem Tiere und Pflanzen besonders geschützt sind."
+       ],
+       [
+        "Herde",
+        "Eine Gruppe von Tieren, die zusammenlebt."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "Mit wie vielen Hirschen fing es 1976 in dem geschützten Wald an?",
+        "o": [
+         "Mit drei",
+         "Mit 300",
+         "Mit 4.300"
+        ],
+        "why": "Heute lebt dort die größte Herde der Welt."
+       },
+       {
+        "q": "Was hat die deutsche Stadt Bonn damit zu tun?",
+        "o": [
+         "Dort ist ein UN-Büro, das wandernde Tiere schützt",
+         "Dort leben alle Buchara-Hirsche",
+         "Dort wurden die Hirsche entdeckt"
+        ],
+        "why": "Mehrere Länder arbeiten zusammen, um die Hirsche zu retten."
+       }
+      ]
+     },
+     "en": {
+      "title": "Three deer became a big herd",
+      "context": "Uzbekistan is a country in Central Asia with a lot of desert. But green forests grow along its rivers. This is the home of the Bukhara deer, a rare kind of red deer. Many of these forests were turned into fields, and the deer were hunted. In the 1960s they disappeared completely from many areas.",
+      "text": "In 1976, people brought three Bukhara deer to a protected forest in Uzbekistan. For many years the group stayed small, with only 25 to 30 animals. Today the largest herd in the world lives there.\n\nIn December, 20 deer from there could even move to two other protected areas. This is how new herds begin. In 2002, there were only about 350 to 450 wild Bukhara deer left in all of Central Asia. For 2024, experts estimated more than 4,300. Protected areas, rules against hunting and several countries working together have helped. The deer are not completely safe yet, because they need more forest.",
+      "germany": "Germany is part of this story too. In the city of Bonn there is a United Nations office that protects migrating animals all over the world. Under its roof, Uzbekistan and its neighbours agreed in 2002 to save the Bukhara deer together. That is important, because animals do not know borders.",
+      "words": [
+       [
+        "protected area",
+        "A piece of nature where animals and plants are specially protected."
+       ],
+       [
+        "herd",
+        "A group of animals that live together."
+       ]
+      ],
+      "questions": [
+       {
+        "q": "How many deer did it start with in the protected forest in 1976?",
+        "o": [
+         "Three",
+         "300",
+         "4,300"
+        ],
+        "why": "Today the largest herd in the world lives there."
+       },
+       {
+        "q": "What does the German city of Bonn have to do with it?",
+        "o": [
+         "It has a UN office that protects migrating animals",
+         "All Bukhara deer live there",
+         "The deer were discovered there"
+        ],
+        "why": "Several countries work together to save the deer."
+       }
+      ]
+     },
+     "sources": [
+      [
+       "Euronews",
+       "https://www.euronews.com/2027/01/01/uzbekistans-riverside-forests-help-bring-bukhara-deer-back-from-the-brink-of-extinction"
+      ],
+      [
+       "UN / CMS (PDF)",
+       "https://www.cms.int/sites/default/files/document/2025-11/cms_cop15_doc.30.2.4_listing-proposal-removal-bukhara-deer_e_0.pdf"
+      ],
+      [
+       "UN / CMS Bonn",
+       "https://bukhara-deer.cms.int/news/op-ed"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "date": "2027-01-01",
    "stories": [
     {
