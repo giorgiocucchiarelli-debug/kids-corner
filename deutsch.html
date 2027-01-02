@@ -202,13 +202,15 @@ textarea{width:100%;min-height:150px;border-radius:16px;border:3px solid var(--s
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=17"></script>
 <script src="family.js?v=1798600000"></script>
-<script src="attempts.js?v=1798800000"></script>
+<script src="attempts.js?v=1799000000"></script>
 <script src="stories.js?v=17"></script>
 <script src="stories-en.js?v=17"></script>
 <script src="stories2.js?v=17"></script>
 <script src="stories3.js?v=17"></script>
 <script src="stories4.js?v=1798300000"></script>
 <script src="stories5.js?v=1798800000"></script>
+<script src="stories6.js?v=1799000000"></script>
+<script src="deutsch-more.js?v=1799000000"></script>
 <script>
 {
 /* ---------- text ---------- */
@@ -219,7 +221,7 @@ const UI={
   read:"Read the story. Tap the speaker to listen.",next:"Next",bestsum:"Which is the best summary?",game:"Choose a game",countN:"Tap {n} stars",balloon:"Pop the balloon you hear",memory:"Find the pairs",first:"Which letter does it start with?",spell:"Build the word",trace:"Trace the letter with your finger",tracew:"Trace the word with your finger",clear:"Start again",tracemore:"Follow the grey shape more closely. Try again!",
   keys:"Pick the 4 most important words for a summary",write:"Write your own summary (3 to 4 sentences)",
   tips:["Who? What? Where? Why?","Use your own words","Leave out small details and speech in quotes","Write in the present tense"],
-  words:"words",needkeys:"Important words in your text",model:"Example summary",gap:"Fill the gap",quiz:"Read closely: what is right?",plural:"What do you say for more than one?",past:"What is the past tense?",opposite:"What is the opposite?",odd:"Which word does not belong?",adj:"Which ending fits?",idiom:"What does this saying mean?",syn:"Which word means almost the same?",write1:"Which word is spelled correctly?",
+  words:"words",needkeys:"Important words in your text",model:"Example summary",gap:"Fill the gap",quiz:"Read closely: what is right?",plural:"What do you say for more than one?",past:"What is the past tense?",opposite:"What is the opposite?",odd:"Which word does not belong?",adj:"Which ending fits?",idiom:"What does this saying mean?",syn:"Which word means almost the same?",write1:"Which word is spelled correctly?",meaning:"What does this mean?",wtype:"What kind of word is it?",kase:"Which case is it?",passiv:"Which sentence says the same?",riddle:"Read and think: what is right?",
   great:["Super!","Toll!","Klasse!","Richtig!","Wunderbar!"],again:"Try again!",answer:"The answer is",
   detail:"That is only a detail, not a summary.",wrongsum:"That is not what happens in the story.",
   newmove:"New dance move!",right:"right",wrongs:"wrong",playagain:"Play again",mymoves:"Dance moves",
@@ -230,7 +232,7 @@ const UI={
   read:"Lies die Geschichte. Tippe auf den Lautsprecher zum Zuhören.",next:"Weiter",bestsum:"Welche Zusammenfassung ist am besten?",game:"Wähle ein Spiel",countN:"Tippe {n} Sterne an",balloon:"Lass den richtigen Ballon platzen",memory:"Finde die Paare",first:"Mit welchem Buchstaben beginnt das Wort?",spell:"Bau das Wort",trace:"Fahr den Buchstaben mit dem Finger nach",tracew:"Fahr das Wort mit dem Finger nach",clear:"Nochmal",tracemore:"Fahr genauer auf der grauen Form. Versuch es nochmal!",
   keys:"Wähle die 4 wichtigsten Wörter für eine Zusammenfassung",write:"Schreib deine eigene Zusammenfassung (3 bis 4 Sätze)",
   tips:["Wer? Was? Wo? Warum?","Benutze eigene Worte","Keine kleinen Details und keine wörtliche Rede","Schreib im Präsens"],
-  words:"Wörter",needkeys:"Wichtige Wörter in deinem Text",model:"Beispiel-Zusammenfassung",gap:"Füll die Lücke",quiz:"Lies genau: Was stimmt?",plural:"Wie heißt die Mehrzahl?",past:"Wie heißt die Vergangenheit?",opposite:"Was ist das Gegenteil?",odd:"Welches Wort passt nicht dazu?",adj:"Welche Endung passt?",idiom:"Was bedeutet diese Redensart?",syn:"Welches Wort bedeutet fast das Gleiche?",write1:"Welches Wort ist richtig geschrieben?",
+  words:"Wörter",needkeys:"Wichtige Wörter in deinem Text",model:"Beispiel-Zusammenfassung",gap:"Füll die Lücke",quiz:"Lies genau: Was stimmt?",plural:"Wie heißt die Mehrzahl?",past:"Wie heißt die Vergangenheit?",opposite:"Was ist das Gegenteil?",odd:"Welches Wort passt nicht dazu?",adj:"Welche Endung passt?",idiom:"Was bedeutet diese Redensart?",syn:"Welches Wort bedeutet fast das Gleiche?",write1:"Welches Wort ist richtig geschrieben?",meaning:"Was bedeutet das?",wtype:"Welche Wortart ist das?",kase:"Welcher Fall ist das?",passiv:"Welcher Satz sagt dasselbe?",riddle:"Lies und denk nach: Was stimmt?",
   great:["Super!","Toll!","Klasse!","Richtig!","Wunderbar!"],again:"Versuch es nochmal!",answer:"Die Antwort ist",
   detail:"Das ist nur ein Detail, keine Zusammenfassung.",wrongsum:"Das passiert so nicht in der Geschichte.",
   newmove:"Neuer Tanzschritt!",right:"richtig",wrongs:"falsch",playagain:"Nochmal spielen",mymoves:"Tanzschritte",
@@ -603,7 +605,13 @@ const gap11=g=>fill("gap",g),adj11=g=>fill("adj",g);
 const idiomTask=p=>({...choiceTask("idiom",p[0],p.slice(1),p[1]),long:1}),synTask=p=>choiceTask("syn",p[0],p.slice(1),`${p[0]}, ${p[1]}`);
 const writeTask=p=>({...choiceTask("write1","",p),question:p.join(", ")});
 const master=n=>shuffle([...sample(SENT11,n>14?4:3).map(orderTask),...sample(GAP11,n>14?5:3).map(gap11),...sample(PERF11,2).map(gap11),...sample(ADJ11,2).map(adj11),...sample(IDIOM11,n>14?3:2).map(idiomTask),...sample(SYN11,2).map(synTask),...sample(SPELL11,2).map(writeTask)]);
-const LANG10={"language-master":()=>master(20),"sentences-3":()=>sample(SENT11,10).map(orderTask),"gaps-3":()=>sample(GAP11,15).map(gap11),"perfect-tense":()=>sample(PERF11,15).map(gap11),
+/* level 4 (ages 9 and 10) and level 2 for ages 11 and up, data in deutsch-more.js */
+const MORE=window.DE_MORE,wide=pk=>p=>({...choiceTask(pk,p[0],p.slice(1),p[1]),long:1}),gaps=(list,n)=>sample(list,n).map(gap11);
+const mix4=n=>shuffle([...sample(MORE.riddle,n>12?4:2).map(wide("riddle")),...sample(MORE.foreign,n>12?3:2).map(wide("meaning")),...sample(MORE.proverb,n>12?3:1).map(wide("idiom")),...sample(MORE.wtype,2).map(wide("wtype")),...sample(MORE.kase,2).map(wide("kase")),...sample(MORE.passiv,n>12?2:1).map(wide("passiv")),...gaps(MORE.dass,n>12?2:1),...gaps(MORE.konj,n>12?2:1)]);
+const mixTeen=()=>shuffle([...sample(MORE.sentTeen,3).map(orderTask),...gaps(MORE.conn,3),...gaps(MORE.vprep,3),...gaps(MORE.where,2),...gaps(MORE.rel,2),...gaps(MORE.past,2),...gaps(MORE.passgap,1),...gaps(MORE.konj,1),...gaps(MORE.dass,1),...sample(MORE.school,2).map(wide("meaning"))]);
+const LANG10={"star-round-4":()=>mix4(20),"foreign-words":()=>sample(MORE.foreign,12).map(wide("meaning")),proverbs:()=>sample(MORE.proverb,10).map(wide("idiom")),"das-dass":()=>gaps(MORE.dass,12),"what-if":()=>gaps(MORE.konj,12),"word-types":()=>sample(MORE.wtype,12).map(wide("wtype")),cases:()=>sample(MORE.kase,12).map(wide("kase")),passive:()=>sample(MORE.passiv,8).map(wide("passiv")),"reading-riddles":()=>sample(MORE.riddle,10).map(wide("riddle")),
+ "champion-teen":mixTeen,"sentences-teen":()=>sample(MORE.sentTeen,10).map(orderTask),connectors:()=>gaps(MORE.conn,12),"verbs-prepositions":()=>gaps(MORE.vprep,12),"where-to":()=>gaps(MORE.where,12),"relative-clauses":()=>gaps(MORE.rel,12),"simple-past":()=>gaps(MORE.past,12),"passive-teen":()=>gaps(MORE.passgap,10),"school-words":()=>sample(MORE.school,12).map(wide("meaning")),
+ "language-master":()=>master(20),"sentences-3":()=>sample(SENT11,10).map(orderTask),"gaps-3":()=>sample(GAP11,15).map(gap11),"perfect-tense":()=>sample(PERF11,15).map(gap11),
  "adjective-endings":()=>sample(ADJ11,12).map(adj11),idioms:()=>sample(IDIOM11,10).map(idiomTask),synonyms:()=>sample(SYN11,12).map(synTask),"spelling-3":()=>sample(SPELL11,12).map(writeTask),
  "sentences-2":()=>sample(SENT10,10).map(orderTask),"gaps-2":()=>sample(GAP10,12).map(gapTask),"articles-2":()=>sample(WORDS10,12).map(articleTask),
  "vocabulary-2":()=>sample(WORDS10,12).map(w=>wordTask(6,WORDS10,w)),plurals:()=>sample(PLUR10,12).map(pluralTask),"past-tense":()=>sample(PAST10,12).map(pastTask),
@@ -617,17 +625,17 @@ function storyTasks(st,full){
   {type:"sum",story:st,opts:shuffle(st.s)},
   {type:"order",pk:"buildev",parts:st.e,long:1,story:st}];
  if(st.q){L.push({type:"keys",story:st},...st.q.map(q=>quizTask(st,q)))}
- if(full){L.push({type:"keys",story:st});L.push({type:"write",story:st})}
+ if(full){if(!st.q)L.push({type:"keys",story:st});L.push({type:"write",story:st})}
  const lang=R0.lang=="en"?"en-US":"de-DE";L.forEach(x=>x.lang=lang);
  return L}
 function buildRound(age){
  if(age<=7)return littleRound(age,R0.topic||"mix");
  if(R0.lang=="en")return [...storyTasks(nextStory(),age>=11),...storyTasks(nextStory(),age>=11)];
  if(age<=10){const st=nextStory();
-  if(age>=9)return [...storyTasks(st,false),...master(10)];
+  if(age>=9)return [...storyTasks(st,false),...mix4(10)];
   return [...storyTasks(st,false),...shuffle([...sample(SENT9,5).map(orderTask),...Array.from({length:4},()=>articleTask()),...Array.from({length:3},()=>wordTask(4))])]}
  const st=nextStory();
- return [...storyTasks(st,true),...shuffle([...sample(SENT12,5).map(orderTask),...sample(GAP12,6).map(gapTask)])]
+ return [...storyTasks(st,true),...mixTeen().slice(0,12)]
 }
 
 /* ---------- screens ---------- */
@@ -646,7 +654,7 @@ function renderKids(editing=-1){
 }
 function bar(){const sc=R.tasks.filter(x=>x.type!="read").length;let j=0;
  $("bar").innerHTML=R.tasks.filter(x=>x.type!="read").map(x=>`<i class="${x.res===1?"on":x.res===0?"x":""}"></i>`).join("")+`<b>✓ ${R.ok} · ✗ ${R.ko}</b>`}
-function nextStory(){const en=R0.lang=="en",L=((en?window.STORIES_EN:window.STORIES)||{})[R0.topic]||[],key=R0.topic+(en?"-en":"");kid.tc=kid.tc||{};const n=kid.tc[key]||0;kid.tc[key]=n+1;save();const top=kid.age===9||kid.age===10?L.filter(s=>s.lv===3):[],P=top.length?top:L;return P[n%P.length]}
+function nextStory(){const en=R0.lang=="en",L=((en?window.STORIES_EN:window.STORIES)||{})[R0.topic]||[],key=R0.topic+(en?"-en":"");kid.tc=kid.tc||{};const n=kid.tc[key]||0;kid.tc[key]=n+1;save();const top=kid.age>=9?L.filter(s=>s.lv===(kid.age<=10?4:2)):[],P=top.length?top:L;return P[n%P.length]}
 let R0={};
 const WLET=[["A","Apfel","🍎"],["B","Ball","⚽"],["C","Clown","🤡"],["D","Dino","🦕"],["E","Elefant","🐘"],["F","Fisch","🐟"],["G","Giraffe","🦒"],["H","Hund","🐶"],["I","Igel","🦔"],["J","Jacke","🧥"],["K","Katze","🐱"],["L","Löwe","🦁"],["M","Maus","🐭"],["N","Nase","👃"],["O","Oma","👵"],["P","Pferd","🐴"],["Q","Qualle","🪼"],["R","Rakete","🚀"],["S","Sonne","☀️"],["T","Tomate","🍅"],["U","Uhr","⏰"],["V","Vogel","🐦"],["W","Wal","🐳"],["X","Xylofon","🎶"],["Y","Yoga","🧘"],["Z","Zug","🚂"]];
 const WCOL=["#e0312b","#3b82f6","#2fae74","#f59e0b","#a855f7","#ec4899","#0ea5e9"];
@@ -724,12 +732,15 @@ function deCatalog(age,lang){
  const lib=(lang==="en"?window.STORIES_EN:window.STORIES)||{}, acts=[];
  for(const tp of TOPICS.filter(x=>age>=11?["mj","cook"].includes(x.id):["dino","soccer"].includes(x.id))){
   const list=lib[tp.id]||[];if(!list.length)continue;
-  const shown=age>=11?s=>s:s=>s.sort((x,y)=>(y.story.lv||0)-(x.story.lv||0)); // level 3 first
-  acts.push(...shown(list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...(story.q?{sub:story.lv===3?"🔥 Level 3":"★ Level 2"}:{}),...storyLook(tp.id,story.t,i)}))));
+  const shown=s=>s.sort((x,y)=>(y.story.lv||0)-(x.story.lv||0)); // highest level first
+  acts.push(...shown(list.map((story,i)=>({id:tp.id+"-"+(i+1),topic:tp.id,story,historyTitle:story.t,title:story.t,...(story.q?{sub:story.lv===4?"🚀 Level 4":story.lv===3?"🔥 Level 3":"★ Level 2"}:{}),...storyLook(tp.id,story.t,i)}))));
   acts.push({id:tp.id,topic:tp.id,icon:"🎲",palette:"iris",title:S.lang==="de"?"Gemischte Runde":"Mixed round",sub:S.lang==="de"?"Geschichte und Übungen":"Story and practice"});
  }
  if(lang==="de"){
   const en=S.lang==="en";
+  const tiles=(sub,pal,list)=>acts.push(...list.map((x,i)=>({id:x[0],topic:"language",icon:x[1],palette:pal[i%5],title:en?x[2]:x[3],sub})));
+  if(age===9||age===10)tiles("🚀 Level 4",["sky","berry","sun","iris","mint"],[["star-round-4","🌟","Star round","Sterne-Runde"],["reading-riddles","🕵️","Reading riddles","Leserätsel"],["foreign-words","🌍","Foreign words","Fremdwörter"],["proverbs","🦉","Proverbs","Sprichwörter"],["das-dass","⚖️","das or dass?","das oder dass?"],["what-if","💭","What if …?","Was wäre, wenn …?"],["word-types","🏷️","Kinds of words","Wortarten"],["cases","🔍","The four cases","Die vier Fälle"],["passive","🔄","Turn the sentence round","Aktiv und Passiv"]]);
+  if(age>=11)tiles("★ Level 2",["sun","iris","mint","sky","berry"],[["champion-teen","🏆","Champion round","Champion-Runde"],["sentences-teen","🏗️","Longer sentences","Lange Sätze bauen"],["connectors","🔗","weil, obwohl, deshalb","weil, obwohl, deshalb"],["verbs-prepositions","🧲","Verbs with prepositions","Verben mit Präposition"],["where-to","📍","Where? Where to?","Wo? Wohin?"],["relative-clauses","🪝","Relative clauses","Relativsätze"],["simple-past","⏳","Past tense","Präteritum"],["what-if","💭","What if …?","Was wäre, wenn …?"],["passive-teen","🔄","Passive","Passiv"],["das-dass","⚖️","das or dass?","das oder dass?"],["school-words","🎒","Words for school tasks","Wörter für Schulaufgaben"],["reading-riddles","🕵️","Reading riddles","Leserätsel"]]);
   if(age===9||age===10)acts.push(...[["language-master","👑","Master round","Meister-Runde"],["sentences-3","🏗️","Very long sentences","Schachtelsätze bauen"],["gaps-3","🧠","Tricky gaps","Knifflige Lücken"],["perfect-tense","⏮️","Perfect tense","Perfekt"],["adjective-endings","🎨","Adjective endings","Adjektiv-Endungen"],["idioms","🐷","Sayings","Redensarten"],["synonyms","👥","Same meaning","Wörter mit gleicher Bedeutung"],["spelling-3","✍️","Spelling","Rechtschreibung"]]
    .map((x,i)=>({id:x[0],topic:"language",icon:x[1],palette:["berry","sun","iris","mint","sky"][i%5],title:en?x[2]:x[3],sub:"🔥 Level 3"})),
    ...[["language-mix","🏆","Champion round","Champion-Runde"],["sentences-2","🔤","Longer sentences","Lange Sätze bauen"],["gaps-2","🧩","Fill in the gaps","Lückensätze"],["past-tense","⏳","Past tense","Vergangenheit"],["plurals","👯","One and many","Einzahl und Mehrzahl"],["opposites","↔️","Opposites","Gegenteile"],["odd-one-out","🕵️","Odd one out","Welches Wort passt nicht?"],["articles-2","📝","Articles","Artikel"],["vocabulary-2","🎧","Harder words","Schwierige Wörter"]]
