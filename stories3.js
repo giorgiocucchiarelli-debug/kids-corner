@@ -1,4 +1,4 @@
-/* More stories for Giulio (Michael Jackson + cooking), December 2026. German, then English in the same order. */
+/* More stories (Michael Jackson + cooking), December 2026. German, then English in the same order. */
 (function(){
 const DE={
  mj:[
